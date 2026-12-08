@@ -1,0 +1,73 @@
+# CI de Ciron (RNF-MAN-02): compila la solución para las tres plataformas y ejecuta dotnet test.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  solution:
+    name: Solución completa (Android + escritorio) y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar workload de Android
+        run: dotnet workload install android
+
+      - name: Instalar dependencias del SDK de Android
+        run: >
+          dotnet build src/Ciron.Android/Ciron.Android.csproj
+          -t:InstallAndroidDependencies -f net10.0-android
+          -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
+          -p:AcceptAndroidSDKLicenses=True
+
+      - name: Restaurar
+        run: dotnet restore Ciron.sln
+
+      - name: Compilar Ciron.sln
+        run: dotnet build Ciron.sln --no-restore -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
+
+      - name: Pruebas
+        run: dotnet test --solution Ciron.NoAndroid.slnf --no-build
+
+  windows:
+    name: Escritorio Windows y pruebas
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compilar (sin Android)
+        run: dotnet build Ciron.NoAndroid.slnf -c Release
+
+      - name: Pruebas
+        run: dotnet test --solution Ciron.NoAndroid.slnf -c Release --no-build

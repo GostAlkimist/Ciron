@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Debian / Windows bootstrap (Fase 2). Platform implementations live here. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Ciron</AssemblyName>
+    <RootNamespace>Ciron.Desktop</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ciron.UI\Ciron.UI.csproj" />
+    <ProjectReference Include="..\Ciron.Core\Ciron.Core.csproj" />
+    <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />
+    <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
+    <ProjectReference Include="..\Ciron.Personalization\Ciron.Personalization.csproj" />
+    <ProjectReference Include="..\Ciron.Extensions\Ciron.Extensions.csproj" />
+  </ItemGroup>
+</Project>

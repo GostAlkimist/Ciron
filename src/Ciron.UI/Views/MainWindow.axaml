@@ -3,6 +3,7 @@
         xmlns:views="using:Ciron.UI.Views"
         x:Class="Ciron.UI.Views.MainWindow"
         Width="1024" Height="720"
+        Icon="/Assets/ciron.ico"
         Title="Ciron">
     <views:MainView />
 </Window>

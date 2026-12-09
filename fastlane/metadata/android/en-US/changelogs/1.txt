@@ -1,0 +1,1 @@
+Beta de la Fase 1: navegación con pestañas aisladas, Escudo Espejo (Tor, huella uniforme, encabezados, contenedores, rastreadores), personalización, almacenamiento cifrado, extensiones, detector de QR y descargas. Versión de prueba, no publicable.

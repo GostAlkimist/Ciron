@@ -106,7 +106,7 @@ RNF-MAN-02,pendiente,,
 RNF-MAN-03,pendiente,,
 RNF-ENE-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
 RNF-ENE-02,en curso (comprobación en teléfono),"docs/rendimiento-fase1.md; diseño por eventos, sin sondeos",P1.15
-RNF-LEG-01,pendiente,,
-RNF-LEG-02,pendiente,,
-RNF-LEG-03,pendiente,,
+RNF-LEG-01,hecho,"docs/versions.md; docs/legal/licencia-propuesta.md",P1.16
+RNF-LEG-02,en curso (revisión jurídica),"docs/legal/politica-privacidad.md; docs/legal/terminos-de-uso.md",P1.16
+RNF-LEG-03,en curso (revisión previa a Play),"docs/distribucion-fase1.md",P1.16
 RES-05,en curso,WebViewEngineProxy (proxy global de la app); BrowserSession.ChangeNetworkAsync cierra todas las pestañas,P1.3

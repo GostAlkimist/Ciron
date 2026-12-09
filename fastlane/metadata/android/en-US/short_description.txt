@@ -1,0 +1,1 @@
+Open-source privacy browser that routes through Tor and hides your fingerprint.

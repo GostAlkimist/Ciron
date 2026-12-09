@@ -148,6 +148,40 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # APK de versión firmado con la clave de Arcasoft, solo si los secretos están configurados
+      # (la clave NO está en el repositorio; vive como secreto de GitHub). Sin ellos, este paso se
+      # salta y la beta usa el APK de prueba de arriba. P1.16, CA-05.
+      - name: Generar APK de versión firmado
+        id: release_apk
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ciron-release.keystore"
+          dotnet publish src/Ciron.Android/Ciron.Android.csproj \
+            -c Release -f net10.0-android \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$RUNNER_TEMP/ciron-release.keystore" \
+            -p:AndroidSigningStorePass="$KS_PASS" \
+            -p:AndroidSigningKeyAlias="$KEY_ALIAS" \
+            -p:AndroidSigningKeyPass="$KEY_PASS" \
+            -o "$RUNNER_TEMP/release"
+          rm -f "$RUNNER_TEMP/ciron-release.keystore"
+
+      - name: Publicar APK de versión como artefacto
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciron-apk-release
+          path: ${{ runner.temp }}/release/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 14
+
   # Privacy battery that needs a real Chromium: PV-03 (WebRTC), PV-06 (uniform fingerprint) and frames.
   leak-pages:
     name: Pruebas de fugas y extensiones en Chromium (PV-03, PV-06, PV-15)

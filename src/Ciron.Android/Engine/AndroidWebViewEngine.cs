@@ -56,6 +56,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
     {
         ArgumentException.ThrowIfNullOrEmpty(script);
         Dispatcher.UIThread.VerifyAccess();
+        EnsureDocumentStartSupported();
 
         _scripts.Add(script);
         if (_webView is not null)
@@ -148,14 +149,17 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         return webView;
     }
 
-    private static void ApplyDocumentStartScript(AWebView webView, string script)
+    private static void EnsureDocumentStartSupported()
     {
-        // RF-ESC-08: runs before any site script, in every frame whose origin matches "*".
         if (!WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript))
         {
             throw new NotSupportedException("This Android System WebView cannot inject scripts at document start.");
         }
+    }
 
+    private static void ApplyDocumentStartScript(AWebView webView, string script)
+    {
+        // RF-ESC-08: runs before any site script, in every frame whose origin matches "*".
         _ = WebViewCompat.AddDocumentStartJavaScript(webView, script, new List<string> { "*" });
     }
 

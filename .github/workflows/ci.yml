@@ -40,7 +40,8 @@ jobs:
         id: cache
         with:
           path: arti-out
-          key: arti-${{ env.ARTI_VERSION }}-${{ env.ARTI_FEATURES }}-api26-s-lto-v1
+          # Bump the suffix whenever ARTI_FEATURES or the profile below changes (keys cannot hold commas).
+          key: arti-${{ env.ARTI_VERSION }}-android-api26-v1
 
       - name: Compilar Arti con el NDK
         if: steps.cache.outputs.cache-hit != 'true'

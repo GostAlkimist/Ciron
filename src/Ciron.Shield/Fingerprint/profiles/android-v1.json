@@ -1,0 +1,32 @@
+{
+  "id": "android-v1",
+  "description": "Perfil uniforme de Ciron para Android, Fase 0 (P0.4). Propuesta para CA-06.",
+  "userAgentTemplate": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeMajor}.0.0.0 Mobile Safari/537.36",
+  "platform": "Linux armv8l",
+  "userAgentData": {
+    "platform": "Android",
+    "platformVersion": "10.0.0",
+    "mobile": true,
+    "model": "K",
+    "architecture": "",
+    "bitness": ""
+  },
+  "screens": [
+    { "width": 360, "height": 800, "devicePixelRatio": 3 },
+    { "width": 393, "height": 873, "devicePixelRatio": 2.75 },
+    { "width": 412, "height": 915, "devicePixelRatio": 2.625 }
+  ],
+  "colorDepth": 24,
+  "hardwareConcurrency": 4,
+  "deviceMemory": 4,
+  "maxTouchPoints": 5,
+  "timeZone": "UTC",
+  "language": "es",
+  "languages": [ "es" ],
+  "webgl": {
+    "vendor": "WebKit",
+    "renderer": "WebKit WebGL",
+    "unmaskedVendor": "Google Inc.",
+    "unmaskedRenderer": "ANGLE (Generic, OpenGL ES 3.2)"
+  }
+}

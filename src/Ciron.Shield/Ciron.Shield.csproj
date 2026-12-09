@@ -4,6 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Published uniform profiles and the uniform script (P0.4, RF-ESC-08/09). -->
+    <EmbeddedResource Include="Fingerprint\uniform.js" LogicalName="Ciron.Shield.Fingerprint.uniform.js" />
+    <EmbeddedResource Include="Fingerprint\profiles\*.json" LogicalName="Ciron.Shield.Fingerprint.profiles.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />
   </ItemGroup>
 </Project>

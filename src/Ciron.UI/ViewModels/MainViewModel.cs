@@ -8,6 +8,7 @@ using Ciron.Extensions.Management;
 using Ciron.Personalization;
 using Ciron.Shield;
 using Ciron.Shield.Network;
+using Ciron.Shield.Updates;
 using Ciron.UI.Appearance;
 using Ciron.UI.Platform;
 using Ciron.UI.Resources;
@@ -48,6 +49,8 @@ public partial class MainViewModel : ViewModelBase
     private readonly IShareService? _share;
     private readonly IQrScanner? _scanner;
     private readonly IExternalLinks? _externalLinks;
+    private readonly IExternalOpener? _externalOpener;
+    private readonly WebViewAdvice? _webViewAdvice;
     private readonly PreferencesService? _preferences;
     private readonly ExtensionManager? _extensionManager;
     private bool _started;
@@ -67,8 +70,12 @@ public partial class MainViewModel : ViewModelBase
         IExternalLinks? externalLinks = null,
         PreferencesService? preferences = null,
         CironStorage? storage = null,
-        ExtensionServices? extensions = null)
+        ExtensionServices? extensions = null,
+        WebViewAdvice? webViewAdvice = null,
+        IExternalOpener? externalOpener = null)
     {
+        _externalOpener = externalOpener;
+        _webViewAdvice = webViewAdvice;
         if (extensions is not null)
         {
             _extensionManager = extensions.Manager;
@@ -94,6 +101,12 @@ public partial class MainViewModel : ViewModelBase
                 uri => _ = OpenFromLibraryAsync(uri));
             History = new HistoryViewModel(storage.History, uri => _ = OpenFromLibraryAsync(uri));
             storage.Favorites.Changed += (_, _) => Dispatcher.UIThread.Post(Favorites.Refresh);
+        }
+
+        if (session?.Downloads is { } downloads)
+        {
+            Downloads = new DownloadsViewModel(downloads, externalOpener);
+            downloads.Changed += (_, _) => Dispatcher.UIThread.Post(Downloads.Refresh);
         }
 
         _session = session;
@@ -387,6 +400,46 @@ public partial class MainViewModel : ViewModelBase
         PageText = await _session.ShowReaderAsync() ? string.Empty : Strings.Reader_None;
     }
 
+    /// <summary>Downloads (RF-NAV-08), or null where the platform has no download manager.</summary>
+    public DownloadsViewModel? Downloads { get; }
+
+    public bool HasDownloads => Downloads is not null;
+
+    public string DownloadsName => Strings.Menu_Downloads;
+
+    [ObservableProperty]
+    public partial bool IsDownloadsOpen { get; set; }
+
+    partial void OnIsDownloadsOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    [RelayCommand]
+    private void ToggleDownloads()
+    {
+        var open = !IsDownloadsOpen;
+        CloseOverlays();
+        IsDownloadsOpen = open;
+        if (open)
+        {
+            Downloads?.Refresh();
+        }
+    }
+
+    /// <summary>RF-ACT-02: warning shown when the system WebView must be updated; empty when it is fine.</summary>
+    public string WebViewUpdateText => _webViewAdvice?.Reason ?? string.Empty;
+
+    public bool HasWebViewUpdate => _webViewAdvice is not null;
+
+    public string WebViewUpdateActionText => Strings.WebViewUpdate_Action;
+
+    [RelayCommand]
+    private void UpdateWebView()
+    {
+        if (_webViewAdvice?.UpdateUri is { } uri)
+        {
+            _externalOpener?.OpenExternal(uri);
+        }
+    }
+
     private void CloseOverlays()
     {
         IsMenuOpen = false;
@@ -397,6 +450,7 @@ public partial class MainViewModel : ViewModelBase
         IsFavoritesOpen = false;
         IsHistoryOpen = false;
         IsExtensionsOpen = false;
+        IsDownloadsOpen = false;
         IsEraseConfirmOpen = false;
         LinkCheck = null;
     }
@@ -596,7 +650,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen && !IsFavoritesOpen && !IsHistoryOpen && !IsExtensionsOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen && !IsFavoritesOpen && !IsHistoryOpen && !IsExtensionsOpen && !IsDownloadsOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 

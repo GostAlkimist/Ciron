@@ -116,4 +116,10 @@ public interface IBrowserEngine : IAsyncDisposable
     /// (RF-ESC-14). May be raised on the engine's thread; handlers must answer synchronously.
     /// </summary>
     event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
+
+    /// <summary>
+    /// A page asked to download a file (RF-NAV-08). Ciron downloads it itself through the tunnel,
+    /// so a handler marks the event handled; engines that cannot report downloads never raise it.
+    /// </summary>
+    event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
 }

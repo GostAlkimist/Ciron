@@ -14,6 +14,7 @@ using Ciron.Shield.Fingerprint;
 using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
 using Ciron.Shield.Trackers;
+using Ciron.Shield.Updates;
 using Ciron.UI;
 using Ciron.UI.Platform;
 using AndroidX.WebKit;
@@ -43,12 +44,20 @@ public class CironApplication : AvaloniaAndroidApplication<App>
 
         // Without these WebView features the Shield can never be Active (RNF-FIA-03, RF-ACT-02).
         var platformFactory = new AndroidEngineFactory();
-        var unsupported = !WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript)
-            ? "Actualiza Android System WebView desde Google Play: esta versión no permite aplicar el perfil uniforme."
-            : platformFactory.IsolationUnavailableReason;
+        // RF-ACT-02 / SUP-03: name what is missing in the user's language, with a link to update the
+        // WebView. Without PROXY_OVERRIDE or document-start scripts the Shield can never be Active.
+        WebViewAdvice? advice = !WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript)
+            ? WebViewAdvice.DocumentStartMissing
+            : !WebViewFeature.IsFeatureSupported(WebViewFeature.ProxyOverride) || platformFactory.IsolationUnavailableReason is not null
+                ? WebViewAdvice.ProxyOverrideMissing
+                : null;
+        if (advice is not null)
+        {
+            services.AddSingleton(advice);
+        }
 
         // Network layer with its three levels; Máximo (Tor) is the default (RF-ESC-02, RF-ESC-04).
-        if (unsupported is null)
+        if (advice is null)
         {
             var engineProxy = new WebViewEngineProxy();
             var network = new LeveledShieldNetwork(new ArtiNetwork(nativeLibraryDir, artiDir, engineProxy), engineProxy);
@@ -58,7 +67,7 @@ public class CironApplication : AvaloniaAndroidApplication<App>
         }
         else
         {
-            services.AddSingleton<IShieldNetwork>(new BlockedNetwork(unsupported));
+            services.AddSingleton<IShieldNetwork>(new BlockedNetwork(advice.Reason));
         }
 
         services.AddSingleton(sp => new ShieldController(sp.GetRequiredService<IShieldNetwork>()));
@@ -115,6 +124,7 @@ public class CironApplication : AvaloniaAndroidApplication<App>
         services.AddSingleton<IShareService>(_ => new AndroidShareService(this));
         services.AddSingleton<IQrScanner>(_ => new Qr.AndroidQrScanner(this));
         services.AddSingleton<IExternalLinks>(_ => new Qr.AndroidExternalLinks(this));
+        services.AddSingleton<Ciron.UI.Platform.IExternalOpener>(_ => new Platform.AndroidExternalOpener(this));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
         services.AddSingleton(sp =>
         {
@@ -126,6 +136,12 @@ public class CironApplication : AvaloniaAndroidApplication<App>
                 sp.GetRequiredService<TrackerShield>(),
                 new TorCheckIpSource(() => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null));
             storage?.Attach(session); // Restores per-site and network settings before the Shield starts.
+
+            // Downloads go through the tunnel like every Ciron request (RF-NAV-08, rule 2/3).
+            var downloadsDir = Path.Combine(FilesDir?.AbsolutePath ?? System.IO.Path.GetTempPath(), "downloads");
+            session.Downloads = new Ciron.Core.Downloads.DownloadManager(
+                () => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null,
+                downloadsDir);
             return session;
         });
         App.ServicesReady = sp => sp.GetRequiredService<TrackerListUpdater>();

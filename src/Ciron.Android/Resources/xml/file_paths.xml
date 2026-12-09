@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the downloads folder inside the app's private files is shared, and only when the user opens a file (RF-NAV-08). -->
+<paths>
+    <files-path name="downloads" path="downloads/" />
+</paths>

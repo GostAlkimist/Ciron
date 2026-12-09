@@ -91,6 +91,16 @@
         </LayoutTransformControl>
 
         <Panel>
+            <!-- RF-ACT-02: the system WebView must be updated. Shown over everything, with a link. -->
+            <Border IsVisible="{Binding HasWebViewUpdate}" Background="{DynamicResource CironContrastBackground}"
+                    ZIndex="100" VerticalAlignment="Top" Padding="12" Margin="8">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding WebViewUpdateText}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource CironContrastForeground}" />
+                    <Button Content="{Binding WebViewUpdateActionText}" Command="{Binding UpdateWebViewCommand}"
+                            MinHeight="48" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Border>
             <controls:BrowserHost Surface="{Binding Surface}" IsVisible="{Binding IsPageVisible}" />
             <TextBlock Text="{Binding NoEngineText}" IsVisible="{Binding !HasEngine}"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="24"
@@ -141,6 +151,8 @@
                 <Button Content="{Binding FavoritesName}" Command="{Binding ToggleFavoritesCommand}" IsVisible="{Binding HasLibrary}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding HistoryName}" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding DownloadsName}" Command="{Binding ToggleDownloadsCommand}" IsVisible="{Binding HasDownloads}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <!-- What extensions offer for this page: popups, menu entries, activation (RF-EXT-04, RF-EXT-07). -->
                 <ItemsControl ItemsSource="{Binding ExtensionActions}">
@@ -479,6 +491,34 @@
                                         <Button Grid.Column="1" Content="{Binding DeleteText}" Command="{Binding DeleteCommand}"
                                                 MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding DeleteName}" />
                                     </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            <!-- Downloads (RF-NAV-08): a warning precedes opening an installer. Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsDownloadsOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Downloads.CloseText}" Command="{Binding ToggleDownloadsCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Downloads}" x:DataType="vm:DownloadsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DownloadItemViewModel">
+                                    <StackPanel Spacing="4" Margin="0,2">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Warning}" IsVisible="{Binding NeedsWarning}" TextWrapping="Wrap"
+                                                   FontSize="12"/>
+                                        <Button Content="{Binding AcceptText}" Command="{Binding AcceptWarningCommand}"
+                                                IsVisible="{Binding NeedsWarning}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                        <Button Content="{Binding OpenText}" Command="{Binding OpenCommand}"
+                                                IsVisible="{Binding CanOpen}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                    </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

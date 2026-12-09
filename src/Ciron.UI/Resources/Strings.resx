@@ -244,4 +244,37 @@
   <data name="Ext_Actions" xml:space="preserve"><value>Extensiones en esta página</value></data>
   <data name="Ext_Samples" xml:space="preserve"><value>Extensiones de ejemplo (sin firma, solo para probar)</value></data>
   <data name="Link_NotAnalyzed" xml:space="preserve"><value>El detector de enlaces está desactivado: este enlace no se revisó. Puedes activarlo en Extensiones.</value></data>
+  <data name="Menu_Downloads" xml:space="preserve">
+    <value>Descargas</value>
+  </data>
+  <data name="Download_Title" xml:space="preserve">
+    <value>Descargas</value>
+  </data>
+  <data name="Download_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Download_Empty" xml:space="preserve">
+    <value>No hay descargas.</value>
+  </data>
+  <data name="Download_Clear" xml:space="preserve">
+    <value>Borrar la lista</value>
+  </data>
+  <data name="Download_InProgress" xml:space="preserve">
+    <value>Descargando…</value>
+  </data>
+  <data name="Download_Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Download_OpenAnyway" xml:space="preserve">
+    <value>Abrir de todos modos</value>
+  </data>
+  <data name="Download_InstallerWarning" xml:space="preserve">
+    <value>Este archivo puede instalar una aplicación en tu dispositivo. Ábrelo solo si confías en su origen.</value>
+  </data>
+  <data name="WebViewUpdate_Action" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="Download_Failed" xml:space="preserve">
+    <value>No se pudo descargar.</value>
+  </data>
 </root>

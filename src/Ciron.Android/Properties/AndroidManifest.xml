@@ -20,5 +20,12 @@
 		<!-- RES-03 / RNF-PRI-01: no WebView metrics to Google and no Safe Browsing lookups. -->
 		<meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 		<meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+		<!-- Shares a downloaded file with the app that opens it, only on the user's action (RF-NAV-08).
+		     The file never leaves the device; the grant is per-open and read-only. -->
+		<provider android:name="androidx.core.content.FileProvider"
+		          android:authorities="com.arcasoft.ciron.fileprovider"
+		          android:exported="false" android:grantUriPermissions="true">
+			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+		</provider>
 	</application>
 </manifest>

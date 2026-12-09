@@ -17,7 +17,7 @@ RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCir
 RF-NAV-05,pendiente,,
 RF-NAV-06,en curso,BrowserSessionTests.GetShareableUri_HasNoTrackingParameters_PV11; menú Compartir página,P1.6
 RF-NAV-07,hecho,"PersonalizationSessionTests.Reader_*; tests/leak-pages/check-reader.mjs (CI)",P1.9
-RF-NAV-08,pendiente,,
+RF-NAV-08,hecho (falta comprobar en teléfono),"DownloadManagerTests.*; DownloadsUiTests.An_installer_download_shows_a_warning_and_opens_only_after_it_is_accepted; EngineDownloadListener en Android",P1.14
 RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
 RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivatesIt; manual: cookie A/B en teléfono,P1.1
 RF-PES-03,en curso,BrowserSessionTests.ShutdownAsync_DestroysEveryContainerAndWipesData_PV09; StartAsync_ShieldActive_WipesOldData*; manual: "persistencia" en teléfono,P1.5
@@ -77,8 +77,8 @@ RF-FAV-03,hecho,"ExtensionsTests.Erase_everything_removes_extensions_and_develop
 RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
-RF-ACT-01,pendiente,,
-RF-ACT-02,en curso,Manual: WebView sin PROXY_OVERRIDE,fa985e9
+RF-ACT-01,"hecho (clave de Arcasoft pendiente)","UpdateVerifierTests.An_altered_installer_is_rejected; UpdateVerifierTests.An_installer_signed_by_another_key_is_rejected",P1.14
+RF-ACT-02,hecho (falta comprobar en teléfono),"UpdateVerifierTests.The_webview_advice_points_to_an_update_and_never_names_android; DownloadsUiTests.The_webview_update_warning_opens_the_update_link; CironApplication usa WebViewAdvice con enlace",P1.14
 RNF-REN-01,pendiente,,
 RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
 RNF-REN-03,pendiente,,

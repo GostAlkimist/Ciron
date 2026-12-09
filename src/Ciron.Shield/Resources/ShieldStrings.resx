@@ -29,4 +29,13 @@
   <data name="Link_TrackingRemoved" xml:space="preserve"><value>Se quitaron de la dirección los parámetros que sirven para rastrearte.</value></data>
   <data name="Link_Ok" xml:space="preserve"><value>No se encontró nada sospechoso en la dirección.</value></data>
   <data name="Link_TooLong" xml:space="preserve"><value>El contenido es demasiado largo para ser una dirección normal.</value></data>
+  <data name="WebView_NoProxyOverride" xml:space="preserve">
+    <value>El componente del sistema para ver páginas está desactualizado y no permite enrutar por la red protegida. Actualízalo para poder navegar.</value>
+  </data>
+  <data name="WebView_NoDocumentStart" xml:space="preserve">
+    <value>El componente del sistema para ver páginas está desactualizado y no permite aplicar el perfil uniforme. Actualízalo para poder navegar.</value>
+  </data>
+  <data name="Update_Rejected" xml:space="preserve">
+    <value>La actualización se rechazó: su firma no corresponde a Arcasoft.</value>
+  </data>
 </root>

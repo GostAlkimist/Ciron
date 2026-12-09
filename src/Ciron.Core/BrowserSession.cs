@@ -1,3 +1,4 @@
+using Ciron.Core.Downloads;
 using Ciron.Core.Extensions;
 using Ciron.Core.History;
 using Ciron.Core.Navigation;
@@ -139,6 +140,9 @@ public sealed class BrowserSession
 
     /// <summary>Browsing history, when the platform has an encrypted store (RF-FAV-02). Off by default.</summary>
     public HistoryStore? History { get; set; }
+
+    /// <summary>Handles files the page asks to download (RF-NAV-08); null when downloads are not set up.</summary>
+    public DownloadManager? Downloads { get; set; }
 
     /// <summary>Raised after the network level or proxy changed and the Shield is Active with it.</summary>
     public event EventHandler? NetworkChanged;
@@ -464,6 +468,7 @@ public sealed class BrowserSession
         tab.Engine.NavigationCompleted += (_, e) => OnNavigationCompleted(tab, e);
         tab.Engine.RequestStarting += (_, e) => OnRequestStarting(tab, e);
         tab.Engine.PermissionRequested += (_, e) => e.Grant = Permissions.AreAllGranted(e.Origin, e.Permissions);
+        tab.Engine.DownloadRequested += (_, e) => OnDownloadRequested(e);
         ConnectExtensions(tab);
         if (uri is not null)
         {
@@ -542,6 +547,21 @@ public sealed class BrowserSession
     /// redirect or a resource of the page). A page asked over http is asked again over https; if the
     /// site has no https, Ciron's error page is shown. May run on an engine thread.
     /// </summary>
+    /// <summary>
+    /// The page asked to download a file (RF-NAV-08). Ciron takes it so the engine does not download
+    /// it directly (which would leave the tunnel): the transfer goes through <see cref="Downloads"/>.
+    /// </summary>
+    private void OnDownloadRequested(DownloadRequestedEventArgs e)
+    {
+        if (Downloads is not { } downloads)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _ = downloads.StartAsync(e.Uri, e.SuggestedName);
+    }
+
     private void OnRequestStarting(BrowserTab tab, RequestStartingEventArgs e)
     {
         if (Shield.Status != ShieldStatus.Active)

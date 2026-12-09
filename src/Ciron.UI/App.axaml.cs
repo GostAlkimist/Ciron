@@ -72,7 +72,9 @@ public partial class App : Application
             sp.GetService<IExternalLinks>(),
             sp.GetService<Ciron.Personalization.PreferencesService>(),
             sp.GetService<Ciron.Core.Storage.CironStorage>(),
-            sp.GetService<ExtensionServices>()));
+            sp.GetService<ExtensionServices>(),
+            sp.GetService<Ciron.Shield.Updates.WebViewAdvice>(),
+            sp.GetService<Ciron.UI.Platform.IExternalOpener>()));
         return services.BuildServiceProvider();
     }
 }

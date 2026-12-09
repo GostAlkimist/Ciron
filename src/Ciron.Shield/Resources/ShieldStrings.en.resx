@@ -29,4 +29,13 @@
   <data name="Link_TrackingRemoved" xml:space="preserve"><value>The parameters used to track you were removed from the address.</value></data>
   <data name="Link_Ok" xml:space="preserve"><value>Nothing suspicious was found in the address.</value></data>
   <data name="Link_TooLong" xml:space="preserve"><value>The content is too long to be a normal address.</value></data>
+  <data name="WebView_NoProxyOverride" xml:space="preserve">
+    <value>The system component that displays web pages is out of date and cannot route through the protected network. Update it to browse.</value>
+  </data>
+  <data name="WebView_NoDocumentStart" xml:space="preserve">
+    <value>The system component that displays web pages is out of date and cannot apply the uniform profile. Update it to browse.</value>
+  </data>
+  <data name="Update_Rejected" xml:space="preserve">
+    <value>The update was rejected: its signature does not match Arcasoft.</value>
+  </data>
 </root>

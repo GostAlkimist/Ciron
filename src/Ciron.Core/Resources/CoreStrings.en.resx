@@ -20,4 +20,16 @@
   <data name="Start_Links" xml:space="preserve"><value>Quick links</value></data>
   <data name="Reader_Source" xml:space="preserve"><value>Reader mode</value></data>
   <data name="Reader_Original" xml:space="preserve"><value>See the original page</value></data>
+  <data name="Download_OnlyHttps" xml:space="preserve">
+    <value>Download cancelled: only https addresses are allowed.</value>
+  </data>
+  <data name="Download_ShieldInactive" xml:space="preserve">
+    <value>Download cancelled: the Shield is not active. Nothing is downloaded outside the tunnel.</value>
+  </data>
+  <data name="Download_TooBig" xml:space="preserve">
+    <value>The file is too big to download.</value>
+  </data>
+  <data name="Download_Failed" xml:space="preserve">
+    <value>The download could not be completed.</value>
+  </data>
 </root>

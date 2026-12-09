@@ -20,4 +20,16 @@
   <data name="Start_Links" xml:space="preserve"><value>Accesos rápidos</value></data>
   <data name="Reader_Source" xml:space="preserve"><value>Modo lectura</value></data>
   <data name="Reader_Original" xml:space="preserve"><value>Ver la página original</value></data>
+  <data name="Download_OnlyHttps" xml:space="preserve">
+    <value>La descarga se canceló: solo se permiten direcciones https.</value>
+  </data>
+  <data name="Download_ShieldInactive" xml:space="preserve">
+    <value>La descarga se canceló: el Escudo no está activo. No se descarga nada por fuera del túnel.</value>
+  </data>
+  <data name="Download_TooBig" xml:space="preserve">
+    <value>El archivo es demasiado grande para descargarlo.</value>
+  </data>
+  <data name="Download_Failed" xml:space="preserve">
+    <value>No se pudo completar la descarga.</value>
+  </data>
 </root>

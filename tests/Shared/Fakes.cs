@@ -44,6 +44,16 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
 
     public event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
 
+    public event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
+
+    /// <summary>Simulates a page asking to download a file; returns whether Ciron took it.</summary>
+    public bool AskDownload(string uri, string? name = null, string? mime = null, long length = 0)
+    {
+        var args = new DownloadRequestedEventArgs(new Uri(uri), name, mime, length);
+        DownloadRequested?.Invoke(this, args);
+        return args.Handled;
+    }
+
     /// <summary>Simulates a page asking for capabilities; returns true when granted.</summary>
     public bool AskPermission(string? origin, params SitePermission[] permissions)
     {

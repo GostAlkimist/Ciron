@@ -71,6 +71,8 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     public event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
 
+    public event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
+
     public Task InitializeAsync(CancellationToken cancellationToken = default)
         => _ready.Task.WaitAsync(cancellationToken);
 
@@ -389,6 +391,10 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         webView.SetWebViewClient(new EngineClient(this));
         webView.SetWebChromeClient(new EngineChromeClient(this));
 
+        // The page asked to save a file instead of showing it (RF-NAV-08). Ciron downloads it
+        // itself through the tunnel; the WebView must not, so it would otherwise leave the tunnel.
+        webView.SetDownloadListener(new EngineDownloadListener(this));
+
         foreach (var script in _scripts)
         {
             ApplyDocumentStartScript(webView, script);
@@ -559,6 +565,39 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     private void OnConsole(string message)
         => ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
+
+    private sealed class EngineDownloadListener(AndroidWebViewEngine owner) : Java.Lang.Object, global::Android.Webkit.IDownloadListener
+    {
+        public void OnDownloadStart(string? url, string? userAgent, string? contentDisposition, string? mimetype, long contentLength)
+        {
+            if (url is null || !Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            {
+                return;
+            }
+
+            var name = NameFromDisposition(contentDisposition);
+            owner.DownloadRequested?.Invoke(owner, new DownloadRequestedEventArgs(uri, name, mimetype, contentLength < 0 ? 0 : contentLength));
+        }
+
+        // The file name the server suggested in Content-Disposition, if any; never used as a path.
+        private static string? NameFromDisposition(string? disposition)
+        {
+            if (string.IsNullOrEmpty(disposition))
+            {
+                return null;
+            }
+
+            var marker = disposition.IndexOf("filename=", StringComparison.OrdinalIgnoreCase);
+            if (marker < 0)
+            {
+                return null;
+            }
+
+            var value = disposition[(marker + "filename=".Length)..].Trim().Trim('"');
+            var semicolon = value.IndexOf(';', StringComparison.Ordinal);
+            return semicolon >= 0 ? value[..semicolon] : value;
+        }
+    }
 
     private sealed class EngineClient(AndroidWebViewEngine owner) : WebViewClient
     {

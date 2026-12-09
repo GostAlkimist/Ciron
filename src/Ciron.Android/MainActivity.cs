@@ -18,13 +18,17 @@ public class MainActivity : AvaloniaMainActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        base.OnCreate(savedInstanceState);
-
         // Privacy screen: FLAG_SECURE hides the browsing content when Ciron is not in the
         // foreground (the app-switcher/Recents preview is blanked) and blocks screenshots and
         // screen recording. Consistent with Ciron's always-private design; no page is exposed
         // when the user leaves the app.
-        Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+        //
+        // It MUST be set before base.OnCreate (before Avalonia creates the content surface):
+        // adding it afterwards forces the live surface to be re-created, which can stall the main
+        // thread on a cold start and show the "Ciron no responde" (ANR) dialog.
+        Window?.AddFlags(WindowManagerFlags.Secure);
+
+        base.OnCreate(savedInstanceState);
     }
 
     protected override void OnDestroy()

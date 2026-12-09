@@ -483,3 +483,6 @@ secrets/
 TestResults/
 coverage*/
 *.trx
+
+# Arti binaries are built by CI (P0.3), never committed.
+src/Ciron.Android/libs/

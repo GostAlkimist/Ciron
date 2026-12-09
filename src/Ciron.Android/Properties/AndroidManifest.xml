@@ -3,5 +3,11 @@
 	<!-- Allowed permissions: INTERNET, CAMERA (QR scanner only), POST_NOTIFICATIONS (downloads).
 	     Any other permission needs a justification with an SRS ID (RI-HW-02). -->
 	<uses-permission android:name="android.permission.INTERNET" />
-	<application android:label="Ciron" android:icon="@mipmap/ic_launcher" android:allowBackup="false" />
+	<!-- extractNativeLibs: Arti runs as an executable from the native library dir (P0.3, CA-07). -->
+	<application android:label="Ciron" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+	             android:extractNativeLibs="true">
+		<!-- RES-03 / RNF-PRI-01: no WebView metrics to Google and no Safe Browsing lookups. -->
+		<meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+		<meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+	</application>
 </manifest>

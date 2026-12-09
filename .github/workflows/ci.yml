@@ -20,12 +20,75 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
+  # Arti (Tor in Rust) for Android, run as a process with a local SOCKS5 proxy (P0.3, CA-07).
+  # Pinned version and features are documented in docs/versions.md.
+  arti:
+    name: Arti para Android (arm64-v8a, x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ARTI_VERSION: 2.9.0
+      # No native-tls/OpenSSL on Android: rustls with ring. No telemetry features (metrics, opentelemetry).
+      ARTI_FEATURES: tokio,rustls-ring,static-sqlite,compression,vanguards,onion-service-client
+      CARGO_PROFILE_RELEASE_LTO: 'true'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '1'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_STRIP: 'true'
+      CARGO_PROFILE_RELEASE_PANIC: abort
+    steps:
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: arti-out
+          key: arti-${{ env.ARTI_VERSION }}-${{ env.ARTI_FEATURES }}-api26-s-lto-v1
+
+      - name: Compilar Arti con el NDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-linux-android x86_64-linux-android
+          NDK_BIN="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export AR="$NDK_BIN/llvm-ar"
+          for TARGET in aarch64-linux-android x86_64-linux-android; do
+            CLANG="$NDK_BIN/${TARGET}26-clang"
+            UPPER=$(echo "$TARGET" | tr 'a-z-' 'A-Z_')
+            LOWER=$(echo "$TARGET" | tr '-' '_')
+            export "CARGO_TARGET_${UPPER}_LINKER=$CLANG"
+            export "CC_${LOWER}=$CLANG"
+            export "AR_${LOWER}=$NDK_BIN/llvm-ar"
+            cargo install --locked "arti@$ARTI_VERSION" --target "$TARGET" \
+              --no-default-features --features "$ARTI_FEATURES" \
+              --root "$RUNNER_TEMP/arti-$TARGET"
+          done
+          mkdir -p arti-out/arm64-v8a arti-out/x86_64
+          cp "$RUNNER_TEMP/arti-aarch64-linux-android/bin/arti" arti-out/arm64-v8a/libarti.so
+          cp "$RUNNER_TEMP/arti-x86_64-linux-android/bin/arti" arti-out/x86_64/libarti.so
+
+      - name: Tamaño de Arti (RNF-REN-05)
+        run: |
+          echo "### Arti $ARTI_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          ls -l arti-out/*/libarti.so | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum arti-out/*/libarti.so | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arti-android
+          path: arti-out
+          if-no-files-found: error
+          retention-days: 14
+
   solution:
     name: Solución completa (Android + escritorio) y pruebas
+    needs: arti
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: arti-android
+          path: src/Ciron.Android/libs
 
       - uses: actions/setup-java@v5
         with:
@@ -62,6 +125,12 @@ jobs:
           -c Release -f net10.0-android
           -p:AndroidPackageFormat=apk
           -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
+
+      - name: Tamaño del APK (RNF-REN-05)
+        run: |
+          echo "### APK de prueba" >> "$GITHUB_STEP_SUMMARY"
+          ls -l src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' >> "$GITHUB_STEP_SUMMARY"
+          unzip -l src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk | grep -E 'lib/.*/libarti.so' | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar APK como artefacto
         uses: actions/upload-artifact@v4

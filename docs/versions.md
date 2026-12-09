@@ -1,0 +1,20 @@
+# Versiones fijadas
+
+Dependencias nativas o externas cuya versión exacta se fija aquí (skill ciron-android-build).
+
+| Componente | Versión | Origen | Licencia | Uso |
+|---|---|---|---|---|
+| Arti | 2.9.0 (crates.io, `cargo install --locked`) | https://crates.io/crates/arti | MIT OR Apache-2.0 | Nivel Máximo: Tor como proceso con proxy SOCKS5 en 127.0.0.1 (P0.3, CA-07) |
+| Xamarin.AndroidX.WebKit | 1.18.0 | NuGet | Apache-2.0 | ProxyController, scripts al inicio del documento, WebViewAssetLoader |
+
+## Arti: cómo se compila
+
+- Lo compila CI (job `arti` de `.github/workflows/ci.yml`) para `aarch64-linux-android` y
+  `x86_64-linux-android` con el NDK del ejecutor de GitHub y API mínima 26.
+- Funciones: `tokio,rustls-ring,static-sqlite,compression,vanguards,onion-service-client`, sin las
+  funciones por defecto. Se excluyen a propósito `native-tls` (OpenSSL no existe en Android),
+  `metrics`, `opentelemetry`, `rpc`, `pt-client` y `bridge-client` (puentes: fase posterior, SUP-05).
+- Perfil: LTO, `opt-level = "s"`, `codegen-units = 1`, `strip`, `panic = "abort"`, para cumplir
+  RNF-REN-05.
+- El binario se copia como `src/Ciron.Android/libs/<abi>/libarti.so` (no se sube al repositorio) y
+  el resumen del job registra su tamaño y su SHA-256.

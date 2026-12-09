@@ -85,6 +85,9 @@ jobs:
     needs: arti
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Whether the release-signing secrets are set (secrets cannot be used in an `if:` directly).
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -153,7 +156,7 @@ jobs:
       # salta y la beta usa el APK de prueba de arriba. P1.16, CA-05.
       - name: Generar APK de versión firmado
         id: release_apk
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING == 'true' }}
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -174,7 +177,7 @@ jobs:
           rm -f "$RUNNER_TEMP/ciron-release.keystore"
 
       - name: Publicar APK de versión como artefacto
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: ciron-apk-release

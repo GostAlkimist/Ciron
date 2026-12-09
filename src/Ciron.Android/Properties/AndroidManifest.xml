@@ -3,5 +3,5 @@
 	<!-- Allowed permissions: INTERNET, CAMERA (QR scanner only), POST_NOTIFICATIONS (downloads).
 	     Any other permission needs a justification with an SRS ID (RI-HW-02). -->
 	<uses-permission android:name="android.permission.INTERNET" />
-	<application android:label="Ciron" android:icon="@drawable/icon" android:allowBackup="false" />
+	<application android:label="Ciron" android:icon="@mipmap/ic_launcher" android:allowBackup="false" />
 </manifest>

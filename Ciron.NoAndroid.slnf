@@ -10,7 +10,8 @@
       "src\\Ciron.UI\\Ciron.UI.csproj",
       "src\\Ciron.Desktop\\Ciron.Desktop.csproj",
       "tests\\Ciron.Shield.Tests\\Ciron.Shield.Tests.csproj",
-      "tests\\Ciron.LeakTests\\Ciron.LeakTests.csproj"
+      "tests\\Ciron.LeakTests\\Ciron.LeakTests.csproj",
+      "tests\\Ciron.Core.Tests\\Ciron.Core.Tests.csproj"
     ]
   }
 }

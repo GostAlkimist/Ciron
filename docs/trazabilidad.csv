@@ -23,20 +23,20 @@ RF-PES-02,pendiente,,
 RF-PES-03,pendiente,,
 RF-PES-04,pendiente,,
 RF-PES-05,pendiente,,
-RF-ESC-01,pendiente,,
-RF-ESC-02,pendiente,,
-RF-ESC-03,pendiente,,
+RF-ESC-01,en curso,ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests,fa985e9
+RF-ESC-02,en curso,Manual: check.torproject.org en teléfono (P0.3),fa985e9
+RF-ESC-03,en curso,ShieldControllerTests.TunnelFailsAfterActive_BecomesBlockedAndBlocksRequests,fa985e9
 RF-ESC-04,pendiente,,
-RF-ESC-05,pendiente,,
-RF-ESC-06,pendiente,,
+RF-ESC-05,en curso,Diseño SOCKS5 sin DNS local (P0.3); prueba de fugas DNS pendiente,fa985e9
+RF-ESC-06,en curso,compare-fingerprint.mjs (webrtc undefined),6b72329
 RF-ESC-07,pendiente,,
-RF-ESC-08,pendiente,,
-RF-ESC-09,pendiente,,
-RF-ESC-10,pendiente,,
+RF-ESC-08,en curso,UniformProfileTests.ApplyTo_SetsUserAgentAndInjectsUniformScriptFirst; ciron-ok en teléfono,6b72329
+RF-ESC-09,en curso,compare-fingerprint.mjs; PV-06 en teléfonos pendiente,6b72329
+RF-ESC-10,en curso,PV07_ProfileCoherenceTests; Accept-Language pendiente,6b72329
 RF-ESC-11,pendiente,,
 RF-ESC-12,pendiente,,
-RF-ESC-13,pendiente,,
-RF-ESC-14,pendiente,,
+RF-ESC-13,en curso,Manual en teléfono,71838bf
+RF-ESC-14,en curso,compare-fingerprint.mjs (battery/deviceMotion undefined),6b72329
 RF-ESC-15,pendiente,,
 RF-ESC-16,pendiente,,
 RF-ESC-17,pendiente,,
@@ -78,12 +78,12 @@ RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
 RF-ACT-01,pendiente,,
-RF-ACT-02,pendiente,,
+RF-ACT-02,en curso,Manual: WebView sin PROXY_OVERRIDE,fa985e9
 RNF-REN-01,pendiente,,
-RNF-REN-02,pendiente,,
+RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
 RNF-REN-03,pendiente,,
 RNF-REN-04,pendiente,,
-RNF-REN-05,pendiente,,
+RNF-REN-05,en curso,Resumen de CI (tamaño del APK),fa985e9
 RNF-SEG-01,pendiente,,
 RNF-SEG-02,pendiente,,
 RNF-SEG-03,pendiente,,
@@ -99,7 +99,7 @@ RNF-USA-03,pendiente,,
 RNF-USA-04,pendiente,,
 RNF-FIA-01,pendiente,,
 RNF-FIA-02,pendiente,,
-RNF-FIA-03,pendiente,,
+RNF-FIA-03,en curso,ShieldControllerTests,fa985e9
 RNF-POR-01,pendiente,,
 RNF-MAN-01,pendiente,,
 RNF-MAN-02,pendiente,,

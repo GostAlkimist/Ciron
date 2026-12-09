@@ -136,7 +136,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         CookieManager.Instance?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
 
         _assetLoader = new WebViewAssetLoader.Builder()
-            .AddPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(context))
+            .AddPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(context))!
             .Build();
 
         webView.SetWebViewClient(new EngineClient(this));

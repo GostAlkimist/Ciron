@@ -7,6 +7,7 @@ using AndroidX.WebKit;
 using Ciron.Shield.Network;
 using Java.Util.Concurrent;
 using Exception = System.Exception;
+using OperationCanceledException = System.OperationCanceledException;
 using Process = System.Diagnostics.Process;
 
 namespace Ciron.Android.Shield;
@@ -170,14 +171,14 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         // No AddDirect(): a failure never turns into a direct connection. RemoveImplicitRules()
         // also sends localhost/link-local through Tor, so pages cannot probe the local network.
         var config = new ProxyConfig.Builder()
-            .AddProxyRule($"socks://127.0.0.1:{port}")
-            .RemoveImplicitRules()
+            .AddProxyRule($"socks://127.0.0.1:{port}")!
+            .RemoveImplicitRules()!
             .Build();
 
         var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
-            ProxyController.Instance.SetProxyOverride(config, new MainThreadExecutor(), new Java.Lang.Runnable(() => applied.TrySetResult()));
+            ProxyController.Instance!.SetProxyOverride(config, new MainThreadExecutor(), new Java.Lang.Runnable(() => applied.TrySetResult()));
         }
         catch (Exception ex)
         {

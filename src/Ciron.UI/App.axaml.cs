@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Ciron.Core;
 using Ciron.UI.Platform;
 using Ciron.UI.ViewModels;
@@ -57,7 +58,13 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
-        _ = mainViewModel.StartAsync();
+
+        // Let the first frame render before the Shield starts connecting. The connect does file and
+        // process work (Arti/Tor, encrypted storage) whose synchronous prefix would otherwise run on
+        // the UI thread before anything is drawn and could trigger an ANR on a cold start. Posting at
+        // Background priority shows the window and the "connecting" indicator first; navigation still
+        // waits for the Shield to report Active (rule 2).
+        Dispatcher.UIThread.Post(() => _ = mainViewModel.StartAsync(), DispatcherPriority.Background);
     }
 
     private static ServiceProvider ConfigureServices()

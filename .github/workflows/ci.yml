@@ -68,7 +68,7 @@ jobs:
       - name: Tamaño de Arti (RNF-REN-05)
         run: |
           echo "### Arti $ARTI_VERSION" >> "$GITHUB_STEP_SUMMARY"
-          ls -l arti-out/*/libarti.so | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' >> "$GITHUB_STEP_SUMMARY"
+          ls -l arti-out/*/libarti.so | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
           sha256sum arti-out/*/libarti.so | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -130,8 +130,13 @@ jobs:
       - name: Tamaño del APK (RNF-REN-05)
         run: |
           echo "### APK de prueba" >> "$GITHUB_STEP_SUMMARY"
-          ls -l src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' >> "$GITHUB_STEP_SUMMARY"
-          unzip -l src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk | grep -E 'lib/.*/libarti.so' | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          APK=$(ls src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk)
+          ls -l "$APK" | awk '{printf "- APK (arm64-v8a + x86_64): %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          # Per-ABI estimate: everything except the other ABI's lib/ folder (RNF-REN-05 is per architecture).
+          for ABI in arm64-v8a x86_64; do
+            unzip -lv "$APK" | awk -v abi="$ABI" '$8 ~ /^lib\// && $8 !~ "^lib/"abi"/" {other+=$3} {total+=$3} END {printf "- Estimado solo %s (comprimido): %.1f MB\n", abi, (total-other)/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          unzip -l "$APK" | grep -E 'lib/.*/libarti.so' | sed 's/^/    /' | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar APK como artefacto
         uses: actions/upload-artifact@v4

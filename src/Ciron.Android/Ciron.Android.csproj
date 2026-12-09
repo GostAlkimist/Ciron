@@ -20,11 +20,8 @@
     </AndroidResource>
   </ItemGroup>
   <!-- Arti (P0.3) is built by CI (.github/workflows/ci.yml) into libs/<abi>/libarti.so; never committed.
+       .NET for Android picks up libs/<abi>/*.so by convention, so no explicit AndroidNativeLibrary items.
        Shipped as a native library so Android installs it executable (extractNativeLibs="true"). -->
-  <ItemGroup>
-    <AndroidNativeLibrary Include="libs\arm64-v8a\libarti.so" Abi="arm64-v8a" Condition="Exists('libs\arm64-v8a\libarti.so')" />
-    <AndroidNativeLibrary Include="libs\x86_64\libarti.so" Abi="x86_64" Condition="Exists('libs\x86_64\libarti.so')" />
-  </ItemGroup>
   <ItemGroup>
     <AndroidAsset Include="..\..\tests\leak-pages\**\*.html" Link="Assets\leak-pages\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

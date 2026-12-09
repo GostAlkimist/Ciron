@@ -1,16 +1,11 @@
 using Android.Content;
 using Android.Graphics;
-using Android.Runtime;
-using Android.Util;
+using Android.Net.Http;
 using Android.Views;
 using Android.Webkit;
-using Android.Widget;
 using AndroidX.WebKit;
-using Avalonia.Android;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Ciron.Engine;
-using Ciron.UI.Platform;
 using AWebView = Android.Webkit.WebView;
 using ConsoleMessageEventArgs = Ciron.Engine.ConsoleMessageEventArgs;
 using NavigationCompletedEventArgs = Ciron.Engine.NavigationCompletedEventArgs;
@@ -20,27 +15,47 @@ namespace Ciron.Android.Engine;
 
 /// <summary>
 /// IBrowserEngine over android.webkit.WebView plus AndroidX WebKit ("plan B" of SUP-01, see
-/// docs/fase0/P0.2-informe.md). The UI only receives an opaque native handle (RES-02).
+/// docs/fase0/decision-fase0.md). One engine per tab, each in its own WebView profile, which keeps
+/// cookies, cache and storage apart from every other tab (RF-PES-02). The WebView is created the
+/// first time the tab is shown; the UI never sees it (RES-02).
 /// </summary>
-public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
+public sealed class AndroidWebViewEngine : IBrowserEngine
 {
     /// <summary>Origin for pages bundled in the APK (test pages such as fingerprint.html, P0.4).</summary>
     public const string AppAssetsOrigin = "https://appassets.androidplatform.net";
 
-    private const string LogTag = "Ciron";
-
+    private readonly string _profileName;
     private readonly List<string> _scripts = [];
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private AWebView? _webView;
-    private FrameLayout? _container;
+    private IProfile? _profile;
     private WebViewAssetLoader? _assetLoader;
     private string? _userAgent;
+    private Uri? _localPageFor;
+    private bool _disposed;
+
+    public AndroidWebViewEngine(string profileName)
+    {
+        _profileName = profileName;
+    }
 
     public bool IsInitialized => _webView is not null;
+
+    public Uri? CurrentUri { get; private set; }
+
+    public string? Title { get; private set; }
+
+    public bool CanGoBack { get; private set; }
+
+    public bool CanGoForward { get; private set; }
+
+    public bool IsLoading { get; private set; }
 
     public event EventHandler<RequestStartingEventArgs>? RequestStarting;
 
     public event EventHandler<NavigationCompletedEventArgs>? NavigationCompleted;
+
+    public event EventHandler? StateChanged;
 
     public event EventHandler<ConsoleMessageEventArgs>? ConsoleMessage;
 
@@ -51,14 +66,63 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
     {
         ArgumentNullException.ThrowIfNull(uri);
         await InitializeAsync(cancellationToken);
-        await Dispatcher.UIThread.InvokeAsync(() => _webView!.LoadUrl(uri.AbsoluteUri));
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            _localPageFor = null;
+            _webView?.LoadUrl(uri.AbsoluteUri);
+        });
     }
+
+    public Task GoBackAsync() => OnUiAsync(w =>
+    {
+        if (w.CanGoBack())
+        {
+            w.GoBack();
+        }
+    });
+
+    public Task GoForwardAsync() => OnUiAsync(w =>
+    {
+        if (w.CanGoForward())
+        {
+            w.GoForward();
+        }
+    });
+
+    public Task ReloadAsync() => OnUiAsync(w =>
+    {
+        // Reloading an error page retries the address that failed.
+        if (_localPageFor is { } failed)
+        {
+            _localPageFor = null;
+            w.LoadUrl(failed.AbsoluteUri);
+        }
+        else
+        {
+            w.Reload();
+        }
+    });
+
+    public Task StopAsync() => OnUiAsync(w => w.StopLoading());
+
+    public Task ShowLocalPageAsync(string html, Uri failedUri) => OnUiAsync(w =>
+    {
+        _localPageFor = failedUri;
+        CurrentUri = failedUri;
+
+        // historyUrl keeps the failed address in the session history; the data page itself
+        // triggers no request (and its CSP forbids every load).
+        w.LoadDataWithBaseURL("about:blank", html, "text/html", "utf-8", failedUri.AbsoluteUri);
+    });
 
     public void AddDocumentStartScript(string script)
     {
         ArgumentException.ThrowIfNullOrEmpty(script);
         Dispatcher.UIThread.VerifyAccess();
-        EnsureDocumentStartSupported();
+        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript))
+        {
+            throw new NotSupportedException("This Android System WebView cannot inject scripts at document start.");
+        }
 
         _scripts.Add(script);
         if (_webView is not null)
@@ -84,7 +148,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         var cookiesCleared = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            if (CookieManager.Instance is { } cookies)
+            if (_profile?.CookieManager is { } cookies)
             {
                 cookies.RemoveAllCookies(new BoolCallback(_ => cookiesCleared.TrySetResult()));
                 cookies.Flush();
@@ -94,7 +158,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
                 cookiesCleared.TrySetResult();
             }
 
-            WebStorage.Instance?.DeleteAllData();
+            _profile?.WebStorage?.DeleteAllData();
             _webView?.ClearCache(true);
             _webView?.ClearHistory();
             _webView?.ClearFormData();
@@ -102,43 +166,55 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         await cookiesCleared.Task.WaitAsync(cancellationToken);
     }
 
-    public IPlatformHandle Attach(IPlatformHandle parent)
+    public async ValueTask DisposeAsync()
     {
-        var context = (parent as AndroidViewControlHandle)?.View.Context ?? global::Android.App.Application.Context;
-        var webView = _webView ?? CreateWebView(context);
-
-        // The WebView lives in a throw-away container: Avalonia disposes the container when it
-        // destroys the handle, while the WebView (and its page) survives re-attachment.
-        (webView.Parent as ViewGroup)?.RemoveView(webView); // A second Attach can arrive before Detach.
-        _container = new FrameLayout(context);
-        _container.AddView(webView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
-        _ready.TrySetResult();
-        return new AndroidViewControlHandle(_container);
-    }
-
-    public void Detach(IPlatformHandle handle)
-    {
-        // Only the container that is being destroyed releases the WebView (a late Detach must not
-        // pull it out of a newer container).
-        if (handle is not AndroidViewControlHandle { View: ViewGroup container })
+        if (_disposed)
         {
             return;
         }
 
-        if (_webView?.Parent is ViewGroup parent && JNIEnv.IsSameObject(parent.Handle, container.Handle))
+        _disposed = true;
+        await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            container.RemoveView(_webView);
-        }
+            _ready.TrySetCanceled();
+            if (_webView is { } webView)
+            {
+                _webView = null;
+                (webView.Parent as ViewGroup)?.RemoveView(webView);
+                webView.StopLoading();
+                webView.Destroy();
+                webView.Dispose();
+            }
 
-        if (_container is not null && JNIEnv.IsSameObject(_container.Handle, container.Handle))
-        {
-            _container = null;
-        }
+            // The container dies with the tab: its cookies, cache and storage are deleted (RF-PES-02).
+            _profile = null;
+            try
+            {
+                IProfileStore.Instance?.DeleteProfile(_profileName);
+            }
+            catch (Java.Lang.IllegalStateException)
+            {
+                // Still in use by a WebView that Android has not released yet; it is deleted at next start.
+            }
+        });
     }
 
-    private AWebView CreateWebView(Context context)
+    /// <summary>Called by the surface the first time the tab is shown. Returns the tab's native view.</summary>
+    internal AWebView GetOrCreateView(Context context)
     {
+        Dispatcher.UIThread.VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_webView is { } existing)
+        {
+            return existing;
+        }
+
         var webView = new AWebView(context);
+
+        // The profile must be set before the WebView does anything else.
+        _profile = IProfileStore.Instance!.GetOrCreateProfile(_profileName);
+        WebViewCompat.SetProfile(webView, _profileName);
+
         var settings = webView.Settings!;
         settings.JavaScriptEnabled = true;
         settings.DomStorageEnabled = true;
@@ -152,7 +228,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
             settings.UserAgentString = _userAgent;
         }
 
-        CookieManager.Instance?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
+        _profile?.CookieManager?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
 
         // RF-ESC-11: never send the app package in X-Requested-With. AndroidX marks this API as
         // deprecated because new WebViews no longer send the header; older ones still do.
@@ -179,16 +255,18 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         }
 
         _webView = webView;
+        _ready.TrySetResult();
         return webView;
     }
 
-    private static void EnsureDocumentStartSupported()
-    {
-        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript))
+    private Task OnUiAsync(Action<AWebView> action)
+        => Dispatcher.UIThread.InvokeAsync(() =>
         {
-            throw new NotSupportedException("This Android System WebView cannot inject scripts at document start.");
-        }
-    }
+            if (_webView is { } webView)
+            {
+                action(webView);
+            }
+        }).GetTask();
 
     private static void ApplyDocumentStartScript(AWebView webView, string script)
     {
@@ -211,7 +289,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
             return Blocked();
         }
 
-        // Bundled test pages never touch the network.
+        // Bundled test pages never touch the network; unknown paths are refused locally.
         return url.StartsWith(AppAssetsOrigin + "/", StringComparison.Ordinal)
             ? _assetLoader?.ShouldInterceptRequest(request.Url!) ?? Blocked()
             : null;
@@ -220,22 +298,38 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
     private static WebResourceResponse Blocked()
         => new("text/plain", "utf-8", 403, "Blocked by Ciron", new Dictionary<string, string>(), new MemoryStream(Array.Empty<byte>()));
 
-    private void OnPageFinished(string? url, bool success, string? error)
+    // Runs on the UI thread (WebViewClient/WebChromeClient callbacks).
+    private void UpdateState(AWebView? view, bool? loading = null, string? url = null)
+    {
+        if (loading is { } value)
+        {
+            IsLoading = value;
+        }
+
+        if (_localPageFor is null && url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+        {
+            CurrentUri = uri;
+        }
+
+        if (view is not null)
+        {
+            CanGoBack = view.CanGoBack();
+            CanGoForward = view.CanGoForward();
+            Title = _localPageFor is null ? view.Title : null;
+        }
+
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnMainFrameFinished(string? url, bool success, string? error, NavigationFailure failure)
     {
         Uri.TryCreate(url, UriKind.Absolute, out var uri);
-        NavigationCompleted?.Invoke(this, new NavigationCompletedEventArgs(uri, success, error));
+        NavigationCompleted?.Invoke(this, new NavigationCompletedEventArgs(uri, success, error, failure));
     }
 
     private void OnConsole(string message)
-    {
-        // Only Ciron's own fixed marker reaches logcat; page messages never do (no page data in logs).
-        if (message == DiagnosticScripts.ProbeMarker)
-        {
-            Log.Info(LogTag, message);
-        }
-
-        ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
-    }
+        => ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
 
     private sealed class EngineClient(AndroidWebViewEngine owner) : WebViewClient
     {
@@ -255,6 +349,13 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         {
             _mainFrameFailed = false;
             base.OnPageStarted(view, url, favicon);
+            owner.UpdateState(view, loading: true, url: url);
+        }
+
+        public override void DoUpdateVisitedHistory(AWebView? view, string? url, bool isReload)
+        {
+            base.DoUpdateVisitedHistory(view, url, isReload);
+            owner.UpdateState(view, url: url);
         }
 
         public override void OnReceivedError(AWebView? view, IWebResourceRequest? request, WebResourceError? error)
@@ -263,16 +364,28 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
             if (request?.IsForMainFrame == true)
             {
                 _mainFrameFailed = true;
-                owner.OnPageFinished(request.Url?.ToString(), false, error?.Description?.ToString());
+                owner.OnMainFrameFinished(request.Url?.ToString(), false, error?.Description?.ToString(), NavigationFailure.Network);
+            }
+        }
+
+        public override void OnReceivedSslError(AWebView? view, SslErrorHandler? handler, SslError? error)
+        {
+            // RF-NAV-04: certificate errors are never bypassed. Always cancel, never Proceed().
+            handler?.Cancel();
+            if (error?.Url is { } url && view?.Url is { } pageUrl && url == pageUrl)
+            {
+                _mainFrameFailed = true;
+                owner.OnMainFrameFinished(url, false, null, NavigationFailure.Certificate);
             }
         }
 
         public override void OnPageFinished(AWebView? view, string? url)
         {
             base.OnPageFinished(view, url);
-            if (!_mainFrameFailed)
+            owner.UpdateState(view, loading: false, url: url);
+            if (!_mainFrameFailed && owner._localPageFor is null)
             {
-                owner.OnPageFinished(url, true, null);
+                owner.OnMainFrameFinished(url, true, null, NavigationFailure.None);
             }
         }
     }
@@ -283,6 +396,12 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         {
             owner.OnConsole(consoleMessage?.Message() ?? string.Empty);
             return true; // Handled: keeps page console output out of logcat.
+        }
+
+        public override void OnReceivedTitle(AWebView? view, string? title)
+        {
+            base.OnReceivedTitle(view, title);
+            owner.UpdateState(view);
         }
 
         // RF-ESC-14: location, camera and microphone are refused without a dialog.

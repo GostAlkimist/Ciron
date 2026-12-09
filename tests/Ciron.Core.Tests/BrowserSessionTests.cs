@@ -1,107 +1,153 @@
+using Ciron.Core.Navigation;
 using Ciron.Engine;
 using Ciron.Shield;
+using Ciron.Shield.Network;
 
 namespace Ciron.Core.Tests;
 
-/// <summary>The session never navigates unless the Shield is Active (RF-ESC-01, RF-ESC-03, PV-04/PV-05 unit level).</summary>
+/// <summary>
+/// The session never navigates unless the Shield is Active (RF-ESC-01, RF-ESC-03; PV-04/PV-05 at
+/// unit level), wipes old data first (PV-09) and shows its own error pages (RF-NAV-04).
+/// </summary>
 public class BrowserSessionTests
 {
-    [Fact]
-    public async Task StartAsync_RegistersProbeAfterShieldScripts()
+    private static readonly Uri Home = new("https://inicio.example/");
+
+    private readonly FakeEngineFactory _factory = new();
+    private readonly FakeShieldNetwork _network = new();
+    private readonly BrowserSession _session;
+
+    public BrowserSessionTests()
     {
-        var engine = new FakeBrowserEngine();
-        var network = new FakeShieldNetwork();
-        var shield = new ShieldController(network, engine);
-        engine.AddDocumentStartScript("/* shield */");
-        var session = new BrowserSession(engine, shield);
-        network.CompleteStart();
+        _session = new BrowserSession(
+            _factory,
+            new ShieldController(_network),
+            new AddressBarInterpreter(new SearchEngine("Prueba", "https://buscar.example/?q=%s")));
+    }
 
-        await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-        Assert.Equal(["/* shield */", DiagnosticScripts.DocumentStartProbe], engine.Scripts);
+    private async Task StartActiveAsync()
+    {
+        _network.CompleteStart();
+        Assert.True(await _session.StartAsync(Home, Token));
     }
 
     [Fact]
-    public async Task StartAsync_ShieldBlocked_DoesNotNavigate()
+    public async Task StartAsync_ShieldBlocked_OpensNoTabAndDeletesNothing()
     {
-        var engine = new FakeBrowserEngine();
-        var network = new FakeShieldNetwork();
-        var session = new BrowserSession(engine, new ShieldController(network, engine));
-        network.FailStart(new Shield.Network.ShieldNetworkException("sin red"));
+        _network.FailStart(new ShieldNetworkException("sin red"));
 
-        var started = await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+        var started = await _session.StartAsync(Home, Token);
 
         Assert.False(started);
-        Assert.Empty(engine.Navigations);
+        Assert.Empty(_factory.Created);
+        Assert.Empty(_session.Tabs.Tabs);
     }
 
     [Fact]
-    public async Task NavigateAsync_BeforeShieldActive_DoesNotNavigate()
+    public async Task StartAsync_ShieldActive_WipesOldDataBeforeOpeningFirstTab()
     {
-        var engine = new FakeBrowserEngine();
-        var session = new BrowserSession(engine, new ShieldController(new FakeShieldNetwork(), engine));
+        await StartActiveAsync();
 
-        var navigated = await session.NavigateAsync("example.org", TestContext.Current.CancellationToken);
-
-        Assert.False(navigated);
-        Assert.Empty(engine.Navigations);
+        Assert.Equal([0], _factory.DeleteAllCalls); // Wiped while no engine existed yet.
+        Assert.Equal([Home], _factory.Created.Single().Navigations);
     }
 
     [Fact]
-    public async Task NavigateAsync_ShieldActive_NavigatesToHttpsAddress()
+    public async Task OpenTabAsync_BeforeShieldActive_ReturnsNull()
     {
-        var engine = new FakeBrowserEngine();
-        var network = new FakeShieldNetwork();
-        var session = new BrowserSession(engine, new ShieldController(network, engine));
-        network.CompleteStart();
-        await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
-
-        var navigated = await session.NavigateAsync("ejemplo.co", TestContext.Current.CancellationToken);
-
-        Assert.True(navigated);
-        Assert.Equal(new Uri("https://ejemplo.co/"), engine.Navigations[^1]);
+        Assert.Null(await _session.OpenTabAsync(Home, Token));
+        Assert.Empty(_factory.Created);
     }
 
     [Fact]
-    public void ProbeMarker_RaisesProbeReceived_OtherMessagesDoNot()
+    public async Task NavigateAsync_Address_LoadsItOverHttpsInActiveTab()
     {
-        var engine = new FakeBrowserEngine();
-        var session = new BrowserSession(engine, new ShieldController(new FakeShieldNetwork(), engine));
-        var received = 0;
-        session.ProbeReceived += (_, _) => received++;
+        await StartActiveAsync();
 
-        engine.RaiseConsole("hola");
-        engine.RaiseConsole(DiagnosticScripts.ProbeMarker);
+        var kind = await _session.NavigateAsync("http://ejemplo.co", Token);
 
-        Assert.Equal(1, received);
+        Assert.Equal(AddressKind.Url, kind);
+        Assert.Equal(new Uri("https://ejemplo.co/"), _factory.Created[0].Navigations[^1]);
     }
 
     [Fact]
-    public async Task StartAsync_ClearsPreviousSessionDataBeforeFirstNavigation()
+    public async Task NavigateAsync_Words_LoadsSearch()
     {
-        var engine = new FakeBrowserEngine();
-        var network = new FakeShieldNetwork();
-        var session = new BrowserSession(engine, new ShieldController(network, engine));
-        network.CompleteStart();
+        await StartActiveAsync();
 
-        await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+        var kind = await _session.NavigateAsync("clima cali", Token);
 
-        Assert.Equal([0], engine.ClearCalls);
-        Assert.Single(engine.Navigations);
+        Assert.Equal(AddressKind.Search, kind);
+        Assert.Equal(new Uri("https://buscar.example/?q=clima%20cali"), _factory.Created[0].Navigations[^1]);
     }
 
     [Fact]
-    public async Task StartAsync_EngineWithoutDocumentStart_NeverNavigates()
+    public async Task NavigateAsync_RefusedScheme_LoadsNothing()
     {
-        var engine = new FakeBrowserEngine { SupportsDocumentStart = false };
-        var network = new FakeShieldNetwork();
-        var session = new BrowserSession(engine, new ShieldController(network, engine));
-        network.FailStart(new Shield.Network.ShieldNetworkException("sin perfil uniforme"));
+        await StartActiveAsync();
 
-        var started = await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+        var kind = await _session.NavigateAsync("javascript:alert(1)", Token);
 
-        Assert.False(started);
-        Assert.Empty(engine.Navigations);
-        Assert.Equal(ShieldStatus.Blocked, session.Shield.Status);
+        Assert.Equal(AddressKind.Invalid, kind);
+        Assert.Single(_factory.Created[0].Navigations);
+    }
+
+    [Fact]
+    public async Task NavigateAsync_AfterTunnelFails_LoadsNothing()
+    {
+        await StartActiveAsync();
+        _network.FailLater("Arti se detuvo.");
+
+        var kind = await _session.NavigateAsync("example.org", Token);
+
+        Assert.Equal(AddressKind.Invalid, kind);
+        Assert.Single(_factory.Created[0].Navigations);
+        Assert.Null(await _session.OpenTabAsync(Home, Token));
+    }
+
+    [Fact]
+    public async Task BackForwardStopReload_GoToActiveTabOnly()
+    {
+        await StartActiveAsync();
+        await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+
+        await _session.GoBackAsync();
+        await _session.GoForwardAsync();
+        await _session.StopAsync();
+        await _session.ReloadAsync();
+
+        Assert.Empty(_factory.Created[0].Actions);
+        Assert.Equal(["back", "forward", "stop", "reload"], _factory.Created[1].Actions);
+    }
+
+    [Fact]
+    public async Task ReopenClosedTabAsync_OpensLastClosedAddressInNewContainer()
+    {
+        await StartActiveAsync();
+        var second = await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+        await _session.Tabs.CloseAsync(second!);
+
+        var reopened = await _session.ReopenClosedTabAsync(Token);
+
+        Assert.NotNull(reopened);
+        Assert.NotEqual(second!.ContainerId, reopened.ContainerId);
+        Assert.Equal([new Uri("https://dos.example/")], _factory.Created[2].Navigations);
+    }
+
+    [Theory]
+    [InlineData(NavigationFailure.Network)]
+    [InlineData(NavigationFailure.Certificate)]
+    public async Task FailedNavigation_ShowsCironErrorPage(NavigationFailure failure)
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        engine.RaiseNavigationCompleted(new Uri("https://roto.example/secreto?token=1"), success: false, failure);
+
+        Assert.NotNull(engine.LocalPage);
+        Assert.Contains("roto.example", engine.LocalPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("token=1", engine.LocalPage, StringComparison.Ordinal);
     }
 }

@@ -6,42 +6,90 @@
              xmlns:controls="using:Ciron.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="700"
              x:Class="Ciron.UI.Views.MainView"
+             x:Name="Root"
              x:DataType="vm:MainViewModel">
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <!-- Fase 0 prototype screen. Android: address bar at the bottom, 48 dp touch targets
-         (skill ciron-ui-personalizacion). The Shield indicator uses text, not only colour. -->
+    <!-- Android: address bar at the bottom, 48 dp touch targets (skill ciron-ui-personalizacion).
+         The Shield indicator uses text, not only colour. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
             <TextBlock Text="{Binding ShieldText}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Text="{Binding ProbeText}" FontSize="12" />
             <TextBlock Text="{Binding PageText}" FontSize="12" TextWrapping="Wrap"
                        IsVisible="{Binding PageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBox Text="{Binding AddressText}"
-                         PlaceholderText="{Binding AddressWatermark}"
-                         AutomationProperties.Name="{Binding AddressWatermark}"
-                         MinHeight="48" VerticalContentAlignment="Center"
-                         AcceptsReturn="False">
-                    <TextBox.KeyBindings>
-                        <KeyBinding Gesture="Enter" Command="{Binding NavigateCommand}" />
-                    </TextBox.KeyBindings>
-                </TextBox>
-                <Button Grid.Column="1" Content="{Binding GoText}"
+            <TextBox Text="{Binding AddressText}"
+                     PlaceholderText="{Binding AddressWatermark}"
+                     AutomationProperties.Name="{Binding AddressWatermark}"
+                     MinHeight="48" VerticalContentAlignment="Center"
+                     AcceptsReturn="False">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding NavigateCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
+                <Button Grid.Column="0" Content="←" Command="{Binding GoBackCommand}"
+                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="1" Content="→" Command="{Binding GoForwardCommand}"
+                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="2" Content="{Binding ReloadOrStopGlyph}" Command="{Binding ReloadOrStopCommand}"
+                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="4" Content="{Binding GoText}" Command="{Binding NavigateCommand}"
                         AutomationProperties.Name="{Binding GoName}"
-                        Command="{Binding NavigateCommand}"
-                        MinHeight="48" MinWidth="64" />
+                        MinHeight="48" MinWidth="56" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="5" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
+                        AutomationProperties.Name="{Binding TabCountName}" ToolTip.Tip="{Binding TabCountName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center"
+                        BorderThickness="2" BorderBrush="{DynamicResource TextControlForeground}" />
             </Grid>
         </StackPanel>
 
         <Panel>
-            <controls:BrowserHost Surface="{Binding Surface}" IsVisible="{Binding HasEngine}" />
+            <controls:BrowserHost Surface="{Binding Surface}" IsVisible="{Binding IsPageVisible}" />
             <TextBlock Text="{Binding NoEngineText}" IsVisible="{Binding !HasEngine}"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="24"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- Tab list (RF-PES-01, RF-PES-04). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsTabListOpen}" Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding NewTabName}" Command="{Binding NewTabCommand}" MinHeight="48" />
+                    <Button Content="{Binding ReopenTabName}" Command="{Binding ReopenTabCommand}" MinHeight="48" />
+                    <Button Content="{Binding TabsDoneName}" Command="{Binding ToggleTabListCommand}" MinHeight="48" />
+                </StackPanel>
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TabItemViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+                                    <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            MinHeight="56"
+                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectTabCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Title}"
+                                            BorderThickness="{Binding IsActive, Converter={x:Static controls:ActiveBorderConverter.Instance}}"
+                                            BorderBrush="{DynamicResource SystemAccentColor}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Host}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Content="✕" MinHeight="56" MinWidth="48"
+                                            HorizontalContentAlignment="Center"
+                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).CloseTabCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding CloseName}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
         </Panel>
     </DockPanel>
 </UserControl>

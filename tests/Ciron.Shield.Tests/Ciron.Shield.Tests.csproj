@@ -9,6 +9,8 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Ciron.Tests.Fakes" />
+    <Compile Include="..\Shared\Fakes.cs" Link="Shared\Fakes.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ciron.Shield\Ciron.Shield.csproj" />

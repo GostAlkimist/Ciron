@@ -16,22 +16,44 @@ public sealed class ShieldController
     private readonly object _gate = new();
     private volatile ShieldStatus _status = ShieldStatus.Inactive;
 
-    public ShieldController(IShieldNetwork network, IBrowserEngine engine)
+    public ShieldController(IShieldNetwork network)
     {
         ArgumentNullException.ThrowIfNull(network);
-        ArgumentNullException.ThrowIfNull(engine);
 
         _network = network;
         _network.Failed += (_, reason) => Block(reason);
+    }
 
-        // Fail closed: nothing leaves the engine unless the Shield is Active (RF-ESC-01).
-        engine.RequestStarting += (_, e) =>
+    public ShieldController(IShieldNetwork network, IBrowserEngine engine)
+        : this(network)
+    {
+        Protect(engine);
+    }
+
+    /// <summary>
+    /// Puts an engine behind the Shield: nothing leaves it unless the Shield is Active (RF-ESC-01).
+    /// Every engine (one per tab) must be protected before its first navigation.
+    /// </summary>
+    public void Protect(IBrowserEngine engine)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        engine.RequestStarting += OnRequestStarting;
+    }
+
+    /// <summary>Stops gating an engine that is being destroyed.</summary>
+    public void Release(IBrowserEngine engine)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        engine.RequestStarting -= OnRequestStarting;
+    }
+
+    private void OnRequestStarting(object? sender, RequestStartingEventArgs e)
+    {
+        // Fail closed (RNF-FIA-03).
+        if (_status != ShieldStatus.Active)
         {
-            if (_status != ShieldStatus.Active)
-            {
-                e.Block = true;
-            }
-        };
+            e.Block = true;
+        }
     }
 
     public ShieldStatus Status => _status;

@@ -1,0 +1,149 @@
+using Ciron.Engine;
+using Ciron.Shield.Network;
+
+namespace Ciron.Tests.Fakes;
+
+/// <summary>In-memory engine that records what it was asked to do and lets tests fire events.</summary>
+internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserEngine
+{
+    public string ContainerId { get; } = containerId;
+
+    public List<string> Scripts { get; } = [];
+
+    public List<Uri> Navigations { get; } = [];
+
+    public List<string> Actions { get; } = [];
+
+    public string? LocalPage { get; private set; }
+
+    public string? UserAgent { get; private set; }
+
+    public bool SupportsDocumentStart { get; set; } = true;
+
+    public bool Disposed { get; private set; }
+
+    public bool IsInitialized => true;
+
+    public Uri? CurrentUri { get; set; }
+
+    public string? Title { get; set; }
+
+    public bool CanGoBack { get; set; }
+
+    public bool CanGoForward { get; set; }
+
+    public bool IsLoading { get; set; }
+
+    public event EventHandler<RequestStartingEventArgs>? RequestStarting;
+
+    public event EventHandler<NavigationCompletedEventArgs>? NavigationCompleted;
+
+    public event EventHandler? StateChanged;
+
+    public event EventHandler<ConsoleMessageEventArgs>? ConsoleMessage;
+
+    public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task NavigateAsync(Uri uri, CancellationToken cancellationToken = default)
+    {
+        Navigations.Add(uri);
+        CurrentUri = uri;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Task.CompletedTask;
+    }
+
+    public Task GoBackAsync() => Record("back");
+
+    public Task GoForwardAsync() => Record("forward");
+
+    public Task ReloadAsync() => Record("reload");
+
+    public Task StopAsync() => Record("stop");
+
+    public Task ShowLocalPageAsync(string html, Uri failedUri)
+    {
+        LocalPage = html;
+        return Task.CompletedTask;
+    }
+
+    public void AddDocumentStartScript(string script)
+    {
+        if (!SupportsDocumentStart)
+        {
+            throw new NotSupportedException();
+        }
+
+        Scripts.Add(script);
+    }
+
+    public void SetUserAgent(string userAgent) => UserAgent = userAgent;
+
+    public Task ClearAllDataAsync(CancellationToken cancellationToken = default) => Record("clear");
+
+    public ValueTask DisposeAsync()
+    {
+        Disposed = true;
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Simulates a request leaving the engine; returns true when it was blocked.</summary>
+    public bool FireRequest(string url = "https://example.org/")
+    {
+        var args = new RequestStartingEventArgs(new Uri(url), isMainFrame: true, method: "GET");
+        RequestStarting?.Invoke(this, args);
+        return args.Block;
+    }
+
+    public void RaiseConsole(string message) => ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
+
+    public void RaiseNavigationCompleted(Uri uri, bool success = true, NavigationFailure failure = NavigationFailure.None)
+        => NavigationCompleted?.Invoke(this, new NavigationCompletedEventArgs(uri, success, null, failure));
+
+    private Task Record(string action)
+    {
+        Actions.Add(action);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Factory that hands out fake engines and counts data wipes.</summary>
+internal sealed class FakeEngineFactory : IBrowserEngineFactory
+{
+    public List<FakeBrowserEngine> Created { get; } = [];
+
+    /// <summary>Number of engines that existed at each call to DeleteAllDataAsync.</summary>
+    public List<int> DeleteAllCalls { get; } = [];
+
+    public string? IsolationUnavailableReason { get; set; }
+
+    public IBrowserEngine Create(string containerId)
+    {
+        var engine = new FakeBrowserEngine(containerId);
+        Created.Add(engine);
+        return engine;
+    }
+
+    public Task DeleteAllDataAsync(CancellationToken cancellationToken = default)
+    {
+        DeleteAllCalls.Add(Created.Count);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Protected network whose start result the test controls.</summary>
+internal sealed class FakeShieldNetwork : IShieldNetwork
+{
+    private readonly TaskCompletionSource _start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public string DisplayName => "Prueba";
+
+    public event EventHandler<string>? Failed;
+
+    public Task StartAsync(CancellationToken cancellationToken) => _start.Task.WaitAsync(cancellationToken);
+
+    public void CompleteStart() => _start.SetResult();
+
+    public void FailStart(Exception ex) => _start.SetException(ex);
+
+    public void FailLater(string reason) => Failed?.Invoke(this, reason);
+}

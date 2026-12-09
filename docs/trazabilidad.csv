@@ -10,18 +10,18 @@ RI-COM-01,pendiente,,
 RI-COM-02,pendiente,,
 RI-COM-03,pendiente,,
 RI-COM-04,pendiente,,
-RF-NAV-01,pendiente,,
-RF-NAV-02,pendiente,,
-RF-NAV-03,pendiente,,
-RF-NAV-04,pendiente,,
+RF-NAV-01,en curso,AddressBarInterpreterTests; BrowserSessionTests.NavigateAsync_*,P1.1
+RF-NAV-02,en curso,BrowserSessionTests.BackForwardStopReload_GoToActiveTabOnly; manual en teléfono (gesto adelante pendiente),P1.1
+RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps,P1.1
+RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCironErrorPage; manual: badssl en teléfono,P1.1
 RF-NAV-05,pendiente,,
 RF-NAV-06,pendiente,,
 RF-NAV-07,pendiente,,
 RF-NAV-08,pendiente,,
-RF-PES-01,pendiente,,
-RF-PES-02,pendiente,,
-RF-PES-03,pendiente,,
-RF-PES-04,pendiente,,
+RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
+RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivatesIt; manual: cookie A/B en teléfono,P1.1
+RF-PES-03,en curso,BrowserSessionTests.StartAsync_ShieldActive_WipesOldDataBeforeOpeningFirstTab; manual PV-09,P1.1
+RF-PES-04,en curso,TabServiceTests.TakeLastClosed_ReturnsAddressesNewestFirst_UpToTen,P1.1
 RF-PES-05,pendiente,,
 RF-ESC-01,en curso,ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests,fa985e9
 RF-ESC-02,en curso,Manual: check.torproject.org en teléfono (P0.3),fa985e9

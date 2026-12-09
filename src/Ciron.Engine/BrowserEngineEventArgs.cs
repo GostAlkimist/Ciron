@@ -13,9 +13,23 @@ public sealed class RequestStartingEventArgs(Uri uri, bool isMainFrame, string m
     public bool Block { get; set; }
 }
 
-/// <summary>Result of a main-frame navigation.</summary>
-public sealed class NavigationCompletedEventArgs(Uri? uri, bool isSuccess, string? error) : EventArgs
+/// <summary>Why a main-frame navigation failed.</summary>
+public enum NavigationFailure
 {
+    None,
+
+    /// <summary>Network, DNS, proxy or timeout failure.</summary>
+    Network,
+
+    /// <summary>Invalid, expired or untrusted certificate. Never bypassable (RF-NAV-04).</summary>
+    Certificate,
+}
+
+/// <summary>Result of a main-frame navigation.</summary>
+public sealed class NavigationCompletedEventArgs(Uri? uri, bool isSuccess, string? error, NavigationFailure failure = NavigationFailure.None) : EventArgs
+{
+    public NavigationFailure Failure { get; } = isSuccess ? NavigationFailure.None : failure == NavigationFailure.None ? NavigationFailure.Network : failure;
+
     public Uri? Uri { get; } = uri;
 
     public bool IsSuccess { get; } = isSuccess;

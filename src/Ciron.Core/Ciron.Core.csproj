@@ -2,7 +2,16 @@
   <!-- Tabs, navigation, downloads. Allowed deps: Ciron.Engine (IBrowserEngine), Ciron.Shield. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <NeutralLanguage>es</NeutralLanguage>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Texts of Ciron's own pages (RF-NAV-04): CoreStrings.resx (es, neutral) and CoreStrings.en.resx. -->
+    <EmbeddedResource Update="Resources\CoreStrings.resx"
+                      StronglyTypedFileName="$(IntermediateOutputPath)CoreStrings.Designer.cs"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedNamespace="Ciron.Core.Resources"
+                      StronglyTypedClassName="CoreStrings" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />
     <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />

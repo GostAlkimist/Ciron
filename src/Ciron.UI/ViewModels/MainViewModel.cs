@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia.Threading;
 using Ciron.Core;
+using Ciron.Core.Navigation;
 using Ciron.Shield;
 using Ciron.UI.Platform;
 using Ciron.UI.Resources;
@@ -10,14 +12,14 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ciron.UI.ViewModels;
 
 /// <summary>
-/// Fase 0 browser screen: address bar, Shield indicator and the engine surface (P0.2, P0.3).
-/// Talks to the engine only through <see cref="BrowserSession"/> (RES-02).
+/// The browser screen: address bar, navigation buttons, tabs and Shield indicator (P1.1).
+/// Talks to the web engine only through <see cref="BrowserSession"/> (RES-02).
 /// </summary>
 public partial class MainViewModel : ViewModelBase
 {
     public const string HomeAddress = "https://check.torproject.org/";
 
-    /// <summary>Shortcut for the bundled fingerprint test page (P0.4, PV-06/PV-07).</summary>
+    /// <summary>Shortcut for the bundled fingerprint test page (PV-06/PV-07).</summary>
     public const string FingerprintShortcut = "huella";
 
     public const string FingerprintAddress = "https://appassets.androidplatform.net/assets/leak-pages/fingerprint.html";
@@ -25,6 +27,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly BrowserSession? _session;
     private bool _started;
     private bool _startFailed;
+    private bool _editingAddress;
 
     public MainViewModel()
         : this(null, null)
@@ -39,43 +42,68 @@ public partial class MainViewModel : ViewModelBase
         if (_session is not null)
         {
             _session.Shield.StatusChanged += (_, _) => Dispatcher.UIThread.Post(UpdateShieldText);
-            _session.ProbeReceived += (_, _) => Dispatcher.UIThread.Post(() => ProbeText = Strings.Probe_Ok);
-            _session.NavigationCompleted += (_, e) => Dispatcher.UIThread.Post(() =>
+            _session.Tabs.TabsChanged += (_, _) => Dispatcher.UIThread.Post(RefreshTabs);
+            _session.Tabs.ActiveChanged += (_, _) => Dispatcher.UIThread.Post(() =>
             {
-                PageText = e.IsSuccess ? Strings.Nav_Loaded : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Error);
-                if (e.Uri is not null)
-                {
-                    AddressText = e.Uri.ToString();
-                }
+                _editingAddress = false;
+                RefreshTabs();
             });
+            _session.NavigationCompleted += (_, e) => Dispatcher.UIThread.Post(() =>
+                PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host));
         }
 
         UpdateShieldText();
     }
 
+    public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
+
     [ObservableProperty]
     public partial string Title { get; set; } = "Ciron";
 
     [ObservableProperty]
-    public partial string AddressText { get; set; } = HomeAddress;
+    public partial string AddressText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string ShieldText { get; set; } = Strings.Shield_Inactive;
 
     [ObservableProperty]
-    public partial string ProbeText { get; set; } = Strings.Probe_Pending;
-
-    [ObservableProperty]
     public partial string PageText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(NavigateCommand))]
+    public partial string TabCountText { get; set; } = "0";
+
+    [ObservableProperty]
+    public partial string TabCountName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsLoading { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTabListOpen { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NavigateCommand), nameof(NewTabCommand), nameof(ReloadOrStopCommand))]
     public partial bool CanBrowse { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(GoBackCommand))]
+    public partial bool CanGoBack { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(GoForwardCommand))]
+    public partial bool CanGoForward { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ReopenTabCommand))]
+    public partial bool CanReopenTab { get; set; }
 
     /// <summary>Native surface of the engine, or null where there is no engine yet (desktop, Fase 2).</summary>
     public IBrowserSurface? Surface { get; }
 
     public bool HasEngine => _session is not null && Surface is not null;
+
+    /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
+    public bool IsPageVisible => HasEngine && !IsTabListOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -85,7 +113,21 @@ public partial class MainViewModel : ViewModelBase
 
     public string GoName => Strings.Go_Name;
 
-    /// <summary>Connects the Shield and opens the home page. Runs once, on the UI thread.</summary>
+    public string BackName => Strings.Back;
+
+    public string ForwardName => Strings.Forward;
+
+    public string ReloadOrStopName => IsLoading ? Strings.Stop : Strings.Reload;
+
+    public string ReloadOrStopGlyph => IsLoading ? "✕" : "↻";
+
+    public string NewTabName => Strings.Tab_New;
+
+    public string ReopenTabName => Strings.Tab_Reopen;
+
+    public string TabsDoneName => Strings.Tabs_Done;
+
+    /// <summary>Connects the Shield and opens the first tab. Runs once, on the UI thread.</summary>
     public async Task StartAsync()
     {
         if (_session is null || _started)
@@ -109,6 +151,34 @@ public partial class MainViewModel : ViewModelBase
         await connecting;
     }
 
+    /// <summary>Android back button or gesture: closes the tab list, or goes back in the page.</summary>
+    public bool HandleBack()
+    {
+        if (IsTabListOpen)
+        {
+            IsTabListOpen = false;
+            return true;
+        }
+
+        if (CanGoBack)
+        {
+            GoBackCommand.Execute(null);
+            return true;
+        }
+
+        return false;
+    }
+
+    partial void OnAddressTextChanged(string value) => _editingAddress = true;
+
+    partial void OnIsTabListOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    partial void OnIsLoadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ReloadOrStopName));
+        OnPropertyChanged(nameof(ReloadOrStopGlyph));
+    }
+
     [RelayCommand(CanExecute = nameof(CanBrowse))]
     private async Task NavigateAsync()
     {
@@ -117,12 +187,89 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var address = string.Equals(AddressText.Trim(), FingerprintShortcut, StringComparison.OrdinalIgnoreCase)
+        var text = string.Equals(AddressText.Trim(), FingerprintShortcut, StringComparison.OrdinalIgnoreCase)
             ? FingerprintAddress
             : AddressText;
-        if (!await _session.NavigateAsync(address))
+        if (_session.Tabs.Active is null)
         {
-            PageText = Strings.Address_Invalid;
+            await _session.OpenTabAsync();
+        }
+
+        _editingAddress = false;
+        PageText = await _session.NavigateAsync(text) == AddressKind.Invalid ? Strings.Address_Invalid : string.Empty;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private Task GoBackAsync() => _session?.GoBackAsync() ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private Task GoForwardAsync() => _session?.GoForwardAsync() ?? Task.CompletedTask;
+
+    [RelayCommand(CanExecute = nameof(CanBrowse))]
+    private Task ReloadOrStopAsync()
+        => _session is null ? Task.CompletedTask : IsLoading ? _session.StopAsync() : _session.ReloadAsync();
+
+    [RelayCommand]
+    private void ToggleTabList() => IsTabListOpen = !IsTabListOpen;
+
+    [RelayCommand(CanExecute = nameof(CanBrowse))]
+    private async Task NewTabAsync()
+    {
+        if (_session is not null && await _session.OpenTabAsync() is not null)
+        {
+            IsTabListOpen = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReopenTab))]
+    private async Task ReopenTabAsync()
+    {
+        if (_session is not null && await _session.ReopenClosedTabAsync() is not null)
+        {
+            IsTabListOpen = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectTab(TabItemViewModel? item)
+    {
+        if (item is not null)
+        {
+            _session?.Tabs.Activate(item.Tab);
+            IsTabListOpen = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task CloseTabAsync(TabItemViewModel? item)
+        => item is null || _session is null ? Task.CompletedTask : _session.Tabs.CloseAsync(item.Tab);
+
+    private void RefreshTabs()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        var tabs = _session.Tabs;
+        Tabs.Clear();
+        foreach (var tab in tabs.Tabs)
+        {
+            Tabs.Add(new TabItemViewModel(tab, ReferenceEquals(tab, tabs.Active)));
+        }
+
+        TabCountText = tabs.Tabs.Count.ToString(CultureInfo.CurrentCulture);
+        TabCountName = string.Format(CultureInfo.CurrentCulture, Strings.Tabs_Count, tabs.Tabs.Count);
+        CanReopenTab = tabs.CanReopenClosed && CanBrowse;
+
+        var active = tabs.Active;
+        CanGoBack = active?.Engine.CanGoBack ?? false;
+        CanGoForward = active?.Engine.CanGoForward ?? false;
+        IsLoading = active?.IsLoading ?? false;
+        if (!_editingAddress)
+        {
+            AddressText = active?.Uri?.ToString() ?? string.Empty;
+            _editingAddress = false;
         }
     }
 
@@ -146,6 +293,7 @@ public partial class MainViewModel : ViewModelBase
     {
         var shield = _session?.Shield;
         CanBrowse = shield?.Status == ShieldStatus.Active;
+        CanReopenTab = CanBrowse && (_session?.Tabs.CanReopenClosed ?? false);
         ShieldText = shield?.Status switch
         {
             ShieldStatus.Connecting => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Connecting, shield.NetworkName, seconds),

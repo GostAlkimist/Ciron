@@ -95,6 +95,13 @@ public sealed class BrowserSession
     /// <summary>Per-site Shield choice (RF-ESC-19): sites where the user reduced protection.</summary>
     public SiteShieldStore SiteShield { get; } = new();
 
+    /// <summary>
+    /// Names of the extensions changing the active tab's page now (RF-ESC-20). When not empty, the
+    /// uniform fingerprint is no longer guaranteed on that page and the Shield panel says so.
+    /// </summary>
+    public IReadOnlyList<string> ActiveTabPageAlteringExtensions
+        => _pageExtensions is { } ext && Tabs.Active is { } tab ? ext.PageAlteringExtensions(tab.Id) : [];
+
     /// <summary>Trackers blocked in the page of the active tab (RF-ESC-18).</summary>
     public int TrackersBlockedInActiveTab
         => _trackers is not null && Tabs.Active is { } tab ? _trackers.BlockedCount(tab.Engine) : 0;
@@ -194,6 +201,27 @@ public sealed class BrowserSession
             await OpenHomeTabAsync(cancellationToken);
         }
     }
+
+    /// <summary>
+    /// "Nueva identidad" (RF-ESC-07, CU-06): cierra todas las pestañas, borra los contenedores
+    /// (cookies, caché y almacenamiento de cada pestaña) y renueva los circuitos del túnel
+    /// reiniciando la red. No toca favoritos, historial ni extensiones. Al terminar, el indicador
+    /// vuelve a "Activo" con una pestaña de inicio nueva. Mientras la red se reinicia, no se navega
+    /// (regla 2). El sitio verá después otra salida y ninguna cookie previa.
+    /// </summary>
+    public async Task<bool> NewIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        await Tabs.CloseAllAsync();
+        await _factory.DeleteAllDataAsync(cancellationToken);
+        Permissions.Clear();
+        NewIdentity?.Invoke(this, EventArgs.Empty);
+
+        // Renews circuits (RF-ESC-07) and, when Active, reopens a fresh home tab.
+        return await ConnectAsync(cancellationToken, restart: true);
+    }
+
+    /// <summary>Raised when a new identity is being created, before the network restarts (e.g. to rotate the fingerprint seed).</summary>
+    public event EventHandler? NewIdentity;
 
     /// <summary>Do not download fonts, media or heavy image formats (RF-PER-05).</summary>
     public bool DataSaver { get; set; }

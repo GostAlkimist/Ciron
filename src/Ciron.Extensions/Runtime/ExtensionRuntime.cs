@@ -176,6 +176,40 @@ public sealed class ExtensionRuntime : IDisposable
     /// The document-start scripts for a tab, in order. The browser registers them after the uniform
     /// profile script (CLAUDE.md rule 5). The first and the last are always there, extensions or not.
     /// </summary>
+    /// <summary>
+    /// Names of the enabled extensions injecting a content script into <paramref name="tabId"/> right
+    /// now. When this is not empty, an extension is changing the page, so Ciron can no longer promise
+    /// the fingerprint stays uniform there (RF-ESC-20). A popup tab shows only its own extension's
+    /// page and counts as none.
+    /// </summary>
+    public IReadOnlyList<string> ContentScriptExtensions(string tabId)
+    {
+        var names = new List<string>();
+        lock (_gate)
+        {
+            if (_popupTabs.ContainsKey(tabId))
+            {
+                return names;
+            }
+
+            foreach (var running in _running.Values.OrderBy(r => r.Extension.Manifest.Name, StringComparer.Ordinal))
+            {
+                var hosts = AllowedHosts(running.Extension, tabId);
+                if (hosts is { Count: 0 })
+                {
+                    continue;
+                }
+
+                if (PageScripts.ContentScripts(running.Extension, running.ContentToken, _handoff, hosts) is not null)
+                {
+                    names.Add(running.Extension.Manifest.Name);
+                }
+            }
+        }
+
+        return names;
+    }
+
     public IReadOnlyList<string> DocumentStartScripts(string tabId)
     {
         var scripts = new List<string> { PageScripts.Runtime(BridgeName, _handoff) };

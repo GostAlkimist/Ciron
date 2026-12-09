@@ -472,4 +472,25 @@ public class BrowserSessionTests
             return Task.FromResult<VisibleIpInfo?>(new VisibleIpInfo(System.Net.IPAddress.Parse("203.0.113.7"), true, null));
         }
     }
+    [Fact]
+    public async Task NewIdentityAsync_ClosesTabsClearsDataRenewsCircuitsAndReopensHome_RF_ESC_07()
+    {
+        await StartActiveAsync();
+        await _session.OpenTabAsync(new Uri("https://otra.example/"), Token);
+        _session.Permissions.Set(new Uri("https://otra.example/"), SitePermission.Camera, granted: true);
+        Assert.True(_session.Tabs.Tabs.Count >= 2);
+        var startsBefore = _network.StartCalls;
+        var deletesBefore = _factory.DeleteAllCalls.Count;
+        var raised = false;
+        _session.NewIdentity += (_, _) => raised = true;
+
+        Assert.True(await _session.NewIdentityAsync(Token));
+
+        Assert.True(raised);
+        Assert.True(_network.StartCalls > startsBefore); // Circuits renewed (network restarted).
+        Assert.True(_factory.DeleteAllCalls.Count > deletesBefore); // Containers cleared.
+        Assert.Single(_session.Tabs.Tabs); // One fresh home tab.
+        Assert.Equal(Home, _session.Tabs.Active!.Uri);
+        Assert.False(_session.Permissions.IsGranted(new Uri("https://otra.example/"), SitePermission.Camera)); // Session permissions reset.
+    }
 }

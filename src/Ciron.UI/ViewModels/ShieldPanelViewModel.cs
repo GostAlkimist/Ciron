@@ -40,6 +40,16 @@ public sealed partial class ShieldPanelViewModel : ViewModelBase
     public partial bool HasSite { get; set; }
 
     [ObservableProperty]
+    public partial string FingerprintWarning { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasFingerprintWarning { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(NewIdentityCommand))]
+    public partial bool IsRenewingIdentity { get; set; }
+
+    [ObservableProperty]
     public partial bool BlockTrackersHere { get; set; } = true;
 
     [ObservableProperty]
@@ -91,6 +101,13 @@ public sealed partial class ShieldPanelViewModel : ViewModelBase
             AllowLocation = _session.Permissions.IsGranted(_site, SitePermission.Location);
             AllowCamera = _session.Permissions.IsGranted(_site, SitePermission.Camera);
             AllowMicrophone = _session.Permissions.IsGranted(_site, SitePermission.Microphone);
+
+            // RF-ESC-20: an active extension changing the page breaks the uniform fingerprint.
+            var altering = _session.ActiveTabPageAlteringExtensions;
+            HasFingerprintWarning = altering.Count > 0;
+            FingerprintWarning = altering.Count == 0
+                ? string.Empty
+                : string.Format(CultureInfo.CurrentCulture, Strings.Panel_FingerprintWarning, string.Join(", ", altering));
         }
         finally
         {
@@ -127,6 +144,27 @@ public sealed partial class ShieldPanelViewModel : ViewModelBase
         if (!_loading)
         {
             _session.Permissions.Set(_site, permission, granted);
+        }
+    }
+
+    public string NewIdentityText => Strings.Panel_NewIdentity;
+
+    public string NewIdentityHelp => Strings.Panel_NewIdentity_Help;
+
+    private bool CanRenewIdentity => !IsRenewingIdentity;
+
+    /// <summary>"Nueva identidad" (RF-ESC-07): closes tabs, clears containers and renews circuits.</summary>
+    [RelayCommand(CanExecute = nameof(CanRenewIdentity))]
+    private async Task NewIdentityAsync()
+    {
+        IsRenewingIdentity = true;
+        try
+        {
+            await _session.NewIdentityAsync();
+        }
+        finally
+        {
+            IsRenewingIdentity = false;
         }
     }
 

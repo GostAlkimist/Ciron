@@ -26,6 +26,8 @@ public sealed class PageExtensionsAdapter : IPageExtensions
 
     public IReadOnlyList<string> DocumentStartScripts(Guid tabId) => _runtime.DocumentStartScripts(Key(tabId));
 
+    public IReadOnlyList<string> PageAlteringExtensions(Guid tabId) => _runtime.ContentScriptExtensions(Key(tabId));
+
     public Task<string?> OnMessageAsync(Guid tabId, string? body, string? sourceOrigin, bool isMainFrame)
         => _runtime.HandleMessageAsync(Key(tabId), body, sourceOrigin, isMainFrame);
 

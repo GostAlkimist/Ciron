@@ -277,4 +277,13 @@
   <data name="Download_Failed" xml:space="preserve">
     <value>No se pudo descargar.</value>
   </data>
+  <data name="Panel_FingerprintWarning" xml:space="preserve">
+    <value>Una extensión está cambiando esta página ({0}), así que tu huella puede dejar de ser uniforme aquí.</value>
+  </data>
+  <data name="Panel_NewIdentity" xml:space="preserve">
+    <value>Nueva identidad</value>
+  </data>
+  <data name="Panel_NewIdentity_Help" xml:space="preserve">
+    <value>Cierra las pestañas, borra sus datos y renueva los circuitos. Tus favoritos y extensiones se mantienen.</value>
+  </data>
 </root>

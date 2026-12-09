@@ -277,4 +277,13 @@
   <data name="Download_Failed" xml:space="preserve">
     <value>Download failed.</value>
   </data>
+  <data name="Panel_FingerprintWarning" xml:space="preserve">
+    <value>An extension is changing this page ({0}), so your fingerprint may no longer be uniform here.</value>
+  </data>
+  <data name="Panel_NewIdentity" xml:space="preserve">
+    <value>New identity</value>
+  </data>
+  <data name="Panel_NewIdentity_Help" xml:space="preserve">
+    <value>Closes tabs, clears their data and renews circuits. Your favourites and extensions stay.</value>
+  </data>
 </root>

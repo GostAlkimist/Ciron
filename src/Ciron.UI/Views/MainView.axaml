@@ -125,7 +125,14 @@
                             <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding LevelText}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding TrackersText}" TextWrapping="Wrap" />
+                            <!-- RF-ESC-20: fingerprint may not be uniform because an extension changes the page. -->
+                            <TextBlock Text="{Binding FingerprintWarning}" TextWrapping="Wrap" FontSize="12"
+                                       IsVisible="{Binding HasFingerprintWarning}" AutomationProperties.LiveSetting="Polite" />
                             <Button Content="{Binding CheckIpText}" Command="{Binding CheckIpCommand}" MinHeight="48" />
+                            <!-- Nueva identidad (RF-ESC-07, CU-06). -->
+                            <Button Content="{Binding NewIdentityText}" Command="{Binding NewIdentityCommand}" MinHeight="48"
+                                    HorizontalAlignment="Stretch" />
+                            <TextBlock Text="{Binding NewIdentityHelp}" TextWrapping="Wrap" FontSize="12" />
                             <TextBlock Text="{Binding VisibleIpText}" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite"
                                        IsVisible="{Binding VisibleIpText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

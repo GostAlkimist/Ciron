@@ -64,6 +64,18 @@ public sealed class ExtensionRuntimeTests : IDisposable
     }
 
     [Fact]
+    public void A_content_script_active_on_the_page_is_reported_for_the_fingerprint_warning_RF_ESC_20()
+    {
+        // No extension changing the page: nothing to warn about.
+        Assert.Empty(_runtime.ContentScriptExtensions("t1"));
+
+        InstallContent("Modifica DOM");
+
+        // A page it matches: the extension is reported (its content script runs there).
+        Assert.Equal(["Modifica DOM"], _runtime.ContentScriptExtensions("t1"));
+    }
+
+    [Fact]
     public void Page_scripts_are_runtime_first_extensions_next_cleanup_last_even_without_extensions()
     {
         var empty = _runtime.DocumentStartScripts("t1");

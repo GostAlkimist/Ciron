@@ -28,6 +28,10 @@ public class PageExtensionsSessionTests
 
         public IReadOnlyList<string> DocumentStartScripts(Guid tabId) => [.. Scripts, "tab:" + tabId];
 
+        public List<string> Altering { get; set; } = [];
+
+        public IReadOnlyList<string> PageAlteringExtensions(Guid tabId) => Altering;
+
         public Task<string?> OnMessageAsync(Guid tabId, string? body, string? sourceOrigin, bool isMainFrame)
         {
             Messages.Add((tabId, body, sourceOrigin, isMainFrame));

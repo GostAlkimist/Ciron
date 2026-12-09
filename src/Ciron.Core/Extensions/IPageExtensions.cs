@@ -31,6 +31,12 @@ public interface IPageExtensions
 
     void OnTabClosed(Guid tabId);
 
+    /// <summary>
+    /// Names of the extensions changing this tab's page with a content script now; empty when none.
+    /// When not empty, the uniform fingerprint is no longer guaranteed there (RF-ESC-20).
+    /// </summary>
+    IReadOnlyList<string> PageAlteringExtensions(Guid tabId);
+
     /// <summary>The scripts changed for every tab: the session registers them again.</summary>
     event EventHandler? Changed;
 }

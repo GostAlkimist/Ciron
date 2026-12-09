@@ -29,7 +29,7 @@ RF-ESC-03,en curso,ShieldStateMachineTests; ShieldControllerTests.TunnelFails*; 
 RF-ESC-04,en curso,RelayAndConnectorTests; LeveledShieldNetworkTests.Standard_*; BrowserSessionTests.ChangeNetworkAsync_*; manual CU-07 en teléfono,P1.3
 RF-ESC-05,en curso,DohResolverTests; RelayAndConnectorTests (nombre viaja al proxy); manual PV-02 en teléfono,P1.3
 RF-ESC-06,en curso,tests/leak-pages/check-webrtc.mjs (PV-03 OK); check-frames.mjs; manual: escribir "webrtc" en la barra,P1.3
-RF-ESC-07,pasa a Fase 1.5,"RF-ESC-07 (Nueva identidad) es prioridad S y fase 1.5; se implementa en P1.5.1",P1.17
+RF-ESC-07,hecho (falta comprobar en teléfono),"BrowserSessionTests.NewIdentityAsync_ClosesTabsClearsDataRenewsCircuitsAndReopensHome_RF_ESC_07; panel: botón Nueva identidad",P1.5.1
 RF-ESC-08,en curso,ShieldedEngineFactoryTests; UniformProfileTests.FingerprintShield_Apply_*; check-frames.mjs,P1.4
 RF-ESC-09,en curso,compare-fingerprint.mjs (PV-06 en CI); PV07_ProfileCoherenceTests; manual: "huella" en dos teléfonos,P1.4
 RF-ESC-10,en curso,PV08_HeaderTests.PV08_AcceptLanguageIsFixedAndGpcIsSent; PV07_*; manual PV-08 en teléfono,P1.4
@@ -42,7 +42,7 @@ RF-ESC-16,en curso,TrackingParameterCleanerTests; BrowserSessionTests.*_PV11,P1.
 RF-ESC-17,en curso,SignedListTests (activación pendiente de clave pública y dirección: CA-04),P1.6
 RF-ESC-18,en curso,VisibleIpTests; BrowserSessionTests.TrackersBlockedInActiveTab_*; CheckVisibleIpAsync_*; falta la tabla de países (docs/decisiones/P1.7),P1.7
 RF-ESC-19,en curso,BrowserSessionTests.SiteShield_*; TrackerShieldTests.SiteWithReducedProtection_*; opción B de CA-01 (a confirmar),P1.7
-RF-ESC-20,pasa a Fase 1.5,"S/1.5: aviso de huella no uniforme por extensiones/ajustes; se implementa en la Fase 1.5",P1.17
+RF-ESC-20,hecho,"ExtensionRuntimeTests.A_content_script_active_on_the_page_is_reported_for_the_fingerprint_warning_RF_ESC_20; ShieldPanel muestra el aviso",P1.5.1
 RF-QR-01,hecho (falta comprobar en teléfono),"Decodificación: LinkAnalyzerTests.PV12_cases_survive_a_real_qr_round_trip; cámara y permiso al abrir el escáner: comprobación manual",P1.8
 RF-QR-02,hecho,"PV-12: LinkAnalyzerTests.PV12_all_twenty_cases_get_the_expected_verdict (tests/qr-cases.json, 20/20)",P1.8
 RF-QR-03,hecho,"LinkCheckSessionTests (veredicto sin peticiones; peligroso nunca se abre; se abre la URL limpia)",P1.8

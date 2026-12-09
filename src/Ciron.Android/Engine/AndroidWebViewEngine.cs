@@ -12,7 +12,9 @@ using Avalonia.Threading;
 using Ciron.Engine;
 using Ciron.UI.Platform;
 using AWebView = Android.Webkit.WebView;
-using AUri = Android.Net.Uri;
+using ConsoleMessageEventArgs = Ciron.Engine.ConsoleMessageEventArgs;
+using NavigationCompletedEventArgs = Ciron.Engine.NavigationCompletedEventArgs;
+using RequestStartingEventArgs = Ciron.Engine.RequestStartingEventArgs;
 
 namespace Ciron.Android.Engine;
 
@@ -85,7 +87,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
             CookieManager.Instance?.RemoveAllCookies(new BoolCallback(_ => cookiesCleared.TrySetResult()));
             CookieManager.Instance?.Flush();
             WebStorage.Instance?.DeleteAllData();
-            _webView?.ClearCache(includeDiskFiles: true);
+            _webView?.ClearCache(true);
             _webView?.ClearHistory();
             _webView?.ClearFormData();
         });
@@ -185,7 +187,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
     }
 
     private static WebResourceResponse Blocked()
-        => new("text/plain", "utf-8", 403, "Blocked by Ciron", new Dictionary<string, string>(), new MemoryStream([]));
+        => new("text/plain", "utf-8", 403, "Blocked by Ciron", new Dictionary<string, string>(), new MemoryStream(Array.Empty<byte>()));
 
     private void OnPageFinished(string? url, bool success, string? error)
     {

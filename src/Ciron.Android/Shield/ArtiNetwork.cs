@@ -5,7 +5,6 @@ using Android.OS;
 using Android.Util;
 using AndroidX.WebKit;
 using Ciron.Shield.Network;
-using Java.Lang;
 using Java.Util.Concurrent;
 using Exception = System.Exception;
 using Process = System.Diagnostics.Process;
@@ -178,7 +177,7 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
-            ProxyController.Instance.SetProxyOverride(config, new MainThreadExecutor(), new Runnable(() => applied.TrySetResult()));
+            ProxyController.Instance.SetProxyOverride(config, new MainThreadExecutor(), new Java.Lang.Runnable(() => applied.TrySetResult()));
         }
         catch (Exception ex)
         {
@@ -215,7 +214,7 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
     {
         private readonly Handler _handler = new(Looper.MainLooper!);
 
-        public void Execute(IRunnable? command)
+        public void Execute(Java.Lang.IRunnable? command)
         {
             if (command is not null)
             {

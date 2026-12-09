@@ -5,7 +5,7 @@ Dependencias nativas o externas cuya versión exacta se fija aquí (skill ciron-
 | Componente | Versión | Origen | Licencia | Uso |
 |---|---|---|---|---|
 | Arti | 2.9.0 (crates.io, `cargo install --locked`) | https://crates.io/crates/arti | MIT OR Apache-2.0 | Nivel Máximo: Tor como proceso con proxy SOCKS5 en 127.0.0.1 (P0.3, CA-07) |
-| Xamarin.AndroidX.WebKit | 1.18.0 | NuGet | Apache-2.0 | ProxyController, scripts al inicio del documento, WebViewAssetLoader |
+| Xamarin.AndroidX.WebKit | 1.15.0.2 | NuGet | Apache-2.0 | ProxyController, scripts al inicio del documento, WebViewAssetLoader |
 
 ## Arti: cómo se compila
 

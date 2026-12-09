@@ -48,7 +48,7 @@ Dos puntos que necesitan tu decisión:
 |---|---|---|
 | 2.1, tabla de módulos (Ciron.Engine) | "IBrowserEngine sobre NativeWebView (Android WebView, WebKitGTK, WebView2)." | "IBrowserEngine sobre el control web del sistema: control propio sobre Android WebView y AndroidX WebKit en Android; NativeWebView (WebKitGTK, WebView2) en evaluación para la Fase 2." |
 | 2.7, SUP-01 | "NativeWebView funciona de forma estable en Android dentro de Avalonia." | Marcar como **no se cumple; se aplica el plan B** (control propio), con referencia a `docs/fase0/P0.2-informe.md`. |
-| 3.3, dependencia "Motor web de la plataforma" | "NativeWebView a través de IBrowserEngine" | "Android System WebView a través de IBrowserEngine (AndroidX WebKit 1.18 o superior)" |
+| 3.3, dependencia "Motor web de la plataforma" | "NativeWebView a través de IBrowserEngine" | "Android System WebView a través de IBrowserEngine (AndroidX WebKit 1.15 o superior)" |
 | 3.3, dependencia Arti | "Proceso o biblioteca nativa con proxy SOCKS5 en 127.0.0.1" | "Proceso hijo (`arti proxy`) con proxy SOCKS5 en 127.0.0.1, empaquetado como biblioteca nativa del APK" |
 | RF-ESC-09, criterio | "Dos equipos distintos con Ciron producen la misma huella…" | Añadir: "…también dentro de Web Workers. El tamaño de la ventana de diseño y la densidad usada por CSS no se normalizan; se documentan en 'Qué protege y qué no protege Ciron'." |
 | RF-ESC-10 | "…un User-Agent uniforme y un Accept-Language fijo." | Añadir: "Client Hints (`Sec-CH-UA*` y `navigator.userAgentData`) coherentes con el User-Agent." |

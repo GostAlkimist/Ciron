@@ -14,7 +14,7 @@ Fecha: 2026-12-09 · Skill: ciron-revision-privacidad · Alcance: diff de la PR 
   motivos de bloqueo no incluyen detalles de excepciones. Arti escribe su log en logcat con las
   direcciones ocultas (`safelog`, comprobado en Linux: `[scrubbed]`). **Cambio pedido:** en versiones
   de publicación, bajar el log de Arti a `warn` (P1.3).
-- [x] **¿Dependencias nuevas? ¿Llaman a internet o recolectan datos?** Xamarin.AndroidX.WebKit 1.18.0
+- [x] **¿Dependencias nuevas? ¿Llaman a internet o recolectan datos?** Xamarin.AndroidX.WebKit 1.15.0.2
   (Apache-2.0, sin llamadas propias). Arti 2.9.0 (MIT/Apache-2.0) sin las funciones `metrics` ni
   `opentelemetry`. Ninguna de telemetría; `NoTelemetryTests` sigue en verde.
 - [x] **¿Cambia la huella que ven los sitios? ¿Se actualizó PV-06/PV-07?** Sí, a propósito (perfil

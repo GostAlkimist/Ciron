@@ -162,6 +162,44 @@ public class ShieldControllerTests
     }
 
     [Fact]
+    public async Task RestartAsync_WhileActive_BlocksRequestsUntilTheNewNetworkIsReady()
+    {
+        var engine = new FakeBrowserEngine();
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network, engine);
+        network.CompleteStart();
+        await shield.StartAsync(TestContext.Current.CancellationToken);
+        network.Reset();
+
+        var restart = shield.RestartAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(ShieldStatus.Connecting, shield.Status);
+        Assert.True(engine.FireRequest());
+        network.CompleteStart();
+        Assert.True(await restart);
+        Assert.False(engine.FireRequest());
+    }
+
+    [Fact]
+    public async Task RestartAsync_NewNetworkFails_EndsBlockedNotActive()
+    {
+        var engine = new FakeBrowserEngine();
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network, engine);
+        network.CompleteStart();
+        await shield.StartAsync(TestContext.Current.CancellationToken);
+        network.Reset();
+        network.FailStart(new ShieldNetworkException("Proxy caído."));
+
+        var active = await shield.RestartAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(active);
+        Assert.Equal(ShieldStatus.Blocked, shield.Status);
+        Assert.Equal("Proxy caído.", shield.BlockReason);
+        Assert.True(engine.FireRequest());
+    }
+
+    [Fact]
     public async Task States_ObservableReportsEveryStateWithReason()
     {
         var network = new FakeShieldNetwork();

@@ -11,6 +11,9 @@ public sealed record SearchEngine(string Name, string UrlTemplate)
     /// </summary>
     public static SearchEngine ProvisionalDefault { get; } = new("DuckDuckGo", "https://duckduckgo.com/?q=%s");
 
+    /// <summary>Host of the engine; also the site a proxy test connects to (CU-07).</summary>
+    public string Host => new Uri(UrlTemplate.Replace("%s", "x", StringComparison.Ordinal)).IdnHost;
+
     public Uri BuildSearchUri(string query)
         => new(UrlTemplate.Replace("%s", Uri.EscapeDataString(query.Trim()), StringComparison.Ordinal));
 

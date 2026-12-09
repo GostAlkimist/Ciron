@@ -1,11 +1,8 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using Android.OS;
 using Android.Util;
-using AndroidX.WebKit;
 using Ciron.Shield.Network;
-using Java.Util.Concurrent;
 using Exception = System.Exception;
 using OperationCanceledException = System.OperationCanceledException;
 using Process = System.Diagnostics.Process;
@@ -28,10 +25,12 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
 
     private readonly string _nativeLibraryDir;
     private readonly string _dataDir;
+    private readonly IEngineProxy _engineProxy;
     private Process? _process;
 
-    public ArtiNetwork(string nativeLibraryDir, string dataDir)
+    public ArtiNetwork(string nativeLibraryDir, string dataDir, IEngineProxy engineProxy)
     {
+        _engineProxy = engineProxy;
         _nativeLibraryDir = nativeLibraryDir;
         _dataDir = dataDir;
     }
@@ -43,9 +42,9 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         // SUP-03 / RF-ACT-02: without PROXY_OVERRIDE the WebView cannot be forced through Tor.
-        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.ProxyOverride))
+        if (_engineProxy.UnavailableReason is { } unavailable)
         {
-            throw new ShieldNetworkException("Actualiza Android System WebView desde Google Play: esta versión no permite proteger la conexión.");
+            throw new ShieldNetworkException(unavailable);
         }
 
         var binary = Path.Combine(_nativeLibraryDir, BinaryName);
@@ -56,7 +55,8 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
 
         // Route the WebView to a port where nothing listens yet: until Arti is up every load fails closed.
         var port = GetFreeLoopbackPort();
-        await ApplyProxyAsync(port, cancellationToken).ConfigureAwait(false);
+        // SOCKS5 with names resolved inside Tor (no local DNS, RF-ESC-05); no direct rule.
+        await _engineProxy.ApplyAsync(EngineProxyScheme.Socks5, port, cancellationToken).ConfigureAwait(false);
 
         Stop(); // A retry never leaves an older Arti behind.
         var bootstrapped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -78,6 +78,12 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
             Stop();
             throw;
         }
+    }
+
+    public Task StopAsync()
+    {
+        Stop();
+        return Task.CompletedTask;
     }
 
     public void Dispose() => Stop();
@@ -171,30 +177,6 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         return path;
     }
 
-    private static async Task ApplyProxyAsync(int port, CancellationToken cancellationToken)
-    {
-        // "socks://" is the SOCKS scheme documented by AndroidX; in URI form Chromium maps it to
-        // SOCKS5, which resolves host names inside the proxy (no local DNS, RF-ESC-05).
-        // No AddDirect(): a failure never turns into a direct connection. RemoveImplicitRules()
-        // also sends localhost/link-local through Tor, so pages cannot probe the local network.
-        var config = new ProxyConfig.Builder()
-            .AddProxyRule($"socks://127.0.0.1:{port}")!
-            .RemoveImplicitRules()!
-            .Build();
-
-        var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        try
-        {
-            ProxyController.Instance!.SetProxyOverride(config, new MainThreadExecutor(), new Java.Lang.Runnable(() => applied.TrySetResult()));
-        }
-        catch (Exception ex)
-        {
-            throw new ShieldNetworkException("Android System WebView rechazó la configuración del proxy.", ex);
-        }
-
-        await applied.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-    }
-
     private static int GetFreeLoopbackPort()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -215,19 +197,6 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         catch (InvalidOperationException)
         {
             // Already gone.
-        }
-    }
-
-    private sealed class MainThreadExecutor : Java.Lang.Object, IExecutor
-    {
-        private readonly Handler _handler = new(Looper.MainLooper!);
-
-        public void Execute(Java.Lang.IRunnable? command)
-        {
-            if (command is not null)
-            {
-                _handler.Post(command);
-            }
         }
     }
 }

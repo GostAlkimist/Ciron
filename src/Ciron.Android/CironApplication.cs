@@ -43,9 +43,19 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             ? "Actualiza Android System WebView desde Google Play: esta versión no permite aplicar el perfil uniforme."
             : platformFactory.IsolationUnavailableReason;
 
-        services.AddSingleton<IShieldNetwork>(_ => unsupported is null
-            ? new ArtiNetwork(nativeLibraryDir, artiDir)
-            : new BlockedNetwork(unsupported));
+        // Network layer with its three levels; Máximo (Tor) is the default (RF-ESC-02, RF-ESC-04).
+        if (unsupported is null)
+        {
+            var engineProxy = new WebViewEngineProxy();
+            var network = new LeveledShieldNetwork(new ArtiNetwork(nativeLibraryDir, artiDir, engineProxy), engineProxy);
+            services.AddSingleton<IShieldNetwork>(network);
+            services.AddSingleton<IShieldNetworkConfigurator>(network);
+        }
+        else
+        {
+            services.AddSingleton<IShieldNetwork>(new BlockedNetwork(unsupported));
+        }
+
         services.AddSingleton(sp => new ShieldController(sp.GetRequiredService<IShieldNetwork>()));
 
         // Every tab's engine is born behind the Shield with the uniform profile as its first
@@ -56,7 +66,11 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             UniformProfile.Load("android-v1", WebViewChromeMajor()),
             UniformProfile.NewSessionSeed()));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
-        services.AddSingleton<BrowserSession>();
+        services.AddSingleton(sp => new BrowserSession(
+            sp.GetRequiredService<IBrowserEngineFactory>(),
+            sp.GetRequiredService<ShieldController>(),
+            sp.GetRequiredService<AddressBarInterpreter>(),
+            sp.GetService<IShieldNetworkConfigurator>()));
         services.AddSingleton<IBrowserSurface>(sp => new AndroidBrowserSurface(sp.GetRequiredService<BrowserSession>().Tabs));
     }
 

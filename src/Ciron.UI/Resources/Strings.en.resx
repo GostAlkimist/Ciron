@@ -28,4 +28,29 @@
   <data name="Address_Watermark" xml:space="preserve"><value>Search or type an address</value></data>
   <data name="Address_Invalid" xml:space="preserve"><value>That cannot be opened in Ciron.</value></data>
   <data name="Shield_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Net_Open" xml:space="preserve"><value>Shield network</value></data>
+  <data name="Net_Title" xml:space="preserve"><value>Shield network</value></data>
+  <data name="Net_Level_Maximum" xml:space="preserve"><value>Maximum: Tor</value></data>
+  <data name="Net_Level_Maximum_Help" xml:space="preserve"><value>All traffic goes through the Tor network. Sites do not see your IP address. It is slower.</value></data>
+  <data name="Net_Level_Standard" xml:space="preserve"><value>Standard: own proxy</value></data>
+  <data name="Net_Level_Standard_Help" xml:space="preserve"><value>All traffic goes through your proxy. Sites see the proxy IP address.</value></data>
+  <data name="Net_Level_Reduced" xml:space="preserve"><value>Reduced: direct connection</value></data>
+  <data name="Net_Level_Reduced_Help" xml:space="preserve"><value>Sites see your real IP address. The other protections stay on and names are resolved with encrypted DNS.</value></data>
+  <data name="Net_Reduced_Confirm" xml:space="preserve"><value>I understand that sites will see my real IP address</value></data>
+  <data name="Net_Proxy_Socks5" xml:space="preserve"><value>SOCKS5</value></data>
+  <data name="Net_Proxy_Http" xml:space="preserve"><value>HTTP</value></data>
+  <data name="Net_Proxy_Host" xml:space="preserve"><value>Proxy address</value></data>
+  <data name="Net_Proxy_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Net_Proxy_User" xml:space="preserve"><value>User (optional)</value></data>
+  <data name="Net_Proxy_Password" xml:space="preserve"><value>Password (optional)</value></data>
+  <data name="Net_Test" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Net_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Net_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Net_Status_Invalid" xml:space="preserve"><value>Check the proxy address and port.</value></data>
+  <data name="Net_Status_Testing" xml:space="preserve"><value>Testing the proxy…</value></data>
+  <data name="Net_Status_Test_Ok" xml:space="preserve"><value>The proxy works.</value></data>
+  <data name="Net_Status_Test_Failed" xml:space="preserve"><value>The proxy does not work: {0}</value></data>
+  <data name="Net_Status_Confirm_Needed" xml:space="preserve"><value>Tick the box to confirm the Reduced level.</value></data>
+  <data name="Net_Change_Warning" xml:space="preserve"><value>Changing the network closes every tab and deletes their data.</value></data>
+  <data name="Net_Not_Saved" xml:space="preserve"><value>For now this choice lasts until Ciron is closed.</value></data>
 </root>

@@ -77,9 +77,19 @@ public sealed class ShieldController
     /// Connects the protected network, or reconnects it after a block. Returns true when the
     /// Shield is Active. While another start is in progress it returns false at once.
     /// </summary>
-    public async Task<bool> StartAsync(CancellationToken cancellationToken = default)
+    public Task<bool> StartAsync(CancellationToken cancellationToken = default)
+        => ConnectAsync(restart: false, cancellationToken);
+
+    /// <summary>
+    /// Connects again even when Active, to apply a network that was reconfigured. Nothing leaves
+    /// while it connects, and a failure ends Blocked: the previous network is never kept as fallback.
+    /// </summary>
+    public Task<bool> RestartAsync(CancellationToken cancellationToken = default)
+        => ConnectAsync(restart: true, cancellationToken);
+
+    private async Task<bool> ConnectAsync(bool restart, CancellationToken cancellationToken)
     {
-        if (!_machine.TryBeginConnecting())
+        if (!(restart ? _machine.TryRestart() : _machine.TryBeginConnecting()))
         {
             return _machine.AllowsNavigation;
         }

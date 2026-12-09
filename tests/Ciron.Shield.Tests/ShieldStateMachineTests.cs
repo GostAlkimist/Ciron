@@ -50,6 +50,20 @@ public class ShieldStateMachineTests
     }
 
     [Theory]
+    [InlineData(ShieldStatus.Inactive, true)]
+    [InlineData(ShieldStatus.Blocked, true)]
+    [InlineData(ShieldStatus.Active, true)]
+    [InlineData(ShieldStatus.Connecting, false)]
+    public void TryRestart_FromAnyStateButConnecting_ClosesNavigation(ShieldStatus from, bool allowed)
+    {
+        var machine = In(from);
+
+        Assert.Equal(allowed, machine.TryRestart());
+        Assert.Equal(ShieldStatus.Connecting, machine.Current.Status);
+        Assert.False(machine.AllowsNavigation);
+    }
+
+    [Theory]
     [InlineData(ShieldStatus.Connecting, true)]
     [InlineData(ShieldStatus.Inactive, false)]
     [InlineData(ShieldStatus.Blocked, false)]

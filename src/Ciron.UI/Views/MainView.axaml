@@ -16,8 +16,13 @@
          The Shield indicator uses text, not only colour. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
-            <TextBlock Text="{Binding ShieldText}" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" Text="{Binding ShieldText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="1" Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
+                        IsVisible="{Binding HasNetworkSettings}" MinHeight="48" MinWidth="48"
+                        AutomationProperties.Name="{Binding NetworkOpenName}" />
+            </Grid>
             <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
                     IsVisible="{Binding CanRetryShield}" MinHeight="48" MinWidth="48"
                     AutomationProperties.Name="{Binding RetryShieldName}" />
@@ -57,6 +62,49 @@
             <TextBlock Text="{Binding NoEngineText}" IsVisible="{Binding !HasEngine}"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="24"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- Network level and own proxy (CU-07, RF-ESC-04). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsNetworkOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding NetworkCloseName}" Command="{Binding ToggleNetworkCommand}"
+                        MinHeight="48" Margin="0,8,0,0" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Network}" x:DataType="vm:NetworkSettingsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" FontSize="12" />
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsMaximum}" Content="{Binding MaximumText}" MinHeight="48" />
+                        <TextBlock Text="{Binding MaximumHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsStandard}" Content="{Binding StandardText}" MinHeight="48" />
+                        <TextBlock Text="{Binding StandardHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+                        <StackPanel IsVisible="{Binding IsStandard}" Spacing="6" Margin="28,0,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <RadioButton GroupName="ProxyKind" IsChecked="{Binding IsSocks5}" Content="{Binding Socks5Text}" MinHeight="48" />
+                                <RadioButton GroupName="ProxyKind" IsChecked="{Binding IsHttp}" Content="{Binding HttpText}" MinHeight="48" />
+                            </StackPanel>
+                            <TextBox Text="{Binding Host}" PlaceholderText="{Binding HostLabel}"
+                                     AutomationProperties.Name="{Binding HostLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding Port}" PlaceholderText="{Binding PortLabel}"
+                                     AutomationProperties.Name="{Binding PortLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding UserName}" PlaceholderText="{Binding UserLabel}"
+                                     AutomationProperties.Name="{Binding UserLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding Password}" PlaceholderText="{Binding PasswordLabel}" PasswordChar="•"
+                                     AutomationProperties.Name="{Binding PasswordLabel}" MinHeight="48" />
+                            <Button Content="{Binding TestText}" Command="{Binding TestCommand}" MinHeight="48" />
+                        </StackPanel>
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsReduced}" Content="{Binding ReducedText}" MinHeight="48" />
+                        <TextBlock Text="{Binding ReducedHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+                        <CheckBox IsVisible="{Binding IsReduced}" IsChecked="{Binding ReducedConfirmed}"
+                                  Content="{Binding ReducedConfirmText}" MinHeight="48" Margin="28,0,0,0" />
+
+                        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
 
             <!-- Tab list (RF-PES-01, RF-PES-04). Shown instead of the page. -->
             <DockPanel IsVisible="{Binding IsTabListOpen}" Margin="8">

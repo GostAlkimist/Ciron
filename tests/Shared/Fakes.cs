@@ -148,6 +148,14 @@ internal sealed class FakeShieldNetwork : IShieldNetwork
         return _start.Task.WaitAsync(cancellationToken);
     }
 
+    public int StopCalls { get; private set; }
+
+    public Task StopAsync()
+    {
+        StopCalls++;
+        return Task.CompletedTask;
+    }
+
     public void CompleteStart() => _start.SetResult();
 
     public void FailStart(Exception ex) => _start.SetException(ex);

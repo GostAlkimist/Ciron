@@ -15,6 +15,7 @@ public class BrowserSessionTests
 
     private readonly FakeEngineFactory _factory = new();
     private readonly FakeShieldNetwork _network = new();
+    private readonly FakeNetworkConfigurator _configurator = new();
     private readonly BrowserSession _session;
 
     public BrowserSessionTests()
@@ -22,7 +23,8 @@ public class BrowserSessionTests
         _session = new BrowserSession(
             _factory,
             new ShieldController(_network),
-            new AddressBarInterpreter(new SearchEngine("Prueba", "https://buscar.example/?q=%s")));
+            new AddressBarInterpreter(new SearchEngine("Prueba", "https://buscar.example/?q=%s")),
+            _configurator);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -255,5 +257,80 @@ public class BrowserSessionTests
         engine.RaiseNavigationCompleted(new Uri("https://sitio.example/"), success: false, NavigationFailure.Network);
 
         Assert.Contains("Arti se detuvo.", engine.LocalPage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ChangeNetworkAsync_ClosesTabsWipesDataReconnectsAndOpensHome()
+    {
+        await StartActiveAsync();
+        await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+        _network.Reset();
+        _network.CompleteStart();
+        var settings = new ShieldNetworkSettings(ShieldLevel.Reduced);
+
+        var active = await _session.ChangeNetworkAsync(settings, Token);
+
+        Assert.True(active);
+        Assert.Same(settings, _configurator.Settings);
+        Assert.True(_factory.Created[0].Disposed);
+        Assert.True(_factory.Created[1].Disposed);
+        Assert.Equal(2, _factory.DeleteAllCalls.Count);
+        Assert.Equal([Home], _factory.Created[2].Navigations);
+        Assert.False(_session.Tabs.CanReopenClosed); // Old addresses do not cross to the new network.
+        Assert.Equal(2, _network.StartCalls);
+    }
+
+    [Fact]
+    public async Task ChangeNetworkAsync_NewNetworkFails_StaysBlockedWithNoTabs()
+    {
+        await StartActiveAsync();
+        _network.Reset();
+        _network.FailStart(new ShieldNetworkException("Proxy caído."));
+
+        var active = await _session.ChangeNetworkAsync(new ShieldNetworkSettings(ShieldLevel.Reduced), Token);
+
+        Assert.False(active);
+        Assert.Equal(ShieldStatus.Blocked, _session.Shield.Status);
+        Assert.Empty(_session.Tabs.Tabs);
+        Assert.Null(await _session.OpenTabAsync(Home, Token));
+    }
+
+    [Fact]
+    public async Task ChangeNetworkAsync_InvalidSettings_ChangesNothing()
+    {
+        await StartActiveAsync();
+
+        var active = await _session.ChangeNetworkAsync(new ShieldNetworkSettings(ShieldLevel.Standard), Token);
+
+        Assert.False(active);
+        Assert.Single(_session.Tabs.Tabs);
+        Assert.Equal(ShieldLevel.Maximum, _configurator.Settings.Level);
+        Assert.Equal(ShieldStatus.Active, _session.Shield.Status);
+    }
+
+    [Fact]
+    public async Task TestProxyAsync_UsesTheSearchEngineHostAsTestSite()
+    {
+        var proxy = new ProxySettings(ProxyKind.Socks5, "proxy.example", 1080);
+
+        var result = await _session.TestProxyAsync(proxy, Token);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal((proxy, "buscar.example"), _configurator.Tests.Single());
+    }
+
+    private sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator
+    {
+        public ShieldNetworkSettings Settings { get; private set; } = ShieldNetworkSettings.Default;
+
+        public List<(ProxySettings Proxy, string Host)> Tests { get; } = [];
+
+        public void Configure(ShieldNetworkSettings settings) => Settings = settings;
+
+        public Task<ProxyTestResult> TestProxyAsync(ProxySettings proxy, string testHost, CancellationToken cancellationToken = default)
+        {
+            Tests.Add((proxy, testHost));
+            return Task.FromResult(new ProxyTestResult(true));
+        }
     }
 }

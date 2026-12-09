@@ -13,6 +13,8 @@ internal sealed class BlockedNetwork(string reason) : IShieldNetwork
         remove { }
     }
 
+    public Task StopAsync() => Task.CompletedTask;
+
     public Task StartAsync(CancellationToken cancellationToken)
         => Task.FromException(new ShieldNetworkException(reason));
 }

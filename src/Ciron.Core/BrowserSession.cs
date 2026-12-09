@@ -2,6 +2,7 @@ using Ciron.Core.Navigation;
 using Ciron.Core.Tabs;
 using Ciron.Engine;
 using Ciron.Shield;
+using Ciron.Shield.Network;
 
 namespace Ciron.Core;
 
@@ -17,8 +18,15 @@ public sealed class BrowserSession
     private Uri? _home;
     private bool _oldDataDeleted;
 
-    public BrowserSession(IBrowserEngineFactory factory, ShieldController shield, AddressBarInterpreter interpreter)
+    private readonly IShieldNetworkConfigurator? _network;
+
+    public BrowserSession(
+        IBrowserEngineFactory factory,
+        ShieldController shield,
+        AddressBarInterpreter interpreter,
+        IShieldNetworkConfigurator? network = null)
     {
+        _network = network;
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(shield);
         ArgumentNullException.ThrowIfNull(interpreter);
@@ -55,9 +63,45 @@ public sealed class BrowserSession
     public Task<bool> RetryShieldAsync(CancellationToken cancellationToken = default)
         => ConnectAsync(cancellationToken);
 
-    private async Task<bool> ConnectAsync(CancellationToken cancellationToken)
+    /// <summary>The network level and proxy in use, or null when the platform has a single network.</summary>
+    public ShieldNetworkSettings? NetworkSettings => _network?.Settings;
+
+    /// <summary>
+    /// Changes the network level or the user's proxy (CU-07, RF-ESC-04). Every tab is closed and
+    /// every container deleted first, so nothing a site stored under one network identity is seen
+    /// under another. Then the Shield reconnects; if it fails, it stays Blocked (no fallback to the
+    /// previous network). Returns true when the Shield is Active with the new settings.
+    /// </summary>
+    public async Task<bool> ChangeNetworkAsync(ShieldNetworkSettings settings, CancellationToken cancellationToken = default)
     {
-        if (Shield.Status is ShieldStatus.Active or ShieldStatus.Connecting
+        ArgumentNullException.ThrowIfNull(settings);
+        if (_network is null || !settings.IsValid || Shield.Status == ShieldStatus.Connecting)
+        {
+            return false;
+        }
+
+        await Tabs.CloseAllAsync();
+        _network.Configure(settings);
+        _oldDataDeleted = false;
+        return await ConnectAsync(cancellationToken, restart: true);
+    }
+
+    /// <summary>Tries a proxy without applying it (CU-07).</summary>
+    public Task<ProxyTestResult> TestProxyAsync(ProxySettings proxy, CancellationToken cancellationToken = default)
+        => _network is null
+            ? Task.FromResult(new ProxyTestResult(false))
+            : _network.TestProxyAsync(proxy, _interpreter.SearchEngine.Host, cancellationToken);
+
+    private async Task<bool> ConnectAsync(CancellationToken cancellationToken, bool restart = false)
+    {
+        if (restart)
+        {
+            if (!await Shield.RestartAsync(cancellationToken))
+            {
+                return false;
+            }
+        }
+        else if (Shield.Status is ShieldStatus.Active or ShieldStatus.Connecting
             || !await Shield.StartAsync(cancellationToken))
         {
             return Shield.Status == ShieldStatus.Active;

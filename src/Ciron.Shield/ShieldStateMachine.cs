@@ -8,6 +8,7 @@ public readonly record struct ShieldState(ShieldStatus Status, string? Reason = 
 /// (RF-ESC-01, RF-ESC-03, RNF-FIA-03):
 ///
 ///   Inactive | Blocked -> Connecting   (start or retry)
+///   Active             -> Connecting   (restart, e.g. the user changes the network level)
 ///   Connecting         -> Active       (the protected network is ready)
 ///   any state          -> Blocked      (any failure; the safe state is "do not navigate")
 ///
@@ -38,6 +39,13 @@ public sealed class ShieldStateMachine : IObservable<ShieldState>
     /// <summary>Inactive or Blocked -> Connecting. False (and no change) from any other state.</summary>
     public bool TryBeginConnecting()
         => TryMove(s => s is ShieldStatus.Inactive or ShieldStatus.Blocked, new ShieldState(ShieldStatus.Connecting));
+
+    /// <summary>
+    /// Any state but Connecting -> Connecting: also leaves Active, to apply another network.
+    /// Navigation stays closed until the new network is ready.
+    /// </summary>
+    public bool TryRestart()
+        => TryMove(s => s is not ShieldStatus.Connecting, new ShieldState(ShieldStatus.Connecting));
 
     /// <summary>Connecting -> Active. False (and no change) from any other state.</summary>
     public bool TryActivate()

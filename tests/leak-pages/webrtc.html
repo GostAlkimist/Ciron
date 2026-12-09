@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciron: prueba de fugas WebRTC (PV-03)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; line-height: 1.5; }
+  .ok { color: #0a7a2f; font-weight: bold; }
+  .bad { color: #b00020; font-weight: bold; }
+  code { word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Prueba de fugas WebRTC (PV-03, RF-ESC-06)</h1>
+<p>Esta página intenta obtener direcciones IP con WebRTC. No carga nada de internet.
+   En Ciron el resultado debe ser «Sin fuga».</p>
+<p id="verdict">Probando…</p>
+<ul id="details"></ul>
+<script>
+(async function () {
+  const details = document.getElementById('details');
+  const note = (text) => { const li = document.createElement('li'); li.textContent = text; details.appendChild(li); };
+  const result = { apis: [], candidates: [], viaIframe: null };
+
+  ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCIceCandidate'].forEach((name) => {
+    if (typeof window[name] !== 'undefined') { result.apis.push(name); }
+  });
+
+  // A fresh iframe is the usual way to get an untouched window.
+  try {
+    const frame = document.createElement('iframe');
+    document.body.appendChild(frame);
+    result.viaIframe = typeof frame.contentWindow.RTCPeerConnection;
+    frame.remove();
+  } catch (e) { result.viaIframe = 'error'; }
+
+  const Peer = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+  if (Peer) {
+    try {
+      const pc = new Peer({ iceServers: [] });
+      pc.createDataChannel('x');
+      pc.onicecandidate = (e) => { if (e.candidate) { result.candidates.push(e.candidate.candidate); } };
+      await pc.setLocalDescription(await pc.createOffer());
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      pc.close();
+    } catch (e) { note('RTCPeerConnection falló: ' + e.name); }
+  }
+
+  const leak = result.apis.length > 0 || result.candidates.length > 0 || result.viaIframe !== 'undefined';
+  const verdict = document.getElementById('verdict');
+  verdict.textContent = leak ? 'FUGA: WebRTC está disponible' : 'Sin fuga: WebRTC no está disponible';
+  verdict.className = leak ? 'bad' : 'ok';
+  note('API visibles: ' + (result.apis.join(', ') || 'ninguna'));
+  note('RTCPeerConnection en un iframe nuevo: ' + result.viaIframe);
+  note('Candidatos ICE: ' + (result.candidates.length ? result.candidates.join(' | ') : 'ninguno'));
+  window.__cironWebRtc = { leak, ...result };
+})();
+</script>
+</body>
+</html>

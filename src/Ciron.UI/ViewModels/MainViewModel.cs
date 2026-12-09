@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Ciron.Core;
 using Ciron.Core.Navigation;
 using Ciron.Shield;
+using Ciron.Shield.Network;
 using Ciron.UI.Platform;
 using Ciron.UI.Resources;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,6 +24,11 @@ public partial class MainViewModel : ViewModelBase
     public const string FingerprintShortcut = "huella";
 
     public const string FingerprintAddress = "https://appassets.androidplatform.net/assets/leak-pages/fingerprint.html";
+
+    /// <summary>Shortcut for the bundled WebRTC leak page (PV-03).</summary>
+    public const string WebRtcShortcut = "webrtc";
+
+    public const string WebRtcAddress = "https://appassets.androidplatform.net/assets/leak-pages/webrtc.html";
 
     private readonly BrowserSession? _session;
     private bool _started;
@@ -52,8 +58,25 @@ public partial class MainViewModel : ViewModelBase
                 PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host));
         }
 
+        if (_session?.NetworkSettings is { } network)
+        {
+            Network = new NetworkSettingsViewModel(network, proxy => _session.TestProxyAsync(proxy), ApplyNetworkAsync);
+        }
+
         UpdateShieldText();
     }
+
+    /// <summary>Network settings of the Shield, or null where the platform offers no choice.</summary>
+    public NetworkSettingsViewModel? Network { get; }
+
+    public bool HasNetworkSettings => Network is not null;
+
+    public string NetworkOpenName => Strings.Net_Open;
+
+    public string NetworkCloseName => Strings.Net_Close;
+
+    [ObservableProperty]
+    public partial bool IsNetworkOpen { get; set; }
 
     public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
 
@@ -106,7 +129,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -185,6 +208,12 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Android back button or gesture: closes the tab list, or goes back in the page.</summary>
     public bool HandleBack()
     {
+        if (IsNetworkOpen)
+        {
+            IsNetworkOpen = false;
+            return true;
+        }
+
         if (IsTabListOpen)
         {
             IsTabListOpen = false;
@@ -204,6 +233,8 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnIsTabListOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
 
+    partial void OnIsNetworkOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
     partial void OnIsLoadingChanged(bool value)
     {
         OnPropertyChanged(nameof(ReloadOrStopName));
@@ -218,8 +249,9 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var text = string.Equals(AddressText.Trim(), FingerprintShortcut, StringComparison.OrdinalIgnoreCase)
-            ? FingerprintAddress
+        var typed = AddressText.Trim();
+        var text = string.Equals(typed, FingerprintShortcut, StringComparison.OrdinalIgnoreCase) ? FingerprintAddress
+            : string.Equals(typed, WebRtcShortcut, StringComparison.OrdinalIgnoreCase) ? WebRtcAddress
             : AddressText;
         if (_session.Tabs.Active is null)
         {
@@ -241,7 +273,53 @@ public partial class MainViewModel : ViewModelBase
         => _session is null ? Task.CompletedTask : IsLoading ? _session.StopAsync() : _session.ReloadAsync();
 
     [RelayCommand]
-    private void ToggleTabList() => IsTabListOpen = !IsTabListOpen;
+    private void ToggleTabList()
+    {
+        IsNetworkOpen = false;
+        IsTabListOpen = !IsTabListOpen;
+    }
+
+    [RelayCommand]
+    private void ToggleNetwork()
+    {
+        if (_session?.NetworkSettings is not { } current || Network is null)
+        {
+            return;
+        }
+
+        IsTabListOpen = false;
+        IsNetworkOpen = !IsNetworkOpen;
+        if (IsNetworkOpen)
+        {
+            Network.Load(current);
+        }
+    }
+
+    // Closes the tabs, applies the network the user chose and reconnects the Shield (CU-07).
+    private async Task ApplyNetworkAsync(ShieldNetworkSettings settings)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        IsNetworkOpen = false;
+        _startFailed = false;
+        PageText = string.Empty;
+        var change = _session.ChangeNetworkAsync(settings);
+        var connecting = TickWhileConnectingAsync();
+        try
+        {
+            await change;
+        }
+        catch (Exception)
+        {
+            _startFailed = true;
+            PageText = Strings.Start_Failed;
+        }
+
+        await connecting;
+    }
 
     [RelayCommand(CanExecute = nameof(CanBrowse))]
     private async Task NewTabAsync()

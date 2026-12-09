@@ -6,4 +6,13 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Block_Cancelled" xml:space="preserve"><value>The protected connection was cancelled.</value></data>
   <data name="Block_Unexpected" xml:space="preserve"><value>The protected connection failed with an unexpected error.</value></data>
+  <data name="Network_Standard" xml:space="preserve"><value>Own proxy</value></data>
+  <data name="Network_Reduced" xml:space="preserve"><value>Direct connection (encrypted DNS)</value></data>
+  <data name="Proxy_Missing" xml:space="preserve"><value>The own proxy is not configured.</value></data>
+  <data name="Proxy_Unreachable" xml:space="preserve"><value>Could not connect to the proxy. Check the address and port.</value></data>
+  <data name="Proxy_Test_Failed" xml:space="preserve"><value>The proxy could not open a secure connection to the test site.</value></data>
+  <data name="Proxy_Test_Auth" xml:space="preserve"><value>The proxy rejected the user or password.</value></data>
+  <data name="Proxy_Test_Timeout" xml:space="preserve"><value>The proxy did not answer in time.</value></data>
+  <data name="Engine_Proxy_Unavailable" xml:space="preserve"><value>Update Android System WebView from Google Play: this version cannot protect the connection.</value></data>
+  <data name="Relay_Stopped" xml:space="preserve"><value>The local link of the protected connection stopped.</value></data>
 </root>

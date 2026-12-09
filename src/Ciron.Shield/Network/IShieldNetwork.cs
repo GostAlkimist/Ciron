@@ -16,6 +16,9 @@ public interface IShieldNetwork
     /// </summary>
     Task StartAsync(CancellationToken cancellationToken);
 
+    /// <summary>Stops the tunnel, if any. The engine keeps pointing at it, so loads fail closed.</summary>
+    Task StopAsync();
+
     /// <summary>Raised (on any thread) when a started tunnel stops working. The argument is a user-facing reason.</summary>
     event EventHandler<string>? Failed;
 }

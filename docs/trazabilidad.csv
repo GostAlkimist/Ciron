@@ -6,7 +6,7 @@ RI-UI-04,pendiente,,
 RI-UI-05,pendiente,,
 RI-HW-01,pendiente,,
 RI-HW-02,pendiente,,
-RI-COM-01,pendiente,,
+RI-COM-01,en curso,ArtiNetwork + WebViewEngineProxy (sin regla directa); manual PV-01 en teléfono,P1.3
 RI-COM-02,pendiente,,
 RI-COM-03,pendiente,,
 RI-COM-04,pendiente,,
@@ -24,11 +24,11 @@ RF-PES-03,en curso,BrowserSessionTests.StartAsync_ShieldActive_WipesOldDataBefor
 RF-PES-04,en curso,TabServiceTests.TakeLastClosed_ReturnsAddressesNewestFirst_UpToTen,P1.1
 RF-PES-05,pendiente,,
 RF-ESC-01,en curso,ShieldStateMachineTests; ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests (PV-04 unitario),P1.2
-RF-ESC-02,en curso,Manual: check.torproject.org en teléfono (P0.3),fa985e9
+RF-ESC-02,en curso,LeveledShieldNetworkTests.Default_IsMaximum_AndDelegatesToTor; manual PV-01 en teléfono (check.torproject.org),P1.3
 RF-ESC-03,en curso,ShieldStateMachineTests; ShieldControllerTests.TunnelFails*; BrowserSessionTests.ShieldBlocks_StopsEveryTabAndShowsReconnectingPageWithReason (PV-05 unitario); manual: detener Arti en teléfono,P1.2
-RF-ESC-04,pendiente,,
-RF-ESC-05,en curso,Diseño SOCKS5 sin DNS local (P0.3); prueba de fugas DNS pendiente,fa985e9
-RF-ESC-06,en curso,compare-fingerprint.mjs (webrtc undefined),6b72329
+RF-ESC-04,en curso,RelayAndConnectorTests; LeveledShieldNetworkTests.Standard_*; BrowserSessionTests.ChangeNetworkAsync_*; manual CU-07 en teléfono,P1.3
+RF-ESC-05,en curso,DohResolverTests; RelayAndConnectorTests (nombre viaja al proxy); manual PV-02 en teléfono,P1.3
+RF-ESC-06,en curso,tests/leak-pages/check-webrtc.mjs (PV-03 OK); check-frames.mjs; manual: escribir "webrtc" en la barra,P1.3
 RF-ESC-07,pendiente,,
 RF-ESC-08,en curso,UniformProfileTests.ApplyTo_SetsUserAgentAndInjectsUniformScriptFirst; ciron-ok en teléfono,6b72329
 RF-ESC-09,en curso,compare-fingerprint.mjs; PV-06 en teléfonos pendiente,6b72329
@@ -109,3 +109,4 @@ RNF-ENE-02,pendiente,,
 RNF-LEG-01,pendiente,,
 RNF-LEG-02,pendiente,,
 RNF-LEG-03,pendiente,,
+RES-05,en curso,WebViewEngineProxy (proxy global de la app); BrowserSession.ChangeNetworkAsync cierra todas las pestañas,P1.3

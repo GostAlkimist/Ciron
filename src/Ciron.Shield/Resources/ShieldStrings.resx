@@ -6,4 +6,13 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Block_Cancelled" xml:space="preserve"><value>La conexión protegida se canceló.</value></data>
   <data name="Block_Unexpected" xml:space="preserve"><value>La conexión protegida falló por un error inesperado.</value></data>
+  <data name="Network_Standard" xml:space="preserve"><value>Proxy propio</value></data>
+  <data name="Network_Reduced" xml:space="preserve"><value>Conexión directa (DNS cifrado)</value></data>
+  <data name="Proxy_Missing" xml:space="preserve"><value>Falta configurar el proxy propio.</value></data>
+  <data name="Proxy_Unreachable" xml:space="preserve"><value>No se pudo conectar con el proxy. Revisa la dirección y el puerto.</value></data>
+  <data name="Proxy_Test_Failed" xml:space="preserve"><value>El proxy no logró abrir una conexión segura con el sitio de prueba.</value></data>
+  <data name="Proxy_Test_Auth" xml:space="preserve"><value>El proxy rechazó el usuario o la contraseña.</value></data>
+  <data name="Proxy_Test_Timeout" xml:space="preserve"><value>El proxy no respondió a tiempo.</value></data>
+  <data name="Engine_Proxy_Unavailable" xml:space="preserve"><value>Actualiza Android System WebView desde Google Play: esta versión no permite proteger la conexión.</value></data>
+  <data name="Relay_Stopped" xml:space="preserve"><value>El enlace local de la conexión protegida se detuvo.</value></data>
 </root>

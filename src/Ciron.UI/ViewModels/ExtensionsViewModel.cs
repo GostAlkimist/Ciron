@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ciron.UI.ViewModels;
 
 /// <summary>The extension services the screen needs, bundled by the platform's composition.</summary>
-public sealed record ExtensionServices(ExtensionManager Manager, ExtensionCatalog Catalog, ExtensionNetworkGate Network, ExtensionRuntime? Runtime = null);
+public sealed record ExtensionServices(ExtensionManager Manager, ExtensionCatalog Catalog, ExtensionNetworkGate Network, ExtensionRuntime? Runtime = null, ExtensionUpdater? Updater = null);
 
 /// <summary>One installed extension in the list, with its switches (RF-EXT-04).</summary>
 public sealed partial class ExtensionItemViewModel : ViewModelBase
@@ -265,6 +265,7 @@ public sealed partial class ExtensionsViewModel : ViewModelBase
             BlockedItems.Add(string.Format(CultureInfo.CurrentCulture, Strings.Ext_BlockedItem, blocked.ExtensionName, blocked.Host));
         }
 
+        RefreshPendingUpdates();
         OnPropertyChanged(string.Empty);
     }
 
@@ -378,4 +379,89 @@ public sealed partial class ExtensionsViewModel : ViewModelBase
             Message = package.Failure == CatalogFailure.BadPackageHash ? Strings.Ext_PackageBad : Strings.Ext_CatalogFail;
         }
     }
+
+    // --- Pending extension updates (RF-EXT-12) -------------------------------------------------
+    // Updates with no permission change are applied on their own; those that ask for new
+    // permissions are held here so the user can read them in plain language and decide.
+
+    public ObservableCollection<PendingUpdateViewModel> PendingUpdates { get; } = [];
+
+    public string UpdatesTitle => Strings.Ext_Updates;
+
+    public string CheckUpdatesText => Strings.Ext_CheckUpdates;
+
+    public bool HasPendingUpdates => PendingUpdates.Count > 0;
+
+    private void RefreshPendingUpdates()
+    {
+        PendingUpdates.Clear();
+        foreach (var update in _services.Updater?.Pending ?? [])
+        {
+            PendingUpdates.Add(new PendingUpdateViewModel(update, AcceptUpdate, DismissUpdate));
+        }
+
+        OnPropertyChanged(nameof(HasPendingUpdates));
+    }
+
+    [RelayCommand]
+    private async Task CheckUpdatesAsync()
+    {
+        if (_services.Updater is null)
+        {
+            return;
+        }
+
+        await _services.Updater.CheckAllAsync().ConfigureAwait(true);
+        RefreshPendingUpdates();
+        Refresh();
+        if (!HasPendingUpdates)
+        {
+            Message = Strings.Ext_UpdatesApplied;
+        }
+    }
+
+    private void AcceptUpdate(string id)
+    {
+        _services.Updater?.AcceptPending(id);
+        RefreshPendingUpdates();
+        Refresh();
+    }
+
+    private void DismissUpdate(string id)
+    {
+        _services.Updater?.Dismiss(id);
+        RefreshPendingUpdates();
+    }
+}
+
+/// <summary>One held extension update that asks for new permissions (RF-EXT-12).</summary>
+public sealed class PendingUpdateViewModel
+{
+    private readonly PendingExtensionUpdate _update;
+
+    public PendingUpdateViewModel(PendingExtensionUpdate update, Action<string> accept, Action<string> dismiss)
+    {
+        ArgumentNullException.ThrowIfNull(update);
+        ArgumentNullException.ThrowIfNull(accept);
+        ArgumentNullException.ThrowIfNull(dismiss);
+        _update = update;
+        AcceptCommand = new RelayCommand(() => accept(update.Id));
+        DismissCommand = new RelayCommand(() => dismiss(update.Id));
+    }
+
+    public string Headline => string.Format(
+        CultureInfo.CurrentCulture, Strings.Ext_UpdateItem, _update.Name, _update.FromVersion, _update.ToVersion);
+
+    public string NewPermissions => string.Format(
+        CultureInfo.CurrentCulture, Strings.Ext_UpdateNewPerms, string.Join(", ", _update.NewPermissions));
+
+    public bool HasNewPermissions => _update.NewPermissions.Count > 0;
+
+    public string AcceptText => Strings.Ext_UpdateAccept;
+
+    public string DismissText => Strings.Ext_UpdateDismiss;
+
+    public IRelayCommand AcceptCommand { get; }
+
+    public IRelayCommand DismissCommand { get; }
 }

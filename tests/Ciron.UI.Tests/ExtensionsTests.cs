@@ -27,7 +27,7 @@ public class ExtensionsTests
     {
         private readonly string _directory = Path.Combine(Path.GetTempPath(), "ciron-ext-" + Guid.NewGuid().ToString("N"));
 
-        public World(TestSigningKey? trusted = null)
+        public World(TestSigningKey? trusted = null, Func<InstalledExtension, CancellationToken, Task<byte[]?>>? updateSource = null)
         {
             Storage = new CironStorage(Path.Combine(_directory, "ciron.db"), new InMemoryKeyProvider());
             var network = new FakeShieldNetwork();
@@ -38,7 +38,8 @@ public class ExtensionsTests
                 trusted is null ? TrustedKeyStore.Empty : new TrustedKeyStore([trusted.Trusted]));
             Gate = new ExtensionNetworkGate(() => null);
             Runtime = new ExtensionRuntime(Manager, new DatabaseExtensionDataStore(Storage.Database), Gate, new BackgroundLimits { EventTime = TimeSpan.FromMilliseconds(300) });
-            var services = new ExtensionServices(Manager, new ExtensionCatalog(CatalogOptions.NotConfigured, () => null), Gate, Runtime);
+            Updater = updateSource is null ? null : new ExtensionUpdater(Manager, updateSource);
+            var services = new ExtensionServices(Manager, new ExtensionCatalog(CatalogOptions.NotConfigured, () => null), Gate, Runtime, Updater);
             ViewModel = new MainViewModel(Session, surface: null, storage: Storage, extensions: services);
             network.CompleteStart();
             Assert.True(Session.StartAsync(() => HomePage.At(new Uri("https://www.example.org/articulo"))).GetAwaiter().GetResult());
@@ -56,6 +57,8 @@ public class ExtensionsTests
         public BrowserSession Session { get; }
 
         public ExtensionManager Manager { get; }
+
+        public ExtensionUpdater? Updater { get; }
 
         public ExtensionNetworkGate Gate { get; }
 
@@ -302,6 +305,43 @@ public class ExtensionsTests
         Assert.Equal(string.Format(Strings.Ext_Suspended_Time, "Bucle"), world.ViewModel.PageText);
         Assert.False(Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Enabled);
         Assert.False(Assert.Single(Installed(vm)).Enabled);
+    });
+
+    [Fact]
+    public void An_update_that_adds_permissions_waits_for_the_user_then_applies(/* RF-EXT-12 */) => HeadlessUi.Run(() =>
+    {
+        var key = new TestSigningKey();
+        // The newer version of "Notas" asks for a permission it did not have before.
+        const string Newer = """
+            {"manifest_version":3,"name":"Notas","version":"1.3.0","ciron":{"min_version":"0.1"},
+             "permissions":["storage","contextMenus"],"host_permissions":["https://*.example.org/*"]}
+            """;
+        var newerPackage = new CxtBuilder(Newer).BuildSigned(key);
+        using var world = new World(key, (_, _) => Task.FromResult<byte[]?>(newerPackage));
+        var vm = world.ViewModel.Extensions!;
+
+        // Install the current version the normal way.
+        vm.Review(new CxtBuilder(Manifest).BuildSigned(key));
+        vm.ConfirmInstallCommand.Execute(null);
+        HeadlessUi.Pump();
+        Assert.Equal(new Version(1, 2, 0), Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Manifest.Version);
+
+        // A check finds the newer version; because it asks for a new permission, it is held.
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return vm.CheckUpdatesCommand.CanExecute(null); }, TimeSpan.FromSeconds(5));
+        vm.CheckUpdatesCommand.Execute(null);
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return vm.HasPendingUpdates; }, TimeSpan.FromSeconds(10));
+
+        var pending = Assert.Single(vm.PendingUpdates);
+        Assert.True(pending.HasNewPermissions);
+        Assert.Contains("Notas", pending.Headline, StringComparison.Ordinal);
+        // Still the old version until the user accepts (RF-EXT-12: new permissions need consent).
+        Assert.Equal(new Version(1, 2, 0), Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Manifest.Version);
+
+        pending.AcceptCommand.Execute(null);
+        HeadlessUi.Pump();
+
+        Assert.False(vm.HasPendingUpdates);
+        Assert.Equal(new Version(1, 3, 0), Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Manifest.Version);
     });
 
     private static IEnumerable<ExtensionItemViewModel> Installed(ExtensionsViewModel vm) => vm.Items.Where(i => i.CanUninstall);

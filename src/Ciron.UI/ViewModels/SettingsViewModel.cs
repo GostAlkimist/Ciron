@@ -178,6 +178,26 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string Message { get; set; } = string.Empty;
 
+    /// <summary>Password that protects the exported archive (RF-PER-08). Never persisted.</summary>
+    [ObservableProperty]
+    public partial string ArchivePassword { get; set; } = string.Empty;
+
+    public string PortabilityText => Strings.Set_Portability;
+
+    public string PortabilityHelp => Strings.Set_Portability_Help;
+
+    public string PasswordLabel => Strings.Set_Password;
+
+    public string ExportText => Strings.Set_Export;
+
+    public string ImportText => Strings.Set_Import;
+
+    /// <summary>Set by the view: offers the encrypted bytes to save, returns true if the user kept them.</summary>
+    public Func<byte[], Task<bool>>? SaveArchive { get; set; }
+
+    /// <summary>Set by the view: lets the user pick an exported file and returns its bytes (null if cancelled).</summary>
+    public Func<Task<byte[]?>>? OpenArchive { get; set; }
+
     /// <summary>Reads the current preferences into the screen (also after a language change).</summary>
     public void Load()
     {
@@ -289,6 +309,60 @@ public sealed partial class SettingsViewModel : ViewModelBase
         }
 
         Report(error);
+    }
+
+    [RelayCommand]
+    private async Task ExportSettingsAsync()
+    {
+        if (ArchivePassword.Length == 0)
+        {
+            Message = Strings.Err_PasswordNeeded;
+            return;
+        }
+
+        if (SaveArchive is null)
+        {
+            return;
+        }
+
+        var bytes = SettingsArchive.Encrypt(_preferences.Export(), ArchivePassword);
+        if (await SaveArchive(bytes).ConfigureAwait(true))
+        {
+            ArchivePassword = string.Empty;
+            Message = Strings.Set_Exported;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportSettingsAsync()
+    {
+        if (ArchivePassword.Length == 0)
+        {
+            Message = Strings.Err_PasswordNeeded;
+            return;
+        }
+
+        if (OpenArchive is null)
+        {
+            return;
+        }
+
+        var bytes = await OpenArchive().ConfigureAwait(true);
+        if (bytes is null)
+        {
+            return;
+        }
+
+        var json = SettingsArchive.Decrypt(bytes, ArchivePassword);
+        if (json is null || !_preferences.Import(json))
+        {
+            Message = Strings.Err_ArchiveBad;
+            return;
+        }
+
+        ArchivePassword = string.Empty;
+        Message = Strings.Set_Imported;
+        Load();
     }
 
     private void Change(Func<UserPreferences, UserPreferences> change)

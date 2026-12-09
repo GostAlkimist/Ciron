@@ -38,6 +38,12 @@ public partial class MainView : UserControl
             {
                 _viewModel.Extensions.PickPackage = PickPackageAsync;
             }
+
+            if (_viewModel.Settings is not null)
+            {
+                _viewModel.Settings.SaveArchive = SaveArchiveAsync;
+                _viewModel.Settings.OpenArchive = OpenArchiveAsync;
+            }
         }
     }
 
@@ -88,6 +94,69 @@ public partial class MainView : UserControl
         while ((read = await stream.ReadAsync(chunk)) > 0)
         {
             if (buffer.Length + read > MaxPackageBytes)
+            {
+                return [];
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        return buffer.ToArray();
+    }
+
+    // Platform file saver for the encrypted settings archive (RF-PER-08). The bytes are already
+    // encrypted by the view model; this only writes them where the user chooses.
+    private async Task<bool> SaveArchiveAsync(byte[] bytes)
+    {
+        var provider = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (provider is null || !provider.CanSave)
+        {
+            return false;
+        }
+
+        var file = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = "ciron-ajustes",
+            DefaultExtension = "cst",
+            FileTypeChoices = [new FilePickerFileType("Ciron (.cst)") { Patterns = ["*.cst"], MimeTypes = ["application/octet-stream"] }],
+        });
+        if (file is null)
+        {
+            return false;
+        }
+
+        await using var stream = await file.OpenWriteAsync();
+        await stream.WriteAsync(bytes);
+        return true;
+    }
+
+    // Platform file picker for an exported settings archive (RF-PER-08).
+    private async Task<byte[]?> OpenArchiveAsync()
+    {
+        var provider = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (provider is null || !provider.CanOpen)
+        {
+            return null;
+        }
+
+        var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Ciron (.cst)") { Patterns = ["*.cst"], MimeTypes = ["application/octet-stream"] }],
+        });
+        if (files.Count == 0)
+        {
+            return null;
+        }
+
+        const int MaxArchiveBytes = 2 * 1024 * 1024;
+        await using var stream = await files[0].OpenReadAsync();
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk)) > 0)
+        {
+            if (buffer.Length + read > MaxArchiveBytes)
             {
                 return [];
             }

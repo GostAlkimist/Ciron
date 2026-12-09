@@ -159,6 +159,15 @@
   <data name="Err_Https" xml:space="preserve"><value>The address must start with https:// and be a valid site.</value></data>
   <data name="Err_LastEngine" xml:space="preserve"><value>At least one search engine must remain.</value></data>
   <data name="Set_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Set_Portability" xml:space="preserve"><value>Settings backup</value></data>
+  <data name="Set_Portability_Help" xml:space="preserve"><value>Export your settings to an encrypted file and import it again on another device. Choose a password; without it the file cannot be opened.</value></data>
+  <data name="Set_Password" xml:space="preserve"><value>File password</value></data>
+  <data name="Set_Export" xml:space="preserve"><value>Export settings</value></data>
+  <data name="Set_Import" xml:space="preserve"><value>Import settings</value></data>
+  <data name="Set_Exported" xml:space="preserve"><value>Settings exported.</value></data>
+  <data name="Set_Imported" xml:space="preserve"><value>Settings imported.</value></data>
+  <data name="Err_PasswordNeeded" xml:space="preserve"><value>Enter a password for the file.</value></data>
+  <data name="Err_ArchiveBad" xml:space="preserve"><value>Could not open the file: wrong password or the file was altered.</value></data>
   <data name="Menu_Favorites" xml:space="preserve"><value>Favorites</value></data>
   <data name="Menu_History" xml:space="preserve"><value>History</value></data>
   <data name="Fav_Title" xml:space="preserve"><value>Favorites</value></data>
@@ -214,6 +223,13 @@
   <data name="Ext_ReviewAsks" xml:space="preserve"><value>This extension will be able to:</value></data>
   <data name="Ext_Install" xml:space="preserve"><value>Install</value></data>
   <data name="Ext_Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Ext_Updates" xml:space="preserve"><value>Pending updates</value></data>
+  <data name="Ext_CheckUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Ext_UpdateItem" xml:space="preserve"><value>“{0}”: {1} → {2}</value></data>
+  <data name="Ext_UpdateNewPerms" xml:space="preserve"><value>Asks for new permissions: {0}</value></data>
+  <data name="Ext_UpdateAccept" xml:space="preserve"><value>Accept and update</value></data>
+  <data name="Ext_UpdateDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Ext_UpdatesApplied" xml:space="preserve"><value>Updates with no permission changes were applied automatically.</value></data>
   <data name="Ext_Cancel" xml:space="preserve"><value>Do not install</value></data>
   <data name="Ext_Installed" xml:space="preserve"><value>“{0}” is installed.</value></data>
   <data name="Ext_PermsChanged" xml:space="preserve"><value>This update changes the permissions. Review them before accepting.</value></data>

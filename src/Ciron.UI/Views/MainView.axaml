@@ -394,6 +394,14 @@
                         <CheckBox IsChecked="{Binding DarkenPages}" Content="{Binding DarkenText}" MinHeight="48" />
                         <TextBlock Text="{Binding DarkenHelp}" TextWrapping="Wrap" FontSize="12" />
 
+                        <!-- Encrypted settings backup and restore (RF-PER-08). -->
+                        <TextBlock Text="{Binding PortabilityText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding PortabilityHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBox Text="{Binding ArchivePassword}" PasswordChar="•" Watermark="{Binding PasswordLabel}"
+                                 AutomationProperties.Name="{Binding PasswordLabel}" MinHeight="48" />
+                        <Button Content="{Binding ExportText}" Command="{Binding ExportSettingsCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                        <Button Content="{Binding ImportText}" Command="{Binding ImportSettingsCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+
                         <!-- "Borrar todo" (RF-FAV-03), with confirmation. -->
                         <StackPanel DataContext="{Binding #Root.DataContext}" x:DataType="vm:MainViewModel" Spacing="8" Margin="0,8,0,0">
                             <TextBlock Text="{Binding DataSectionText}" FontSize="16" FontWeight="SemiBold" />
@@ -609,6 +617,24 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- Pending extension updates that ask for new permissions (RF-EXT-12). -->
+                        <TextBlock Text="{Binding UpdatesTitle}" IsVisible="{Binding HasPendingUpdates}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding PendingUpdates}" IsVisible="{Binding HasPendingUpdates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PendingUpdateViewModel">
+                                    <Border BorderBrush="{DynamicResource SystemAccentColor}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,2">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding NewPermissions}" IsVisible="{Binding HasNewPermissions}" TextWrapping="Wrap" FontSize="12" />
+                                            <Button Content="{Binding AcceptText}" Command="{Binding AcceptCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                            <Button Content="{Binding DismissText}" Command="{Binding DismissCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding CheckUpdatesText}" Command="{Binding CheckUpdatesCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
 
                         <Button Content="{Binding CatalogText}" Command="{Binding OpenCatalogCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
                         <ItemsControl ItemsSource="{Binding CatalogItems}">

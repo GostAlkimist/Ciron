@@ -157,6 +157,40 @@ public sealed class PreferencesService
 
     public static string Serialize(UserPreferences preferences) => JsonSerializer.Serialize(preferences, Json);
 
+    /// <summary>The current settings as a document, for an encrypted export (RF-PER-08).</summary>
+    public string Export() => Serialize(Current);
+
+    /// <summary>
+    /// Replaces the settings with those in <paramref name="document"/> (from a decrypted export),
+    /// normalizing them, and saves. Returns false when the document is not valid settings.
+    /// </summary>
+    public bool Import(string? document)
+    {
+        if (string.IsNullOrWhiteSpace(document))
+        {
+            return false;
+        }
+
+        UserPreferences imported;
+        try
+        {
+            imported = PreferencesValidator.Normalize(JsonSerializer.Deserialize<UserPreferences>(document, Json));
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+
+        lock (_gate)
+        {
+            _current = imported;
+            _store.Save(Serialize(imported));
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     /// <summary>Reads a stored document; anything unreadable gives the defaults instead of an error.</summary>
     public static UserPreferences Deserialize(string? document)
     {

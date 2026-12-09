@@ -35,6 +35,34 @@ public static class ExtensionComposition
         var manager = new ExtensionManager(repository, CatalogKeys);
         var network = new ExtensionNetworkGate(tunnelClient);
         var runtime = new ExtensionRuntime(manager, data, network);
-        return new ExtensionServices(manager, new ExtensionCatalog(Catalog, tunnelClient), network, runtime);
+        var catalog = new ExtensionCatalog(Catalog, tunnelClient);
+        var updater = new ExtensionUpdater(manager, (extension, token) => DownloadNewerAsync(catalog, extension, token));
+        return new ExtensionServices(manager, catalog, network, runtime, updater);
+    }
+
+    /// <summary>
+    /// Offers the updater the newest catalog package for an installed extension. The catalog is
+    /// signed and fetched through the tunnel; the bytes still pass the updater's own review before
+    /// anything is installed (RF-EXT-12). Returns null when there is no catalog or no newer version.
+    /// </summary>
+    private static async Task<byte[]?> DownloadNewerAsync(ExtensionCatalog catalog, InstalledExtension extension, CancellationToken cancellationToken)
+    {
+        var index = await catalog.FetchAsync(cancellationToken).ConfigureAwait(false);
+        if (!index.IsSuccess || index.Value is null)
+        {
+            return null;
+        }
+
+        var entry = index.Value.FirstOrDefault(e =>
+            string.Equals(e.Name, extension.Manifest.Name, StringComparison.OrdinalIgnoreCase)
+            && Version.TryParse(e.Version, out var version)
+            && version > extension.Manifest.Version);
+        if (entry is null)
+        {
+            return null;
+        }
+
+        var download = await catalog.DownloadAsync(entry, cancellationToken).ConfigureAwait(false);
+        return download.IsSuccess ? download.Value : null;
     }
 }

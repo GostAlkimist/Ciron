@@ -56,7 +56,7 @@ RF-PER-04,hecho,"MainViewTests.Appearance_settings_apply_at_once; PV-13 (el perf
 RF-PER-05,hecho (falta medir en teléfono),"PersonalizationSessionTests.PV_RF_PER_05_test_page_downloads_at_least_40_percent_less; Data_saver_blocks_*",P1.9
 RF-PER-06,hecho (falta comprobar en teléfono),"Capa de color sobre el WebView + tema claro fijo; PV13_DarkeningAndDataSaver*; manual: la página se ve oscura y el sitio lee light",P1.9
 RF-PER-07,hecho,"MainViewTests.Interface_language_changes_without_restart; PV-13 (Accept-Language y perfil sin cambios)",P1.9
-RF-PER-08,pasa a Fase 1.5,"S/1.5: exportar/importar ajustes cifrados; P1.5.2",P1.17
+RF-PER-08,hecho,"SettingsPortabilityTests (6) + SettingsPortabilityUiTests (3): exportar/importar ajustes a archivo cifrado AES-256-GCM/PBKDF2",P1.5.2
 RF-PER-09,pendiente,,
 RF-PER-10,pendiente,,
 RF-EXT-01,hecho (catálogo sin clave ni dirección: ver P1.11-informe),"CatalogTests.*; ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm",P1.11
@@ -70,7 +70,7 @@ RF-EXT-08,hecho,"PV14_16_ExtensionTests.PV14_*",P1.11
 RF-EXT-09,hecho,"PV14_16_ExtensionTests.PV15_*; BackgroundHostTests.The_script_cannot_reach_the_host_or_real_values; check-extensions.mjs (1. isolation); ExtensionRuntimeTests.Rules_block_and_redirect_but_cannot_do_more_than_that",P1.11 y P1.12
 RF-EXT-10,hecho,"ExtensionsTests.Developer_mode_shows_a_permanent_warning_and_allows_unsigned_packages",P1.11
 RF-EXT-11,pendiente,,
-RF-EXT-12,pasa a Fase 1.5,"M/1.5: autoactualización de extensiones por el túnel; P1.5.2",P1.17
+RF-EXT-12,hecho,"ExtensionUpdaterTests (5) + ExtensionsTests.An_update_that_adds_permissions_waits_for_the_user_then_applies: actualiza solo si no cambian permisos, retiene y pide consentimiento si cambian",P1.5.2
 RF-FAV-01,hecho,"StorageTests.RF_FAV_01_*; RNF_SEG_01_*; LibraryTests.Favorites_save_the_page_organize_in_folders_and_open",P1.10
 RF-FAV-02,hecho,"StorageTests.RF_FAV_02_history_is_off_by_default_and_records_nothing; History_when_enabled_*; LibraryTests.History_is_off_until_enabled_in_its_screen",P1.10
 RF-FAV-03,hecho,"ExtensionsTests.Erase_everything_removes_extensions_and_developer_mode; SessionPersistenceTests.RF_FAV_03_*; LibraryTests.RF_FAV_03_erase_everything_asks_first_and_leaves_a_fresh_install",P1.10

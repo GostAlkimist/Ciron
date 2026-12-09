@@ -159,6 +159,15 @@
   <data name="Err_Https" xml:space="preserve"><value>La dirección debe empezar por https:// y ser un sitio válido.</value></data>
   <data name="Err_LastEngine" xml:space="preserve"><value>Debe quedar al menos un buscador.</value></data>
   <data name="Set_Saved" xml:space="preserve"><value>Guardado.</value></data>
+  <data name="Set_Portability" xml:space="preserve"><value>Copia de ajustes</value></data>
+  <data name="Set_Portability_Help" xml:space="preserve"><value>Exporta tus ajustes a un archivo cifrado y vuelve a importarlo en otro equipo. Elige una contraseña; sin ella el archivo no se puede abrir.</value></data>
+  <data name="Set_Password" xml:space="preserve"><value>Contraseña del archivo</value></data>
+  <data name="Set_Export" xml:space="preserve"><value>Exportar ajustes</value></data>
+  <data name="Set_Import" xml:space="preserve"><value>Importar ajustes</value></data>
+  <data name="Set_Exported" xml:space="preserve"><value>Ajustes exportados.</value></data>
+  <data name="Set_Imported" xml:space="preserve"><value>Ajustes importados.</value></data>
+  <data name="Err_PasswordNeeded" xml:space="preserve"><value>Escribe una contraseña para el archivo.</value></data>
+  <data name="Err_ArchiveBad" xml:space="preserve"><value>No se pudo abrir el archivo: contraseña incorrecta o archivo alterado.</value></data>
   <data name="Menu_Favorites" xml:space="preserve"><value>Favoritos</value></data>
   <data name="Menu_History" xml:space="preserve"><value>Historial</value></data>
   <data name="Fav_Title" xml:space="preserve"><value>Favoritos</value></data>
@@ -214,6 +223,13 @@
   <data name="Ext_ReviewAsks" xml:space="preserve"><value>Esta extensión podrá:</value></data>
   <data name="Ext_Install" xml:space="preserve"><value>Instalar</value></data>
   <data name="Ext_Update" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Ext_Updates" xml:space="preserve"><value>Actualizaciones pendientes</value></data>
+  <data name="Ext_CheckUpdates" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="Ext_UpdateItem" xml:space="preserve"><value>«{0}»: {1} → {2}</value></data>
+  <data name="Ext_UpdateNewPerms" xml:space="preserve"><value>Pide permisos nuevos: {0}</value></data>
+  <data name="Ext_UpdateAccept" xml:space="preserve"><value>Aceptar y actualizar</value></data>
+  <data name="Ext_UpdateDismiss" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Ext_UpdatesApplied" xml:space="preserve"><value>Las actualizaciones sin cambios de permisos se aplicaron solas.</value></data>
   <data name="Ext_Cancel" xml:space="preserve"><value>No instalar</value></data>
   <data name="Ext_Installed" xml:space="preserve"><value>«{0}» quedó instalada.</value></data>
   <data name="Ext_PermsChanged" xml:space="preserve"><value>Esta actualización cambia los permisos. Revísalos antes de aceptar.</value></data>

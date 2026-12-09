@@ -1,3 +1,4 @@
+using Ciron.Core.History;
 using Ciron.Core.Navigation;
 using Ciron.Core.Sites;
 using Ciron.Core.Tabs;
@@ -127,6 +128,60 @@ public sealed class BrowserSession
         return ConnectAsync(cancellationToken);
     }
 
+    /// <summary>Browsing history, when the platform has an encrypted store (RF-FAV-02). Off by default.</summary>
+    public HistoryStore? History { get; set; }
+
+    /// <summary>Raised after the network level or proxy changed and the Shield is Active with it.</summary>
+    public event EventHandler? NetworkChanged;
+
+    /// <summary>Raised by <see cref="EraseEverythingAsync"/> so every store goes back to a fresh install.</summary>
+    public event EventHandler? Erasing;
+
+    /// <summary>
+    /// Applies the network settings kept from the previous run, before the Shield starts. Ignored
+    /// once the Shield is connecting or active (use <see cref="ChangeNetworkAsync"/> then).
+    /// </summary>
+    public bool RestoreNetwork(ShieldNetworkSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (_network is null || !settings.IsValid || Shield.Status != ShieldStatus.Inactive)
+        {
+            return false;
+        }
+
+        _network.Configure(settings);
+        return true;
+    }
+
+    /// <summary>
+    /// "Borrar todo" (RF-FAV-03): closes every tab, deletes every container, forgets per-site
+    /// settings and tells every store to erase itself (<see cref="Erasing"/>: favorites, history,
+    /// preferences, extensions). The network goes back to level Máximo. Ciron is left as freshly
+    /// installed, with one home tab if the Shield is Active.
+    /// </summary>
+    public async Task EraseEverythingAsync(CancellationToken cancellationToken = default)
+    {
+        await Tabs.CloseAllAsync();
+        await _factory.DeleteAllDataAsync(cancellationToken);
+        Permissions.Clear();
+        SiteShield.Clear();
+        Erasing?.Invoke(this, EventArgs.Empty);
+        DataSaver = false;
+        PageDarkening = false;
+
+        if (_network is not null && _network.Settings != ShieldNetworkSettings.Default && Shield.Status != ShieldStatus.Connecting)
+        {
+            _network.Configure(ShieldNetworkSettings.Default);
+            _oldDataDeleted = false;
+            await ConnectAsync(cancellationToken, restart: true);
+            NetworkChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (Shield.Status == ShieldStatus.Active)
+        {
+            await OpenHomeTabAsync(cancellationToken);
+        }
+    }
+
     /// <summary>Do not download fonts, media or heavy image formats (RF-PER-05).</summary>
     public bool DataSaver { get; set; }
 
@@ -216,7 +271,13 @@ public sealed class BrowserSession
         await Tabs.CloseAllAsync();
         _network.Configure(settings);
         _oldDataDeleted = false;
-        return await ConnectAsync(cancellationToken, restart: true);
+        var active = await ConnectAsync(cancellationToken, restart: true);
+        if (active)
+        {
+            NetworkChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return active;
     }
 
     /// <summary>Tries a proxy without applying it (CU-07).</summary>
@@ -440,6 +501,12 @@ public sealed class BrowserSession
         {
             // Ciron's own page instead of the engine's (RF-NAV-04). No way to skip certificate errors.
             _ = tab.Engine.ShowLocalPageAsync(ErrorPage.Build(e.Failure, e.Uri), e.Uri);
+        }
+
+        else if (e.IsSuccess && e.Uri is not null && !tab.ShowsShieldPage)
+        {
+            // RF-FAV-02: only when the user turned history on; kept encrypted and local.
+            History?.Record(e.Uri, tab.Engine.Title);
         }
 
         NavigationCompleted?.Invoke(this, e);

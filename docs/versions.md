@@ -7,6 +7,8 @@ Dependencias nativas o externas cuya versión exacta se fija aquí (skill ciron-
 | Arti | 2.9.0 (crates.io, `cargo install --locked`) | https://crates.io/crates/arti | MIT OR Apache-2.0 | Nivel Máximo: Tor como proceso con proxy SOCKS5 en 127.0.0.1 (P0.3, CA-07) |
 | BouncyCastle.Cryptography | 2.7.0 (NuGet) | https://www.nuget.org/packages/BouncyCastle.Cryptography | MIT | Verificación de firmas Ed25519 de listas, extensiones y actualizaciones (RF-ESC-17, RI-COM-03). Código gestionado, sin llamadas de red |
 | Avalonia.Headless | 12.2.1 (NuGet) | https://www.nuget.org/packages/Avalonia.Headless | MIT | Solo pruebas: carga la interfaz real sin pantalla (tests/Ciron.UI.Tests). No se distribuye con la app |
+| Microsoft.Data.Sqlite.Core | 11.0.1 (NuGet) | https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core | MIT | Acceso a la base local. Sin llamadas de red |
+| SQLite3MC.PCLRaw.bundle | 2.7.1 (NuGet; SQLite 3.54.1) | https://utelle.github.io/SQLite3MultipleCiphers/ | MIT | Cifrado de la base local con el esquema SQLCipher (AES-256), RNF-SEG-01. Código nativo, sin llamadas de red; mantenido por el autor de SQLite3 Multiple Ciphers |
 | ZXing.Net | 0.16.11 (NuGet) | https://www.nuget.org/packages/ZXing.Net | Apache-2.0 | Lectura de códigos QR en el equipo (RF-QR-01). Código gestionado, sin llamadas de red; mantenido (publicación de 2025) |
 | Xamarin.AndroidX.WebKit | 1.15.0.2 | NuGet | Apache-2.0 | ProxyController, scripts al inicio del documento, WebViewAssetLoader |
 

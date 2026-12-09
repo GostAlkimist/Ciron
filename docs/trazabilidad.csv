@@ -71,9 +71,9 @@ RF-EXT-09,pendiente,,
 RF-EXT-10,pendiente,,
 RF-EXT-11,pendiente,,
 RF-EXT-12,pendiente,,
-RF-FAV-01,pendiente,,
-RF-FAV-02,pendiente,,
-RF-FAV-03,pendiente,,
+RF-FAV-01,hecho,"StorageTests.RF_FAV_01_*; RNF_SEG_01_*; LibraryTests.Favorites_save_the_page_organize_in_folders_and_open",P1.10
+RF-FAV-02,hecho,"StorageTests.RF_FAV_02_history_is_off_by_default_and_records_nothing; History_when_enabled_*; LibraryTests.History_is_off_until_enabled_in_its_screen",P1.10
+RF-FAV-03,hecho (extensiones se suman en P1.11),"SessionPersistenceTests.RF_FAV_03_*; LibraryTests.RF_FAV_03_erase_everything_asks_first_and_leaves_a_fresh_install",P1.10
 RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
@@ -84,7 +84,7 @@ RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
 RNF-REN-03,pendiente,,
 RNF-REN-04,en curso,TrackerListTests.Match_MedianIsFarBelowOneMillisecond_With200kDomains_RNF_REN_04,P1.6
 RNF-REN-05,hecho,"CI: 24,4 MB arm64-v8a / 25,7 MB x86_64 (run 48199695114)",fa985e9
-RNF-SEG-01,pendiente,,
+RNF-SEG-01,hecho (Keystore: falta comprobar en teléfono),"StorageTests.RNF_SEG_01_* (archivo ilegible sin clave, sin texto legible); AndroidKeystoreKeyProvider: revisión de código",P1.10
 RNF-SEG-02,pendiente,,
 RNF-SEG-03,pendiente,,
 RNF-SEG-04,pendiente,,

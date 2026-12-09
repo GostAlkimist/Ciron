@@ -159,4 +159,44 @@
   <data name="Err_Https" xml:space="preserve"><value>La dirección debe empezar por https:// y ser un sitio válido.</value></data>
   <data name="Err_LastEngine" xml:space="preserve"><value>Debe quedar al menos un buscador.</value></data>
   <data name="Set_Saved" xml:space="preserve"><value>Guardado.</value></data>
+  <data name="Menu_Favorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="Menu_History" xml:space="preserve"><value>Historial</value></data>
+  <data name="Fav_Title" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="Fav_Close" xml:space="preserve"><value>Cerrar favoritos</value></data>
+  <data name="Fav_AddPage" xml:space="preserve"><value>Guardar esta página aquí</value></data>
+  <data name="Fav_NewFolder" xml:space="preserve"><value>Crear carpeta</value></data>
+  <data name="Fav_FolderName" xml:space="preserve"><value>Nombre de la carpeta</value></data>
+  <data name="Fav_Up" xml:space="preserve"><value>Subir a la carpeta anterior</value></data>
+  <data name="Fav_Root" xml:space="preserve"><value>Inicio de favoritos</value></data>
+  <data name="Fav_Empty" xml:space="preserve"><value>Esta carpeta está vacía.</value></data>
+  <data name="Fav_Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Fav_Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Fav_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Fav_MoveHere" xml:space="preserve"><value>Mover aquí: {0}</value></data>
+  <data name="Fav_CancelMove" xml:space="preserve"><value>Cancelar el movimiento</value></data>
+  <data name="Fav_Save" xml:space="preserve"><value>Guardar cambios</value></data>
+  <data name="Fav_CancelEdit" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Fav_EditTitle" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Fav_EditAddress" xml:space="preserve"><value>Dirección</value></data>
+  <data name="Fav_Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Fav_Saved" xml:space="preserve"><value>Guardado en favoritos.</value></data>
+  <data name="Fav_NoPage" xml:space="preserve"><value>No hay una página que guardar.</value></data>
+  <data name="Fav_BadAddress" xml:space="preserve"><value>La dirección no es válida.</value></data>
+  <data name="Fav_Open" xml:space="preserve"><value>Abrir {0}</value></data>
+  <data name="Fav_NameRequired" xml:space="preserve"><value>Escribe un nombre.</value></data>
+  <data name="Hist_Title" xml:space="preserve"><value>Historial</value></data>
+  <data name="Hist_Close" xml:space="preserve"><value>Cerrar historial</value></data>
+  <data name="Hist_Enable" xml:space="preserve"><value>Guardar el historial en este equipo</value></data>
+  <data name="Hist_Help" xml:space="preserve"><value>Está apagado por defecto. Si lo activas, se guarda cifrado y solo en tu equipo. Al apagarlo se borra.</value></data>
+  <data name="Hist_Search" xml:space="preserve"><value>Buscar en el historial</value></data>
+  <data name="Hist_Empty" xml:space="preserve"><value>No hay nada en el historial.</value></data>
+  <data name="Hist_Clear" xml:space="preserve"><value>Borrar el historial</value></data>
+  <data name="Hist_Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Erase_Button" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="Erase_Help" xml:space="preserve"><value>Borra favoritos, historial, ajustes, permisos de sitios y extensiones, y cierra todas las pestañas. Ciron queda como recién instalado.</value></data>
+  <data name="Erase_Confirm" xml:space="preserve"><value>Sí, borrar todo</value></data>
+  <data name="Erase_Cancel" xml:space="preserve"><value>No borrar</value></data>
+  <data name="Erase_Question" xml:space="preserve"><value>¿Seguro? Esto no se puede deshacer.</value></data>
+  <data name="Erase_Done" xml:space="preserve"><value>Todo borrado. Ciron está como recién instalado.</value></data>
+  <data name="Set_Data" xml:space="preserve"><value>Tus datos</value></data>
 </root>

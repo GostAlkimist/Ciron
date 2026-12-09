@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Threading;
 using Ciron.Core;
 using Ciron.Core.Navigation;
+using Ciron.Core.Storage;
 using Ciron.Personalization;
 using Ciron.Shield;
 using Ciron.Shield.Network;
@@ -62,9 +63,20 @@ public partial class MainViewModel : ViewModelBase
         IShareService? share = null,
         IQrScanner? scanner = null,
         IExternalLinks? externalLinks = null,
-        PreferencesService? preferences = null)
+        PreferencesService? preferences = null,
+        CironStorage? storage = null)
     {
         _preferences = preferences;
+        if (storage is not null && session is not null)
+        {
+            Favorites = new FavoritesViewModel(
+                storage.Favorites,
+                () => (session.Tabs.Active?.Title ?? string.Empty, session.GetShareableUri()),
+                uri => _ = OpenFromLibraryAsync(uri));
+            History = new HistoryViewModel(storage.History, uri => _ = OpenFromLibraryAsync(uri));
+            storage.Favorites.Changed += (_, _) => Dispatcher.UIThread.Post(Favorites.Refresh);
+        }
+
         _session = session;
         _share = share;
         _scanner = scanner;
@@ -118,6 +130,107 @@ public partial class MainViewModel : ViewModelBase
         }
 
         UpdateShieldText();
+    }
+
+    /// <summary>Favorites (RF-FAV-01), or null where there is no encrypted store.</summary>
+    public FavoritesViewModel? Favorites { get; }
+
+    /// <summary>History (RF-FAV-02), or null where there is no encrypted store.</summary>
+    public HistoryViewModel? History { get; }
+
+    public bool HasLibrary => Favorites is not null;
+
+    public string FavoritesName => Strings.Menu_Favorites;
+
+    public string HistoryName => Strings.Menu_History;
+
+    public string EraseButtonText => Strings.Erase_Button;
+
+    public string EraseHelpText => Strings.Erase_Help;
+
+    public string EraseQuestionText => Strings.Erase_Question;
+
+    public string EraseConfirmText => Strings.Erase_Confirm;
+
+    public string EraseCancelText => Strings.Erase_Cancel;
+
+    public string DataSectionText => Strings.Set_Data;
+
+    [ObservableProperty]
+    public partial bool IsFavoritesOpen { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsHistoryOpen { get; set; }
+
+    /// <summary>"Borrar todo" asks before acting (RF-FAV-03).</summary>
+    [ObservableProperty]
+    public partial bool IsEraseConfirmOpen { get; set; }
+
+    partial void OnIsFavoritesOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    partial void OnIsHistoryOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    [RelayCommand]
+    private void ToggleFavorites()
+    {
+        var open = !IsFavoritesOpen;
+        CloseOverlays();
+        IsFavoritesOpen = open;
+        if (open)
+        {
+            Favorites?.Refresh();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleHistory()
+    {
+        var open = !IsHistoryOpen;
+        CloseOverlays();
+        IsHistoryOpen = open;
+        if (open)
+        {
+            History?.Refresh();
+        }
+    }
+
+    [RelayCommand]
+    private void AskErase() => IsEraseConfirmOpen = true;
+
+    [RelayCommand]
+    private void CancelErase() => IsEraseConfirmOpen = false;
+
+    /// <summary>"Borrar todo" confirmed: Ciron goes back to a fresh install (RF-FAV-03).</summary>
+    [RelayCommand]
+    private async Task EraseEverythingAsync()
+    {
+        IsEraseConfirmOpen = false;
+        if (_session is null)
+        {
+            return;
+        }
+
+        CloseOverlays();
+        await _session.EraseEverythingAsync();
+        _preferences?.Reset();
+        if (_externalLinks is not null)
+        {
+            ExternalLinksEnabled = false;
+        }
+
+        Favorites?.Refresh();
+        History?.Refresh();
+        RefreshTabs();
+        PageText = Strings.Erase_Done;
+    }
+
+    private async Task OpenFromLibraryAsync(Uri uri)
+    {
+        CloseOverlays();
+        if (_session is not null)
+        {
+            await _session.OpenTabAsync(uri);
+        }
     }
 
     /// <summary>Settings screen (CU-05), or null where preferences are not available.</summary>
@@ -174,6 +287,8 @@ public partial class MainViewModel : ViewModelBase
             // Every text is read again in the new language (RF-PER-07).
             OnPropertyChanged(string.Empty);
             Settings?.RefreshTexts();
+            Favorites?.RefreshTexts();
+            History?.RefreshTexts();
             ShieldPanel?.RefreshTexts();
             Network?.RefreshTexts();
             UpdateShieldText();
@@ -230,6 +345,9 @@ public partial class MainViewModel : ViewModelBase
         IsNetworkOpen = false;
         IsShieldPanelOpen = false;
         IsSettingsOpen = false;
+        IsFavoritesOpen = false;
+        IsHistoryOpen = false;
+        IsEraseConfirmOpen = false;
         LinkCheck = null;
     }
 
@@ -428,7 +546,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen && !IsFavoritesOpen && !IsHistoryOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -514,9 +632,12 @@ public partial class MainViewModel : ViewModelBase
             return true;
         }
 
-        if (IsSettingsOpen)
+        if (IsSettingsOpen || IsFavoritesOpen || IsHistoryOpen)
         {
             IsSettingsOpen = false;
+            IsFavoritesOpen = false;
+            IsHistoryOpen = false;
+            IsEraseConfirmOpen = false;
             return true;
         }
 

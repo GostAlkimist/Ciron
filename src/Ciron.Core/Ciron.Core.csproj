@@ -13,6 +13,8 @@
                       StronglyTypedClassName="CoreStrings" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" />
     <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />
     <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
   </ItemGroup>

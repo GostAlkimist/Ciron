@@ -198,3 +198,19 @@ internal sealed class FakeShieldNetwork : IShieldNetwork
     /// <summary>Prepares the next attempt after a failed or finished one.</summary>
     public void Reset() => _start = new(TaskCreationOptions.RunContinuationsAsynchronously);
 }
+
+/// <summary>Network settings holder: remembers what was configured and which proxies were tried.</summary>
+internal sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator
+    {
+        public ShieldNetworkSettings Settings { get; private set; } = ShieldNetworkSettings.Default;
+
+        public List<(ProxySettings Proxy, string Host)> Tests { get; } = [];
+
+        public void Configure(ShieldNetworkSettings settings) => Settings = settings;
+
+        public Task<ProxyTestResult> TestProxyAsync(ProxySettings proxy, string testHost, CancellationToken cancellationToken = default)
+        {
+            Tests.Add((proxy, testHost));
+            return Task.FromResult(new ProxyTestResult(true));
+        }
+    }

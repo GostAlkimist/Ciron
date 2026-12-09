@@ -159,4 +159,44 @@
   <data name="Err_Https" xml:space="preserve"><value>The address must start with https:// and be a valid site.</value></data>
   <data name="Err_LastEngine" xml:space="preserve"><value>At least one search engine must remain.</value></data>
   <data name="Set_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Menu_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Menu_History" xml:space="preserve"><value>History</value></data>
+  <data name="Fav_Title" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Fav_Close" xml:space="preserve"><value>Close favorites</value></data>
+  <data name="Fav_AddPage" xml:space="preserve"><value>Save this page here</value></data>
+  <data name="Fav_NewFolder" xml:space="preserve"><value>Create folder</value></data>
+  <data name="Fav_FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Fav_Up" xml:space="preserve"><value>Go up to the previous folder</value></data>
+  <data name="Fav_Root" xml:space="preserve"><value>Top of favorites</value></data>
+  <data name="Fav_Empty" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="Fav_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Fav_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Fav_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Fav_MoveHere" xml:space="preserve"><value>Move here: {0}</value></data>
+  <data name="Fav_CancelMove" xml:space="preserve"><value>Cancel the move</value></data>
+  <data name="Fav_Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Fav_CancelEdit" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Fav_EditTitle" xml:space="preserve"><value>Name</value></data>
+  <data name="Fav_EditAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="Fav_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Fav_Saved" xml:space="preserve"><value>Saved to favorites.</value></data>
+  <data name="Fav_NoPage" xml:space="preserve"><value>There is no page to save.</value></data>
+  <data name="Fav_BadAddress" xml:space="preserve"><value>The address is not valid.</value></data>
+  <data name="Fav_Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Fav_NameRequired" xml:space="preserve"><value>Type a name.</value></data>
+  <data name="Hist_Title" xml:space="preserve"><value>History</value></data>
+  <data name="Hist_Close" xml:space="preserve"><value>Close history</value></data>
+  <data name="Hist_Enable" xml:space="preserve"><value>Keep history on this device</value></data>
+  <data name="Hist_Help" xml:space="preserve"><value>It is off by default. If you turn it on, it is kept encrypted and only on your device. Turning it off deletes it.</value></data>
+  <data name="Hist_Search" xml:space="preserve"><value>Search history</value></data>
+  <data name="Hist_Empty" xml:space="preserve"><value>History is empty.</value></data>
+  <data name="Hist_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="Hist_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Erase_Button" xml:space="preserve"><value>Erase everything</value></data>
+  <data name="Erase_Help" xml:space="preserve"><value>Deletes favorites, history, settings, site permissions and extensions, and closes every tab. Ciron is left as freshly installed.</value></data>
+  <data name="Erase_Confirm" xml:space="preserve"><value>Yes, erase everything</value></data>
+  <data name="Erase_Cancel" xml:space="preserve"><value>Do not erase</value></data>
+  <data name="Erase_Question" xml:space="preserve"><value>Are you sure? This cannot be undone.</value></data>
+  <data name="Erase_Done" xml:space="preserve"><value>Everything erased. Ciron is as freshly installed.</value></data>
+  <data name="Set_Data" xml:space="preserve"><value>Your data</value></data>
 </root>

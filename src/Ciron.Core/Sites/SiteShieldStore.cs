@@ -70,4 +70,11 @@ public sealed class SiteShieldStore
             }
         }
     }
+
+    /// <summary>Forgets every site ("Borrar todo", RF-FAV-03).</summary>
+    public void Clear()
+    {
+        Load([]);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 }

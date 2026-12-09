@@ -5,7 +5,9 @@ using Avalonia.Android;
 using Ciron.Android.Engine;
 using Ciron.Android.Shield;
 using Ciron.Core;
+using Ciron.Android.Storage;
 using Ciron.Core.Navigation;
+using Ciron.Core.Storage;
 using Ciron.Engine;
 using Ciron.Shield;
 using Ciron.Shield.Fingerprint;
@@ -96,20 +98,57 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             };
             return updater;
         });
-        services.AddSingleton(_ => new Ciron.Personalization.PreferencesService());
+        // Everything kept between runs lives in one database encrypted with a key held by Android
+        // Keystore (CLAUDE.md rule 7, RNF-SEG-01). If it cannot be opened, Ciron still starts and
+        // simply remembers nothing.
+        var storage = OpenStorage();
+        if (storage is not null)
+        {
+            services.AddSingleton(storage);
+        }
+
+        services.AddSingleton(_ => new Ciron.Personalization.PreferencesService(
+            storage is null ? null : new Ciron.UI.Appearance.KeyValuePreferencesStore(storage.Settings)));
         services.AddSingleton<IShareService>(_ => new AndroidShareService(this));
         services.AddSingleton<IQrScanner>(_ => new Qr.AndroidQrScanner(this));
         services.AddSingleton<IExternalLinks>(_ => new Qr.AndroidExternalLinks(this));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
-        services.AddSingleton(sp => new BrowserSession(
-            sp.GetRequiredService<IBrowserEngineFactory>(),
-            sp.GetRequiredService<ShieldController>(),
-            sp.GetRequiredService<AddressBarInterpreter>(),
-            sp.GetService<IShieldNetworkConfigurator>(),
-            sp.GetRequiredService<TrackerShield>(),
-            new TorCheckIpSource(() => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null)));
+        services.AddSingleton(sp =>
+        {
+            var session = new BrowserSession(
+                sp.GetRequiredService<IBrowserEngineFactory>(),
+                sp.GetRequiredService<ShieldController>(),
+                sp.GetRequiredService<AddressBarInterpreter>(),
+                sp.GetService<IShieldNetworkConfigurator>(),
+                sp.GetRequiredService<TrackerShield>(),
+                new TorCheckIpSource(() => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null));
+            storage?.Attach(session); // Restores per-site and network settings before the Shield starts.
+            return session;
+        });
         App.ServicesReady = sp => sp.GetRequiredService<TrackerListUpdater>();
         services.AddSingleton<IBrowserSurface>(sp => new AndroidBrowserSurface(sp.GetRequiredService<BrowserSession>().Tabs));
+    }
+
+    private CironStorage? OpenStorage()
+    {
+        var root = FilesDir?.AbsolutePath;
+        if (root is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new CironStorage(
+                Path.Combine(root, "data", "ciron.db"),
+                new AndroidKeystoreKeyProvider(Path.Combine(root, "keys")));
+        }
+        catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException
+                                      or DllNotFoundException or Java.Lang.Exception or UnauthorizedAccessException)
+        {
+            global::Android.Util.Log.Warn("Ciron", "Encrypted storage is not available: " + e.GetType().Name);
+            return null;
+        }
     }
 
     // Only the major version of the installed WebView fills the uniform User-Agent, so the UA stays

@@ -24,6 +24,12 @@
          Managed code, MIT licence, makes no network calls. -->
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
+  <ItemGroup Label="Storage">
+    <!-- Encrypted local storage (CLAUDE.md rule 7, RNF-SEG-01): SQLite3 Multiple Ciphers with the
+         SQLCipher scheme (AES-256). MIT, native code, no network calls. See docs/versions.md. -->
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
+    <PackageVersion Include="SQLite3MC.PCLRaw.bundle" Version="2.7.1" />
+  </ItemGroup>
   <ItemGroup Label="QR">
     <!-- QR decoding on the device, offline (RF-QR-01, RF-QR-04). Managed code, Apache-2.0, no network calls. -->
     <PackageVersion Include="ZXing.Net" Version="0.16.11" />

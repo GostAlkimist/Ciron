@@ -472,19 +472,4 @@ public class BrowserSessionTests
             return Task.FromResult<VisibleIpInfo?>(new VisibleIpInfo(System.Net.IPAddress.Parse("203.0.113.7"), true, null));
         }
     }
-
-    private sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator
-    {
-        public ShieldNetworkSettings Settings { get; private set; } = ShieldNetworkSettings.Default;
-
-        public List<(ProxySettings Proxy, string Host)> Tests { get; } = [];
-
-        public void Configure(ShieldNetworkSettings settings) => Settings = settings;
-
-        public Task<ProxyTestResult> TestProxyAsync(ProxySettings proxy, string testHost, CancellationToken cancellationToken = default)
-        {
-            Tests.Add((proxy, testHost));
-            return Task.FromResult(new ProxyTestResult(true));
-        }
-    }
 }

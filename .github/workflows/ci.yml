@@ -118,6 +118,18 @@ jobs:
       - name: Restaurar
         run: dotnet restore Ciron.sln
 
+      # Dependencias auditadas en cada versión; sin vulnerabilidades críticas conocidas (RNF-SEG-03).
+      - name: Auditar dependencias (RNF-SEG-03)
+        run: |
+          dotnet restore Ciron.NoAndroid.slnf
+          echo "### Dependencias vulnerables" >> "$GITHUB_STEP_SUMMARY"
+          REPORT=$(dotnet list Ciron.NoAndroid.slnf package --vulnerable --include-transitive 2>&1 || true)
+          echo "$REPORT" | tee -a "$GITHUB_STEP_SUMMARY"
+          if echo "$REPORT" | grep -qiE "Critical|High"; then
+            echo "::error::Vulnerabilidad crítica o alta en una dependencia (RNF-SEG-03)."
+            exit 1
+          fi
+
       - name: Compilar Ciron.sln
         run: dotnet build Ciron.sln --no-restore -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
 

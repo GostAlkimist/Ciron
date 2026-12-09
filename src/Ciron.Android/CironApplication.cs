@@ -13,6 +13,7 @@ using Ciron.Shield;
 using Ciron.Shield.Fingerprint;
 using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
+using Ciron.Shield.Signing;
 using Ciron.Shield.Trackers;
 using Ciron.Shield.Updates;
 using Ciron.UI;
@@ -93,7 +94,9 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             var updater = new TrackerListUpdater(
                 sp.GetRequiredService<TrackerShield>(),
                 builtInList,
-                ListUpdateOptions.NotConfigured,
+                CironTrust.IsConfigured
+                    ? new ListUpdateOptions(CironTrust.TrackerListUri, CironTrust.ProjectPublicKey)
+                    : ListUpdateOptions.NotConfigured,
                 Path.Combine(FilesDir?.AbsolutePath ?? System.IO.Path.GetTempPath(), "lists"),
                 () => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null);
             updater.LoadStored();

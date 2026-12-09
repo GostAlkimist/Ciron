@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Herramienta de firma Ed25519 del proyecto (RNF-SEG-02, regla 8). Firma el índice del
+    catálogo de extensiones, las listas de rastreadores y el manifiesto de actualización.
+    La clave PRIVADA nunca vive en el repositorio: se pasa por variable de entorno o archivo
+    fuera del árbol del repositorio. No forma parte de la app ni de su CI de pruebas.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Ciron.Sign</RootNamespace>
+    <AssemblyName>ciron-sign</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+</Project>

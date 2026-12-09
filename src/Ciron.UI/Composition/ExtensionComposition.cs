@@ -3,6 +3,7 @@ using Ciron.Extensions.Management;
 using Ciron.Extensions.Network;
 using Ciron.Extensions.Packaging;
 using Ciron.Extensions.Runtime;
+using Ciron.Shield.Signing;
 using Ciron.UI.ViewModels;
 
 namespace Ciron.UI.Composition;
@@ -15,13 +16,17 @@ namespace Ciron.UI.Composition;
 public static class ExtensionComposition
 {
     /// <summary>
-    /// Keys allowed to sign catalog extensions. Empty until the project publishes its catalog key
-    /// (the private key never lives in the repository): until then only developer mode can load
-    /// extensions, and the catalog reports "not available".
+    /// Keys allowed to sign catalog extensions: the project's public key (<see cref="CironTrust"/>).
+    /// The private key never lives in the repository. Empty until the key is configured, and then
+    /// only developer mode can load extensions and the catalog reports "not available".
     /// </summary>
-    public static TrustedKeyStore CatalogKeys { get; } = TrustedKeyStore.Empty;
+    public static TrustedKeyStore CatalogKeys { get; } = CironTrust.ProjectPublicKey is { } key
+        ? new TrustedKeyStore([new TrustedKey(CironTrust.ProjectKeyId, key)])
+        : TrustedKeyStore.Empty;
 
-    public static CatalogOptions Catalog { get; } = CatalogOptions.NotConfigured;
+    public static CatalogOptions Catalog { get; } = CironTrust.ProjectPublicKey is { } catalogKey
+        ? new CatalogOptions(CironTrust.ExtensionCatalogUri, catalogKey)
+        : CatalogOptions.NotConfigured;
 
     public static ExtensionServices Create(CironStorage? storage, Func<HttpClient?> tunnelClient)
     {

@@ -39,7 +39,7 @@ RF-ESC-13,en curso,AndroidWebViewEngine (SetAcceptThirdPartyCookies false por pe
 RF-ESC-14,en curso,SitePermissionTests; BrowserSessionTests.PermissionRequest_IsDeniedUnlessTheUserGrantedItToThatSite; uniform.js (sensores y batería),P1.5
 RF-ESC-15,en curso,TrackerListTests; TrackerShieldTests.PV10_TenKnownTrackers_AtLeastNineAreBlocked; manual: "rastreadores" en teléfono,P1.6
 RF-ESC-16,en curso,TrackingParameterCleanerTests; BrowserSessionTests.*_PV11,P1.6
-RF-ESC-17,en curso,SignedListTests (activación pendiente de clave pública y dirección: CA-04),P1.6
+RF-ESC-17,"hecho (clave pública y dirección configuradas en CironTrust; falta publicar el asset firmado)","SignedListTests; CironTrustTests; TrackerListUpdater usa CironTrust.TrackerListUri + clave del proyecto",P1.5
 RF-ESC-18,en curso,VisibleIpTests; BrowserSessionTests.TrackersBlockedInActiveTab_*; CheckVisibleIpAsync_*; falta la tabla de países (docs/decisiones/P1.7),P1.7
 RF-ESC-19,en curso,BrowserSessionTests.SiteShield_*; TrackerShieldTests.SiteWithReducedProtection_*; opción B de CA-01 (a confirmar),P1.7
 RF-ESC-20,hecho,"ExtensionRuntimeTests.A_content_script_active_on_the_page_is_reported_for_the_fingerprint_warning_RF_ESC_20; ShieldPanel muestra el aviso",P1.5.1
@@ -59,7 +59,7 @@ RF-PER-07,hecho,"MainViewTests.Interface_language_changes_without_restart; PV-13
 RF-PER-08,hecho,"SettingsPortabilityTests (6) + SettingsPortabilityUiTests (3): exportar/importar ajustes a archivo cifrado AES-256-GCM/PBKDF2",P1.5.2
 RF-PER-09,pendiente,,
 RF-PER-10,pendiente,,
-RF-EXT-01,hecho (catálogo sin clave ni dirección: ver P1.11-informe),"CatalogTests.*; ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm",P1.11
+RF-EXT-01,"hecho (catálogo con clave y dirección en CironTrust; falta publicar el índice firmado)","CatalogTests.*; CironTrustTests; ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm",P1.5
 RF-EXT-02,hecho,"PV14_16_ExtensionTests.PV16_AnAlteredPackageIsRejected; PackageAndManagerTests.*",P1.11
 RF-EXT-03,hecho,"ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm; PackageAndManagerTests.*",P1.11
 RF-EXT-04,hecho,"ExtensionsTests.*; PackageAndManagerTests.*",P1.11
@@ -77,7 +77,7 @@ RF-FAV-03,hecho,"ExtensionsTests.Erase_everything_removes_extensions_and_develop
 RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
-RF-ACT-01,"hecho (clave de Arcasoft pendiente)","UpdateVerifierTests.An_altered_installer_is_rejected; UpdateVerifierTests.An_installer_signed_by_another_key_is_rejected",P1.14
+RF-ACT-01,"hecho (clave del proyecto y manifiesto configurados en CironTrust; falta publicar el manifiesto firmado)","UpdateVerifierTests.An_altered_installer_is_rejected; UpdateVerifierTests.An_installer_signed_by_another_key_is_rejected; CironTrust.UpdateManifestUri",P1.5
 RF-ACT-02,hecho (falta comprobar en teléfono),"UpdateVerifierTests.The_webview_advice_points_to_an_update_and_never_names_android; DownloadsUiTests.The_webview_update_warning_opens_the_update_link; CironApplication usa WebViewAdvice con enlace",P1.14
 RNF-REN-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
 RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
@@ -103,7 +103,7 @@ RNF-FIA-03,en curso,ShieldStateMachineTests.Block_FromAnyState_EndsBlockedWithRe
 RNF-POR-01,pendiente,,
 RNF-MAN-01,en curso (medición de cobertura pendiente),"Objetivo ≥80% en Ciron.Shield y Ciron.Extensions; medir cobertura y publicar en Fase 1.5",P1.17
 RNF-MAN-02,verificado,".github/workflows/ci.yml: Android+escritorio (solution), Windows, pruebas de fugas en Chromium; cada push pasa CI",P1.17
-RNF-MAN-03,en curso (repo público pendiente de licencia),"docs/api-ciron-nivel1.md; profiles/android-v1.json; repositorio se hace público al fijar la licencia (CA-02)",P1.17
+RNF-MAN-03,hecho (licencia MPL 2.0 fijada; falta revisión jurídica para publicar),"docs/api-ciron-nivel1.md; profiles/android-v1.json; LICENSE = MPL 2.0 (CA-02 decidido)",P1.5
 RNF-ENE-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
 RNF-ENE-02,en curso (comprobación en teléfono),"docs/rendimiento-fase1.md; diseño por eventos, sin sondeos",P1.15
 RNF-LEG-01,hecho,"docs/versions.md; docs/legal/licencia-propuesta.md",P1.16

@@ -1,7 +1,9 @@
-# CA-02 — Licencia de Ciron (propuesta, pendiente de decisión y revisión jurídica)
+# CA-02 — Licencia de Ciron
 
-Estado: **decisión de la persona**. Aquí va la recomendación y el inventario; la licencia definitiva
-y su revisión jurídica las decide la persona antes de publicar el repositorio.
+Estado: **DECIDIDO — MPL 2.0** (2026-12-09, decisión de la persona). El archivo `LICENSE` en la
+raíz del repositorio contiene el texto oficial de la Mozilla Public License 2.0. Falta solo la
+revisión jurídica final antes de hacer público el repositorio (RNF-LEG-02). Abajo queda el
+análisis que sustentó la decisión y el inventario de dependencias.
 
 ## Recomendación: MPL 2.0 (Mozilla Public License 2.0)
 

@@ -154,11 +154,14 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
 
         CookieManager.Instance?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
 
-        // RF-ESC-11: never send the app package in X-Requested-With.
+        // RF-ESC-11: never send the app package in X-Requested-With. AndroidX marks this API as
+        // deprecated because new WebViews no longer send the header; older ones still do.
+#pragma warning disable CS0618
         if (WebViewFeature.IsFeatureSupported(WebViewFeature.RequestedWithHeaderAllowList))
         {
             WebSettingsCompat.SetRequestedWithHeaderOriginAllowList(settings, new List<string>());
         }
+#pragma warning restore CS0618
 
         // Page fields are not handed to the system autofill service (RES-03).
         webView.ImportantForAutofill = ImportantForAutofill.NoExcludeDescendants;

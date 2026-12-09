@@ -276,7 +276,14 @@ const { ids } = await rpc('extensions');
   await page.waitForFunction(() => document.documentElement.hasAttribute('data-bucle-2'), null, { timeout: 20000 });
   const first = await page.evaluate(() => document.documentElement.getAttribute('data-bucle-1'));
   check(first === 'vivo', `background did not answer before the loop: ${first}`);
-  const suspended = (await rpc('suspensions')).items;
+  // The host records the suspension asynchronously once the time budget is spent; poll for it
+  // instead of reading once (avoids a race on slow or fast CI runners).
+  let suspended = [];
+  for (const deadline = Date.now() + 15000; Date.now() < deadline; ) {
+    suspended = (await rpc('suspensions')).items;
+    if (suspended.some((s) => s.ext === ids.bucle && s.reason === 'time')) { break; }
+    await new Promise((r) => setTimeout(r, 250));
+  }
   check(suspended.some((s) => s.ext === ids.bucle && s.reason === 'time'), `not suspended: ${JSON.stringify(suspended)}`);
   const { scripts } = await rpc('scripts', { tab: 'x2' });
   check(!scripts.some((s) => s.includes('Bucle (prueba)')), 'a suspended extension still injects scripts');

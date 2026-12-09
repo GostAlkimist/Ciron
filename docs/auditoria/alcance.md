@@ -207,9 +207,12 @@ en `docs/leak-reports/AAAA-MM-DD.md`.
 
 ## 8. Riesgos conocidos y limitaciones
 
-- **Fugas residuales de huella en Web Workers** (detectadas en Fase 0): los Workers pueden
-  exponer UA/zona horaria/idioma reales; marcas, Accept-Language, viewport y el constructor
-  `Date`. Pendiente de endurecer. **Punto de atención prioritario para el auditor.**
+- **Fugas de huella en Web Workers** (detectadas en Fase 0): corregidas (RF-ESC-09). La página
+  envuelve `Worker`/`SharedWorker` e inyecta el perfil uniforme en el ámbito del worker antes del
+  código del sitio (UA, plataforma, idioma(s), zona horaria UTC, WebGL y canvas/OffscreenCanvas);
+  se re-inyecta en workers anidados. Verificado en PV-06 (compare-fingerprint.mjs). **Residual
+  pendiente:** Service Workers (persisten y no admiten blob: en `register`) y el viewport de
+  diseño/densidad CSS. Punto de atención para el auditor.
 - **Cobertura de dispositivo**: las PV de red (IP/DNS/WebRTC de salida) se verifican con
   Chromium en CI y faltan ejecuciones con captura de tráfico en el teléfono real.
 - **Catálogo y actualización**: el mecanismo está implementado pero el catálogo sigue

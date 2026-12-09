@@ -15,6 +15,7 @@
     <EmbeddedResource Include="Qr\lists\*.txt" LogicalName="Ciron.Shield.Qr.lists.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Trackers\lists\*.txt" LogicalName="Ciron.Shield.Trackers.lists.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fingerprint\uniform.js" LogicalName="Ciron.Shield.Fingerprint.uniform.js" />
+    <EmbeddedResource Include="Fingerprint\uniform-worker.js" LogicalName="Ciron.Shield.Fingerprint.uniform-worker.js" />
     <EmbeddedResource Include="Fingerprint\profiles\*.json" LogicalName="Ciron.Shield.Fingerprint.profiles.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

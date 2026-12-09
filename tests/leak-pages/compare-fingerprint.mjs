@@ -19,9 +19,16 @@ function buildScript(chromeMajor, seed) {
   profile.userAgent = profile.userAgentTemplate.replace('{chromeMajor}', String(chromeMajor));
   delete profile.userAgentTemplate;
   delete profile.description;
-  return readFileSync(path.join(root, 'src/Ciron.Shield/Fingerprint/uniform.js'), 'utf8')
-    .replace('/*__CIRON_PROFILE__*/null', JSON.stringify(profile))
+  const profileJson = JSON.stringify(profile);
+  // The worker patch gets the same profile and seed and is embedded as a JS string, exactly as
+  // UniformProfile.BuildScript does, so Web Workers are covered by PV-06 too.
+  const workerSource = readFileSync(path.join(root, 'src/Ciron.Shield/Fingerprint/uniform-worker.js'), 'utf8')
+    .replace('/*__CIRON_PROFILE__*/null', profileJson)
     .replace('/*__CIRON_SEED__*/0', String(seed));
+  return readFileSync(path.join(root, 'src/Ciron.Shield/Fingerprint/uniform.js'), 'utf8')
+    .replace('/*__CIRON_PROFILE__*/null', profileJson)
+    .replace('/*__CIRON_SEED__*/0', String(seed))
+    .replace('/*__CIRON_WORKER__*/""', JSON.stringify(workerSource));
 }
 
 const devices = [

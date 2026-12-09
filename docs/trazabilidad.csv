@@ -88,7 +88,7 @@ RNF-SEG-01,hecho (Keystore: falta comprobar en teléfono),"StorageTests.RNF_SEG_
 RNF-SEG-02,verificado,"PV14_16_ExtensionTests.PV16_*; UpdateVerifierTests.*; SignedListTests; Ed25519Verifier",P1.17
 RNF-SEG-03,verificado (CI),"CI: dotnet list package --vulnerable (falla con Critical/High); 0 vulnerables al cierre",P1.17
 RNF-SEG-04,verificado,"ExtensionRuntimeTests.Every_page_message_is_checked_token_frame_origin_and_permission",P1.17
-RNF-SEG-05,pasa a Fase 1.5,"S/1.5: auditoría externa del Escudo y de extensiones; P1.5.3 define el alcance",P1.17
+RNF-SEG-05,preparado,"docs/auditoria/alcance.md: paquete de auditoría (arquitectura, modelo de amenazas, superficies, compilar, batería PV, decisiones y riesgos). Falta la auditoría externa en sí",P1.5.3
 RNF-PRI-01,verificado (código); captura en teléfono,"Sin SDK de red de terceros; AndroidManifest: MetricsOptOut y EnableSafeBrowsing=false; sin telemetría",P1.17
 RNF-PRI-02,verificado,"Ciron no tiene informes de fallos ni envío de datos: no hay nada que enviar",P1.17
 RNF-PRI-03,verificado (CI); PV de teléfono en el informe final,"Batería PV en CI (check-*.mjs: PV-03/06/15) y pruebas unitarias; PV-01/02/08/… en teléfono",P1.17

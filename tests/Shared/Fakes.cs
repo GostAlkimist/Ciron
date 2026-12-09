@@ -42,6 +42,16 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
 
     public event EventHandler<ConsoleMessageEventArgs>? ConsoleMessage;
 
+    public event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
+
+    /// <summary>Simulates a page asking for capabilities; returns true when granted.</summary>
+    public bool AskPermission(string? origin, params SitePermission[] permissions)
+    {
+        var args = new PermissionRequestedEventArgs(origin is null ? null : new Uri(origin), permissions);
+        PermissionRequested?.Invoke(this, args);
+        return args.Grant;
+    }
+
     public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public Task NavigateAsync(Uri uri, CancellationToken cancellationToken = default)

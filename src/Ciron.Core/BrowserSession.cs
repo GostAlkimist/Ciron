@@ -1,4 +1,5 @@
 using Ciron.Core.Navigation;
+using Ciron.Core.Sites;
 using Ciron.Core.Tabs;
 using Ciron.Engine;
 using Ciron.Shield;
@@ -41,6 +42,9 @@ public sealed class BrowserSession
     public ShieldController Shield { get; }
 
     public TabService Tabs { get; }
+
+    /// <summary>Per-site permissions; empty means everything is denied (RF-ESC-14).</summary>
+    public SitePermissionStore Permissions { get; } = new();
 
     /// <summary>Raised when a main-frame navigation of any tab finishes.</summary>
     public event EventHandler<NavigationCompletedEventArgs>? NavigationCompleted;
@@ -132,6 +136,17 @@ public sealed class BrowserSession
         return true;
     }
 
+    /// <summary>
+    /// Closing Ciron: every tab is closed and every container deleted, with its cookies, cache,
+    /// web storage, service workers and IndexedDB (RF-PES-03, PV-09). Closed-tab memory goes too.
+    /// The same wipe runs at the next start, in case Android killed the app before this finished.
+    /// </summary>
+    public async Task ShutdownAsync(CancellationToken cancellationToken = default)
+    {
+        await Tabs.CloseAllAsync();
+        await _factory.DeleteAllDataAsync(cancellationToken);
+    }
+
     /// <summary>Opens a new tab, optionally at an address. Null when the Shield is not Active.</summary>
     public async Task<BrowserTab?> OpenTabAsync(Uri? uri = null, CancellationToken cancellationToken = default)
     {
@@ -143,6 +158,7 @@ public sealed class BrowserSession
         var tab = Tabs.Open();
         tab.Engine.NavigationCompleted += (_, e) => OnNavigationCompleted(tab, e);
         tab.Engine.RequestStarting += (_, e) => OnRequestStarting(tab, e);
+        tab.Engine.PermissionRequested += (_, e) => e.Grant = Permissions.AreAllGranted(e.Origin, e.Permissions);
         if (uri is not null)
         {
             await NavigateAsync(tab, uri, cancellationToken);

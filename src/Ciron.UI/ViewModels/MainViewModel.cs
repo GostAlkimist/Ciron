@@ -30,6 +30,11 @@ public partial class MainViewModel : ViewModelBase
 
     public const string WebRtcAddress = "https://appassets.androidplatform.net/assets/leak-pages/webrtc.html";
 
+    /// <summary>Shortcut for the bundled persistence page (PV-09).</summary>
+    public const string PersistenceShortcut = "persistencia";
+
+    public const string PersistenceAddress = "https://appassets.androidplatform.net/assets/leak-pages/persistencia.html";
+
     private readonly BrowserSession? _session;
     private bool _started;
     private bool _startFailed;
@@ -252,6 +257,7 @@ public partial class MainViewModel : ViewModelBase
         var typed = AddressText.Trim();
         var text = string.Equals(typed, FingerprintShortcut, StringComparison.OrdinalIgnoreCase) ? FingerprintAddress
             : string.Equals(typed, WebRtcShortcut, StringComparison.OrdinalIgnoreCase) ? WebRtcAddress
+            : string.Equals(typed, PersistenceShortcut, StringComparison.OrdinalIgnoreCase) ? PersistenceAddress
             : AddressText;
         if (_session.Tabs.Active is null)
         {

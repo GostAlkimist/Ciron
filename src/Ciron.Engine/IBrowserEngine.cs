@@ -84,4 +84,10 @@ public interface IBrowserEngine : IAsyncDisposable
 
     /// <summary>Raised for console messages written by pages. Never logged with the page URL.</summary>
     event EventHandler<ConsoleMessageEventArgs>? ConsoleMessage;
+
+    /// <summary>
+    /// A page asks for location, camera or microphone. Denied unless a handler grants it
+    /// (RF-ESC-14). May be raised on the engine's thread; handlers must answer synchronously.
+    /// </summary>
+    event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
 }

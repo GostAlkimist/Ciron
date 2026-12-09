@@ -20,7 +20,7 @@ RF-NAV-07,pendiente,,
 RF-NAV-08,pendiente,,
 RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
 RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivatesIt; manual: cookie A/B en teléfono,P1.1
-RF-PES-03,en curso,BrowserSessionTests.StartAsync_ShieldActive_WipesOldDataBeforeOpeningFirstTab; manual PV-09,P1.1
+RF-PES-03,en curso,BrowserSessionTests.ShutdownAsync_DestroysEveryContainerAndWipesData_PV09; StartAsync_ShieldActive_WipesOldData*; manual: "persistencia" en teléfono,P1.5
 RF-PES-04,en curso,TabServiceTests.TakeLastClosed_ReturnsAddressesNewestFirst_UpToTen,P1.1
 RF-PES-05,pendiente,,
 RF-ESC-01,en curso,ShieldStateMachineTests; ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests (PV-04 unitario),P1.2
@@ -35,8 +35,8 @@ RF-ESC-09,en curso,compare-fingerprint.mjs (PV-06 en CI); PV07_ProfileCoherenceT
 RF-ESC-10,en curso,PV08_HeaderTests.PV08_AcceptLanguageIsFixedAndGpcIsSent; PV07_*; manual PV-08 en teléfono,P1.4
 RF-ESC-11,en curso,PV08_HeaderTests; AndroidWebViewEngine.ApplyClientHints; manual PV-08 en teléfono,P1.4
 RF-ESC-12,en curso,PV08_HeaderTests (Sec-GPC); docs/fase1/P1.4-informe.md (limitaciones del motor),P1.4
-RF-ESC-13,en curso,Manual en teléfono,71838bf
-RF-ESC-14,en curso,compare-fingerprint.mjs (battery/deviceMotion undefined),6b72329
+RF-ESC-13,en curso,AndroidWebViewEngine (SetAcceptThirdPartyCookies false por perfil); manual: prueba de cookies de terceros en teléfono,P1.5
+RF-ESC-14,en curso,SitePermissionTests; BrowserSessionTests.PermissionRequest_IsDeniedUnlessTheUserGrantedItToThatSite; uniform.js (sensores y batería),P1.5
 RF-ESC-15,pendiente,,
 RF-ESC-16,pendiente,,
 RF-ESC-17,pendiente,,

@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
-	<!-- Allowed permissions: INTERNET, CAMERA (QR scanner only), POST_NOTIFICATIONS (downloads).
-	     Any other permission needs a justification with an SRS ID (RI-HW-02). -->
+	<!-- Declared permissions (RI-HW-02). Any other permission needs a justification with an SRS ID.
+	     INTERNET: browsing.
+	     CAMERA, RECORD_AUDIO, ACCESS_FINE/COARSE_LOCATION: only handed to a site the user allowed in
+	     Ciron (RF-ESC-14, RI-HW-01); Android asks the user the first time. Never used by Ciron itself
+	     except the QR scanner (camera, RF-QR). The hardware is optional: Ciron installs without it. -->
 	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.CAMERA" />
+	<uses-permission android:name="android.permission.RECORD_AUDIO" />
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<uses-feature android:name="android.hardware.microphone" android:required="false" />
+	<uses-feature android:name="android.hardware.location" android:required="false" />
+	<uses-feature android:name="android.hardware.location.gps" android:required="false" />
 	<!-- extractNativeLibs: Arti runs as an executable from the native library dir (P0.3, CA-07). -->
 	<application android:label="Ciron" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
 	             android:extractNativeLibs="true">

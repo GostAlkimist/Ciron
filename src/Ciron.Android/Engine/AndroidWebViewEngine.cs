@@ -62,6 +62,8 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     public event EventHandler<ConsoleMessageEventArgs>? ConsoleMessage;
 
+    public event EventHandler<PermissionRequestedEventArgs>? PermissionRequested;
+
     public Task InitializeAsync(CancellationToken cancellationToken = default)
         => _ready.Task.WaitAsync(cancellationToken);
 
@@ -243,7 +245,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         settings.DomStorageEnabled = true;
         settings.AllowFileAccess = false;   // No file:// access from pages.
         settings.AllowContentAccess = false;
-        settings.SetGeolocationEnabled(false); // RF-ESC-14: denied by default.
+        settings.SetGeolocationEnabled(true); // Every request is answered by OnGeolocationPermissionsShowPrompt: denied unless the site was granted (RF-ESC-14).
         settings.MediaPlaybackRequiresUserGesture = true;
         settings.SetSupportMultipleWindows(false);
         if (_userAgent is not null)
@@ -388,6 +390,38 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         NavigationCompleted?.Invoke(this, new NavigationCompletedEventArgs(uri, success, error, failure));
     }
 
+    private static readonly Dictionary<SitePermission, string> AndroidPermissions = new()
+    {
+        [SitePermission.Location] = global::Android.Manifest.Permission.AccessFineLocation,
+        [SitePermission.Camera] = global::Android.Manifest.Permission.Camera,
+        [SitePermission.Microphone] = global::Android.Manifest.Permission.RecordAudio,
+    };
+
+    private bool IsGranted(string? origin, IReadOnlyList<SitePermission> permissions)
+    {
+        Uri.TryCreate(origin, UriKind.Absolute, out var uri);
+        var args = new PermissionRequestedEventArgs(uri, permissions);
+        PermissionRequested?.Invoke(this, args);
+        if (!args.Grant || _webView?.Context is not { } context)
+        {
+            return false;
+        }
+
+        // The site is allowed by the user. Android must also have given Ciron the capability; if
+        // not, ask for it now (an explicit system dialog) and deny this request: the page can retry.
+        var missing = permissions
+            .Select(p => AndroidPermissions[p])
+            .Where(p => context.CheckSelfPermission(p) != global::Android.Content.PM.Permission.Granted)
+            .ToArray();
+        if (missing.Length == 0)
+        {
+            return true;
+        }
+
+        (context as global::Android.App.Activity)?.RequestPermissions(missing, 0);
+        return false;
+    }
+
     private void OnConsole(string message)
         => ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
 
@@ -476,11 +510,47 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
             owner.UpdateState(view);
         }
 
-        // RF-ESC-14: location, camera and microphone are refused without a dialog.
+        // RF-ESC-14: location, camera and microphone are refused without a dialog unless the
+        // user granted them to this site in Ciron AND Android already gave Ciron the permission.
         public override void OnGeolocationPermissionsShowPrompt(string? origin, GeolocationPermissions.ICallback? callback)
-            => callback?.Invoke(origin, false, false);
+        {
+            var grant = owner.IsGranted(origin, [SitePermission.Location]);
+            callback?.Invoke(origin, grant, false); // retain: false, Ciron decides every time.
+        }
 
-        public override void OnPermissionRequest(PermissionRequest? request) => request?.Deny();
+        public override void OnPermissionRequest(PermissionRequest? request)
+        {
+            if (request is null)
+            {
+                return;
+            }
+
+            var wanted = new List<SitePermission>();
+            foreach (var resource in request.GetResources() ?? [])
+            {
+                switch (resource)
+                {
+                    case PermissionRequest.ResourceVideoCapture:
+                        wanted.Add(SitePermission.Camera);
+                        break;
+                    case PermissionRequest.ResourceAudioCapture:
+                        wanted.Add(SitePermission.Microphone);
+                        break;
+                    default:
+                        request.Deny(); // Protected media id, MIDI: never granted.
+                        return;
+                }
+            }
+
+            if (wanted.Count > 0 && owner.IsGranted(request.Origin?.ToString(), wanted))
+            {
+                request.Grant(request.GetResources());
+            }
+            else
+            {
+                request.Deny();
+            }
+        }
     }
 
     private sealed class BoolCallback(Action<bool> action) : Java.Lang.Object, IValueCallback

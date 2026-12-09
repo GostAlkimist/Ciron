@@ -319,6 +319,38 @@ public class BrowserSessionTests
         Assert.Equal((proxy, "buscar.example"), _configurator.Tests.Single());
     }
 
+    [Fact]
+    public async Task PermissionRequest_IsDeniedUnlessTheUserGrantedItToThatSite()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        Assert.False(engine.AskPermission("https://mapas.example", SitePermission.Location));
+
+        _session.Permissions.Set(new Uri("https://mapas.example/"), SitePermission.Location, granted: true);
+
+        Assert.True(engine.AskPermission("https://mapas.example", SitePermission.Location));
+        Assert.False(engine.AskPermission("https://mapas.example", SitePermission.Location, SitePermission.Camera));
+        Assert.False(engine.AskPermission("https://otro.example", SitePermission.Location));
+        Assert.False(engine.AskPermission(null, SitePermission.Location));
+    }
+
+    [Fact]
+    public async Task ShutdownAsync_DestroysEveryContainerAndWipesData_PV09()
+    {
+        await StartActiveAsync();
+        var second = await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+        await _session.Tabs.CloseAsync(second!);
+        await _session.OpenTabAsync(new Uri("https://tres.example/"), Token);
+
+        await _session.ShutdownAsync(Token);
+
+        Assert.All(_factory.Created, engine => Assert.True(engine.Disposed));
+        Assert.Empty(_session.Tabs.Tabs);
+        Assert.False(_session.Tabs.CanReopenClosed);
+        Assert.Equal(2, _factory.DeleteAllCalls.Count); // At start and at close.
+    }
+
     private sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator
     {
         public ShieldNetworkSettings Settings { get; private set; } = ShieldNetworkSettings.Default;

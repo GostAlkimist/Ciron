@@ -16,7 +16,7 @@ RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps; 
 RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCironErrorPage; manual: badssl en teléfono,P1.1
 RF-NAV-05,pendiente,,
 RF-NAV-06,en curso,BrowserSessionTests.GetShareableUri_HasNoTrackingParameters_PV11; menú Compartir página,P1.6
-RF-NAV-07,pendiente,,
+RF-NAV-07,hecho,"PersonalizationSessionTests.Reader_*; tests/leak-pages/check-reader.mjs (CI)",P1.9
 RF-NAV-08,pendiente,,
 RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
 RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivatesIt; manual: cookie A/B en teléfono,P1.1
@@ -49,13 +49,13 @@ RF-QR-03,hecho,"LinkCheckSessionTests (veredicto sin peticiones; peligroso nunca
 RF-QR-04,hecho,"LinkCheckSessionTests.Analysis_makes_no_request_and_creates_no_engine; LinkAnalyzerTests.Analyzer_has_no_network_dependencies",P1.8
 RF-QR-05,hecho (falta comprobar en teléfono),"Opción en el menú, apagada por defecto; LinkReceiverActivity: comprobación manual desde otra app",P1.8
 RF-QR-06,pendiente,,
-RF-PER-01,pendiente,,
-RF-PER-02,pendiente,,
-RF-PER-03,pendiente,,
-RF-PER-04,pendiente,,
-RF-PER-05,pendiente,,
-RF-PER-06,pendiente,,
-RF-PER-07,pendiente,,
+RF-PER-01,hecho,"MainViewTests.Appearance_settings_apply_at_once (tema, acento, barra; sin reiniciar)",P1.9
+RF-PER-02,hecho,"PreferencesServiceTests.Search_engine_is_validated; MainViewTests.Settings_screen_edits_search_engines_and_home",P1.9
+RF-PER-03,hecho,"PersonalizationSessionTests (inicio local sin peticiones, accesos rápidos solo https); sin contenido patrocinado",P1.9
+RF-PER-04,hecho,"MainViewTests.Appearance_settings_apply_at_once; PV-13 (el perfil uniforme no cambia)",P1.9
+RF-PER-05,hecho (falta medir en teléfono),"PersonalizationSessionTests.PV_RF_PER_05_test_page_downloads_at_least_40_percent_less; Data_saver_blocks_*",P1.9
+RF-PER-06,hecho (falta comprobar en teléfono),"Capa de color sobre el WebView + tema claro fijo; PV13_DarkeningAndDataSaver*; manual: la página se ve oscura y el sitio lee light",P1.9
+RF-PER-07,hecho,"MainViewTests.Interface_language_changes_without_restart; PV-13 (Accept-Language y perfil sin cambios)",P1.9
 RF-PER-08,pendiente,,
 RF-PER-09,pendiente,,
 RF-PER-10,pendiente,,

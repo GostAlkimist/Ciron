@@ -19,4 +19,8 @@
     <ProjectReference Include="..\..\src\Ciron.Extensions\Ciron.Extensions.csproj" />
     <ProjectReference Include="..\..\src\Ciron.UI\Ciron.UI.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Ciron.Tests.Fakes" />
+    <Compile Include="..\Shared\Fakes.cs" Link="Shared\Fakes.cs" />
+  </ItemGroup>
 </Project>

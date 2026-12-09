@@ -35,6 +35,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
     private IDictionary<string, string> _navigationHeaders = new Dictionary<string, string>();
     private Uri? _localPageFor;
     private bool _localPageStarting;
+    private bool _darkening;
     private bool _disposed;
 
     public AndroidWebViewEngine(string profileName)
@@ -110,6 +111,32 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
     });
 
     public Task StopAsync() => OnUiAsync(w => w.StopLoading());
+
+    public void SetPageDarkening(bool enabled)
+    {
+        _darkening = enabled;
+        _ = OnUiAsync(w => ApplyDarkening(w, enabled));
+    }
+
+    public async Task<string?> EvaluateScriptAsync(string script, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(script);
+        var done = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (_webView is { } webView)
+            {
+                webView.EvaluateJavascript(script, new StringCallback(done));
+            }
+            else
+            {
+                done.TrySetResult(null);
+            }
+        });
+        using var registration = cancellationToken.Register(() => done.TrySetCanceled(cancellationToken));
+        var json = await done.Task;
+        return json is null or "null" ? null : json;
+    }
 
     public Task ShowLocalPageAsync(string html, Uri failedUri) => OnUiAsync(w =>
     {
@@ -234,7 +261,10 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
             return existing;
         }
 
-        var webView = new AWebView(context);
+        // The WebView answers prefers-color-scheme from the theme of its context. A fixed light theme
+        // keeps the system's dark mode from reaching sites (RF-ESC-08, RF-PER-06: the site reads "light").
+        var webView = new AWebView(new ContextThemeWrapper(context, global::Android.Resource.Style.ThemeDeviceDefaultLight));
+        ApplyDarkening(webView, _darkening);
 
         // The profile must be set before the WebView does anything else.
         _profile = IProfileStore.Instance!.GetOrCreateProfile(_profileName);
@@ -287,6 +317,28 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         _webView = webView;
         _ready.TrySetResult();
         return webView;
+    }
+
+    // RF-PER-06: the picture is inverted (hue kept) on the view's own layer, outside the page.
+    // Nothing in the DOM, the styles or the media queries changes, so the site cannot notice.
+    private static void ApplyDarkening(AWebView webView, bool enabled)
+    {
+        if (!enabled)
+        {
+            webView.SetLayerType(LayerType.None, null);
+            return;
+        }
+
+        var filter = new ColorMatrixColorFilter(
+        [
+            0.574f, -1.430f, -0.144f, 0f, 255f,
+            -0.426f, -0.430f, -0.144f, 0f, 255f,
+            -0.426f, -1.430f, 0.856f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f,
+        ]);
+        var paint = new Paint();
+        paint.SetColorFilter(filter);
+        webView.SetLayerType(LayerType.Hardware, paint);
     }
 
     private Task OnUiAsync(Action<AWebView> action)
@@ -551,6 +603,11 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
                 request.Deny();
             }
         }
+    }
+
+    private sealed class StringCallback(TaskCompletionSource<string?> done) : Java.Lang.Object, IValueCallback
+    {
+        public void OnReceiveValue(Java.Lang.Object? value) => done.TrySetResult(value?.ToString());
     }
 
     private sealed class BoolCallback(Action<bool> action) : Java.Lang.Object, IValueCallback

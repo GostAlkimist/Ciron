@@ -102,4 +102,61 @@
   <data name="Qr_Hint" xml:space="preserve"><value>Apunta la cámara al código QR</value></data>
   <data name="Qr_NoCamera" xml:space="preserve"><value>Sin permiso de cámara no se puede escanear.</value></data>
   <data name="Qr_Close" xml:space="preserve"><value>Cerrar escáner</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Menu_Reader" xml:space="preserve"><value>Modo lectura</value></data>
+  <data name="Reader_None" xml:space="preserve"><value>Esta página no tiene un artículo que mostrar en modo lectura.</value></data>
+  <data name="Set_Title" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="Set_Close" xml:space="preserve"><value>Cerrar ajustes</value></data>
+  <data name="Set_Note" xml:space="preserve"><value>Estos ajustes solo cambian cómo se ve y se comporta Ciron. Los sitios no los ven.</value></data>
+  <data name="Set_Appearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="Set_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Set_Theme_System" xml:space="preserve"><value>Según el sistema</value></data>
+  <data name="Set_Theme_Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Set_Theme_Dark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="Set_Accent" xml:space="preserve"><value>Color de acento</value></data>
+  <data name="Set_Accent_Crimson" xml:space="preserve"><value>Carmesí</value></data>
+  <data name="Set_Accent_Blue" xml:space="preserve"><value>Azul</value></data>
+  <data name="Set_Accent_Green" xml:space="preserve"><value>Verde</value></data>
+  <data name="Set_Accent_Violet" xml:space="preserve"><value>Violeta</value></data>
+  <data name="Set_Accent_Amber" xml:space="preserve"><value>Ámbar</value></data>
+  <data name="Set_Toolbar" xml:space="preserve"><value>Posición de la barra</value></data>
+  <data name="Set_Toolbar_Bottom" xml:space="preserve"><value>Abajo</value></data>
+  <data name="Set_Toolbar_Top" xml:space="preserve"><value>Arriba</value></data>
+  <data name="Set_TextSize" xml:space="preserve"><value>Tamaño de texto de Ciron: {0} %</value></data>
+  <data name="Set_TextSize_Help" xml:space="preserve"><value>Cambia el tamaño de la interfaz de Ciron. Las páginas no se amplían, para que los sitios no puedan medirlo.</value></data>
+  <data name="Set_HighContrast" xml:space="preserve"><value>Alto contraste</value></data>
+  <data name="Set_Language" xml:space="preserve"><value>Idioma de Ciron</value></data>
+  <data name="Set_Language_System" xml:space="preserve"><value>Según el sistema</value></data>
+  <data name="Set_Language_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="Set_Language_En" xml:space="preserve"><value>English</value></data>
+  <data name="Set_Language_Help" xml:space="preserve"><value>Solo cambia el idioma de Ciron. El idioma que se anuncia a los sitios es siempre el mismo.</value></data>
+  <data name="Set_Search" xml:space="preserve"><value>Buscadores</value></data>
+  <data name="Set_Search_Default" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="Set_Search_MakeDefault" xml:space="preserve"><value>Usar</value></data>
+  <data name="Set_Search_Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Set_Search_Name" xml:space="preserve"><value>Nombre del buscador</value></data>
+  <data name="Set_Search_Template" xml:space="preserve"><value>Dirección con %s donde va la búsqueda</value></data>
+  <data name="Set_Search_Add" xml:space="preserve"><value>Añadir buscador</value></data>
+  <data name="Set_Search_AddDefault" xml:space="preserve"><value>Usarlo como predeterminado</value></data>
+  <data name="Set_Home" xml:space="preserve"><value>Página de inicio</value></data>
+  <data name="Set_Home_Links" xml:space="preserve"><value>Accesos rápidos</value></data>
+  <data name="Set_Home_Blank" xml:space="preserve"><value>En blanco</value></data>
+  <data name="Set_Home_Url" xml:space="preserve"><value>Una dirección</value></data>
+  <data name="Set_Home_Address" xml:space="preserve"><value>Dirección de inicio (https)</value></data>
+  <data name="Set_Home_Save" xml:space="preserve"><value>Guardar dirección</value></data>
+  <data name="Set_Link_Title" xml:space="preserve"><value>Nombre del acceso</value></data>
+  <data name="Set_Link_Address" xml:space="preserve"><value>Dirección (https)</value></data>
+  <data name="Set_Link_Add" xml:space="preserve"><value>Añadir acceso rápido</value></data>
+  <data name="Set_Link_Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Set_Pages" xml:space="preserve"><value>Páginas</value></data>
+  <data name="Set_DataSaver" xml:space="preserve"><value>Ahorro de datos</value></data>
+  <data name="Set_DataSaver_Help" xml:space="preserve"><value>No descarga fuentes web, video ni audio, ni imágenes animadas o sin comprimir. Algunas páginas se verán distintas.</value></data>
+  <data name="Set_Darken" xml:space="preserve"><value>Oscurecer las páginas</value></data>
+  <data name="Set_Darken_Help" xml:space="preserve"><value>Oscurece la imagen de la página por encima. El sitio no lo nota: sigue viendo el modo claro.</value></data>
+  <data name="Err_NameRequired" xml:space="preserve"><value>Escribe un nombre.</value></data>
+  <data name="Err_NameTaken" xml:space="preserve"><value>Ya hay un buscador con ese nombre.</value></data>
+  <data name="Err_TemplatePlaceholder" xml:space="preserve"><value>La dirección debe incluir %s donde va la búsqueda.</value></data>
+  <data name="Err_Https" xml:space="preserve"><value>La dirección debe empezar por https:// y ser un sitio válido.</value></data>
+  <data name="Err_LastEngine" xml:space="preserve"><value>Debe quedar al menos un buscador.</value></data>
+  <data name="Set_Saved" xml:space="preserve"><value>Guardado.</value></data>
 </root>

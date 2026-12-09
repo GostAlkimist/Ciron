@@ -62,6 +62,21 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
         return Task.CompletedTask;
     }
 
+    public bool PageDarkening { get; private set; }
+
+    /// <summary>What <see cref="EvaluateScriptAsync"/> answers.</summary>
+    public string? ScriptResult { get; set; }
+
+    public List<string> EvaluatedScripts { get; } = [];
+
+    public void SetPageDarkening(bool enabled) => PageDarkening = enabled;
+
+    public Task<string?> EvaluateScriptAsync(string script, CancellationToken cancellationToken = default)
+    {
+        EvaluatedScripts.Add(script);
+        return Task.FromResult(ScriptResult);
+    }
+
     public Task GoBackAsync() => Record("back");
 
     public Task GoForwardAsync() => Record("forward");

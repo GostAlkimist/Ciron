@@ -14,4 +14,10 @@
   <data name="Shield_Page_Body" xml:space="preserve"><value>Ciron stopped loading because the protected connection is not ready. A direct connection is never used instead.</value></data>
   <data name="Shield_Page_Reason" xml:space="preserve"><value>Reason: {0}</value></data>
   <data name="Shield_Page_Hint" xml:space="preserve"><value>Tap “Retry” to reconnect the Shield.</value></data>
+  <data name="Start_Title" xml:space="preserve"><value>Ciron</value></data>
+  <data name="Start_Hint" xml:space="preserve"><value>Type an address or a search in the bar.</value></data>
+  <data name="Start_NoLinks" xml:space="preserve"><value>You have no quick links yet. You can add them in Settings.</value></data>
+  <data name="Start_Links" xml:space="preserve"><value>Quick links</value></data>
+  <data name="Reader_Source" xml:space="preserve"><value>Reader mode</value></data>
+  <data name="Reader_Original" xml:space="preserve"><value>See the original page</value></data>
 </root>

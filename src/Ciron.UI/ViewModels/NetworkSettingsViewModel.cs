@@ -201,4 +201,7 @@ public sealed partial class NetworkSettingsViewModel : ViewModelBase
             IsBusy = false;
         }
     }
+
+    /// <summary>Texts follow the interface language at once (RF-PER-07).</summary>
+    public void RefreshTexts() => OnPropertyChanged(string.Empty);
 }

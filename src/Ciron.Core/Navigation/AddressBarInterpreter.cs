@@ -23,7 +23,7 @@ public sealed class AddressBarInterpreter(SearchEngine searchEngine)
     private static readonly string[] RefusedSchemes =
         ["javascript:", "data:", "file:", "intent:", "content:", "blob:", "about:", "view-source:", "vbscript:"];
 
-    public SearchEngine SearchEngine { get; } = searchEngine;
+    public SearchEngine SearchEngine { get; set; } = searchEngine;
 
     public AddressResult Interpret(string? text)
     {

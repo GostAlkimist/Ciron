@@ -67,6 +67,18 @@ public interface IBrowserEngine : IAsyncDisposable
     /// </summary>
     void SetNavigationHeaders(IReadOnlyDictionary<string, string> headers);
 
+    /// <summary>
+    /// Darkens the picture of the page from outside it (RF-PER-06): the page, its styles and
+    /// prefers-color-scheme are untouched, so the site cannot tell. Engines that cannot do it ignore the call.
+    /// </summary>
+    void SetPageDarkening(bool enabled);
+
+    /// <summary>
+    /// Runs a script in the current page and returns its result as JSON, or null. For Ciron's own
+    /// read-only use (reader mode, RF-NAV-07); never exposed to extensions as is.
+    /// </summary>
+    Task<string?> EvaluateScriptAsync(string script, CancellationToken cancellationToken = default);
+
     /// <summary>Deletes cookies, cache, web storage and history of this engine's container (RF-ESC-07, PV-09).</summary>
     Task ClearAllDataAsync(CancellationToken cancellationToken = default);
 

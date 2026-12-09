@@ -170,6 +170,7 @@ jobs:
           echo "PV-06 OK"
           node tests/leak-pages/check-frames.mjs
           node tests/leak-pages/check-webrtc.mjs
+          node tests/leak-pages/check-reader.mjs
 
   windows:
     name: Escritorio Windows y pruebas

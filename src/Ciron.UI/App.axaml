@@ -3,6 +3,21 @@
              x:Class="Ciron.UI.App"
              RequestedThemeVariant="Default">
     <!-- "Default" follows the system light/dark variant. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- High contrast colours (RF-PER-04): 21:1 in both themes. -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="CironContrastBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CironContrastForeground" Color="#000000" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
+                    <SolidColorBrush x:Key="CironContrastForeground" Color="#FFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>

@@ -3,8 +3,10 @@ using System.Globalization;
 using Avalonia.Threading;
 using Ciron.Core;
 using Ciron.Core.Navigation;
+using Ciron.Personalization;
 using Ciron.Shield;
 using Ciron.Shield.Network;
+using Ciron.UI.Appearance;
 using Ciron.UI.Platform;
 using Ciron.UI.Resources;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -44,6 +46,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IShareService? _share;
     private readonly IQrScanner? _scanner;
     private readonly IExternalLinks? _externalLinks;
+    private readonly PreferencesService? _preferences;
     private bool _started;
     private bool _startFailed;
     private bool _editingAddress;
@@ -58,8 +61,10 @@ public partial class MainViewModel : ViewModelBase
         IBrowserSurface? surface,
         IShareService? share = null,
         IQrScanner? scanner = null,
-        IExternalLinks? externalLinks = null)
+        IExternalLinks? externalLinks = null,
+        PreferencesService? preferences = null)
     {
+        _preferences = preferences;
         _session = session;
         _share = share;
         _scanner = scanner;
@@ -105,7 +110,127 @@ public partial class MainViewModel : ViewModelBase
             Network = new NetworkSettingsViewModel(network, proxy => _session.TestProxyAsync(proxy), ApplyNetworkAsync);
         }
 
+        if (_preferences is not null)
+        {
+            Settings = new SettingsViewModel(_preferences);
+            _preferences.Changed += (_, _) => Dispatcher.UIThread.Post(ApplyPreferences);
+            ApplyPreferences();
+        }
+
         UpdateShieldText();
+    }
+
+    /// <summary>Settings screen (CU-05), or null where preferences are not available.</summary>
+    public SettingsViewModel? Settings { get; }
+
+    public bool HasSettings => Settings is not null;
+
+    public string SettingsName => Strings.Menu_Settings;
+
+    public string ReaderName => Strings.Menu_Reader;
+
+    [ObservableProperty]
+    public partial bool IsSettingsOpen { get; set; }
+
+    /// <summary>Where the address bar sits (RF-PER-01; bottom by default on Android).</summary>
+    [ObservableProperty]
+    public partial Avalonia.Controls.Dock ToolbarDock { get; set; } = Avalonia.Controls.Dock.Bottom;
+
+    /// <summary>Scale of Ciron's own interface (RF-PER-04). Pages are not zoomed.</summary>
+    [ObservableProperty]
+    public partial double InterfaceScale { get; set; } = 1.0;
+
+    [ObservableProperty]
+    public partial bool HighContrast { get; set; }
+
+    partial void OnIsSettingsOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    /// <summary>
+    /// Applies the user's preferences at once, without restart (RF-PER-01). Only Ciron's interface
+    /// and Ciron's own choices change; nothing a site can read does (CLAUDE.md rule 9, PV-13).
+    /// </summary>
+    private void ApplyPreferences()
+    {
+        if (_preferences is null)
+        {
+            return;
+        }
+
+        var p = _preferences.Current;
+        PreferencesApplier.ApplyLook(Avalonia.Application.Current, p);
+        ToolbarDock = p.Toolbar == ToolbarPosition.Top ? Avalonia.Controls.Dock.Top : Avalonia.Controls.Dock.Bottom;
+        InterfaceScale = p.TextScale;
+        HighContrast = p.HighContrast;
+        if (_session is not null)
+        {
+            _session.DataSaver = p.DataSaver;
+            _session.PageDarkening = p.DarkenPages;
+            var engine = p.CurrentSearchEngine;
+            _session.SetSearchEngine(new SearchEngine(engine.Name, engine.Template));
+        }
+
+        if (PreferencesApplier.ApplyLanguage(p.Language))
+        {
+            // Every text is read again in the new language (RF-PER-07).
+            OnPropertyChanged(string.Empty);
+            Settings?.RefreshTexts();
+            ShieldPanel?.RefreshTexts();
+            Network?.RefreshTexts();
+            UpdateShieldText();
+            RefreshTabs();
+        }
+    }
+
+    /// <summary>The home page of the user's choice, decided each time a home tab opens (RF-PER-03).</summary>
+    private HomePage BuildHome()
+    {
+        if (_preferences is null)
+        {
+            return HomePage.At(new Uri(HomeAddress));
+        }
+
+        var p = _preferences.Current;
+        return p.HomePage switch
+        {
+            HomePageKind.Url when Uri.TryCreate(p.HomeUrl, UriKind.Absolute, out var uri) => HomePage.At(uri),
+            HomePageKind.Blank => HomePage.Local(StartPage.BuildBlank()),
+            _ => HomePage.Local(StartPage.BuildQuickLinks(p.QuickLinks.Select(l => (l.Title, l.Address)))),
+        };
+    }
+
+    [RelayCommand]
+    private void ToggleSettings()
+    {
+        var open = !IsSettingsOpen;
+        CloseOverlays();
+        IsSettingsOpen = open;
+        if (open)
+        {
+            Settings?.Load();
+        }
+    }
+
+    /// <summary>Shows the main text of the page without ads or menus (RF-NAV-07).</summary>
+    [RelayCommand]
+    private async Task ReaderAsync()
+    {
+        CloseOverlays();
+        if (_session is null)
+        {
+            return;
+        }
+
+        PageText = await _session.ShowReaderAsync() ? string.Empty : Strings.Reader_None;
+    }
+
+    private void CloseOverlays()
+    {
+        IsMenuOpen = false;
+        IsTabListOpen = false;
+        IsNetworkOpen = false;
+        IsShieldPanelOpen = false;
+        IsSettingsOpen = false;
+        LinkCheck = null;
     }
 
     /// <summary>Network settings of the Shield, or null where the platform offers no choice.</summary>
@@ -303,7 +428,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -342,7 +467,7 @@ public partial class MainViewModel : ViewModelBase
         var connecting = TickWhileConnectingAsync();
         try
         {
-            await _session.StartAsync(new Uri(HomeAddress));
+            await _session.StartAsync(BuildHome);
         }
         catch (Exception)
         {
@@ -386,6 +511,12 @@ public partial class MainViewModel : ViewModelBase
         if (IsLinkCheckOpen)
         {
             LinkCheck = null;
+            return true;
+        }
+
+        if (IsSettingsOpen)
+        {
+            IsSettingsOpen = false;
             return true;
         }
 
@@ -568,7 +699,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanBrowse))]
     private async Task NewTabAsync()
     {
-        if (_session is not null && await _session.OpenTabAsync() is not null)
+        if (_session is not null && await _session.OpenHomeTabAsync() is not null)
         {
             IsTabListOpen = false;
         }
@@ -621,7 +752,7 @@ public partial class MainViewModel : ViewModelBase
         IsLoading = active?.IsLoading ?? false;
         if (!_editingAddress)
         {
-            AddressText = active?.Uri?.ToString() ?? string.Empty;
+            AddressText = active?.Uri is { } shown && !StartPage.IsStartPage(shown) ? shown.ToString() : string.Empty;
             _editingAddress = false;
         }
     }

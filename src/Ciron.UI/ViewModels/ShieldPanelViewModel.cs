@@ -178,4 +178,7 @@ public sealed partial class ShieldPanelViewModel : ViewModelBase
             return code;
         }
     }
+
+    /// <summary>Texts follow the interface language at once (RF-PER-07).</summary>
+    public void RefreshTexts() => OnPropertyChanged(string.Empty);
 }

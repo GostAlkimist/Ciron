@@ -69,7 +69,8 @@ public partial class App : Application
             sp.GetService<IBrowserSurface>(),
             sp.GetService<IShareService>(),
             sp.GetService<IQrScanner>(),
-            sp.GetService<IExternalLinks>()));
+            sp.GetService<IExternalLinks>(),
+            sp.GetService<Ciron.Personalization.PreferencesService>()));
         return services.BuildServiceProvider();
     }
 }

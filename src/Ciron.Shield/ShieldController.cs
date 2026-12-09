@@ -1,20 +1,20 @@
 using System.Diagnostics;
 using Ciron.Engine;
 using Ciron.Shield.Network;
+using Ciron.Shield.Resources;
 
 namespace Ciron.Shield;
 
 /// <summary>
-/// Fase 0 controller of the Shield: starts the protected network, gates every engine request on
+/// Drives the Shield: starts the protected network, gates every engine request on
 /// <see cref="ShieldStatus.Active"/> and goes to <see cref="ShieldStatus.Blocked"/> on any failure.
 /// It never falls back to a direct connection (RF-ESC-01, RF-ESC-03, RNF-FIA-03).
-/// P1.2 grows this into the full ShieldStateMachine.
+/// The states and their transitions live in <see cref="ShieldStateMachine"/>.
 /// </summary>
 public sealed class ShieldController
 {
     private readonly IShieldNetwork _network;
-    private readonly object _gate = new();
-    private volatile ShieldStatus _status = ShieldStatus.Inactive;
+    private readonly ShieldStateMachine _machine = new();
 
     public ShieldController(IShieldNetwork network)
     {
@@ -22,6 +22,7 @@ public sealed class ShieldController
 
         _network = network;
         _network.Failed += (_, reason) => Block(reason);
+        _machine.Subscribe(new Relay(this));
     }
 
     public ShieldController(IShieldNetwork network, IBrowserEngine engine)
@@ -50,41 +51,40 @@ public sealed class ShieldController
     private void OnRequestStarting(object? sender, RequestStartingEventArgs e)
     {
         // Fail closed (RNF-FIA-03).
-        if (_status != ShieldStatus.Active)
+        if (!_machine.AllowsNavigation)
         {
             e.Block = true;
         }
     }
 
-    public ShieldStatus Status => _status;
+    public ShieldStatus Status => _machine.Current.Status;
 
-    /// <summary>User-facing reason of the last block, if any.</summary>
-    public string? BlockReason { get; private set; }
+    /// <summary>User-facing reason of the current block, if any.</summary>
+    public string? BlockReason => _machine.Current.Reason;
+
+    /// <summary>The state as an observable, for the UI indicator. Replays the current state on subscribe.</summary>
+    public IObservable<ShieldState> States => _machine;
 
     /// <summary>Time from <see cref="StartAsync"/> to Active (RNF-REN-02).</summary>
     public TimeSpan? TimeToActive { get; private set; }
 
     public string NetworkName => _network.DisplayName;
 
-    /// <summary>Raised on any thread after every status change.</summary>
+    /// <summary>Raised on any thread after every status change. Handlers must not block.</summary>
     public event EventHandler? StatusChanged;
 
-    /// <summary>Connects the protected network. Returns true when the Shield is Active.</summary>
+    /// <summary>
+    /// Connects the protected network, or reconnects it after a block. Returns true when the
+    /// Shield is Active. While another start is in progress it returns false at once.
+    /// </summary>
     public async Task<bool> StartAsync(CancellationToken cancellationToken = default)
     {
-        lock (_gate)
+        if (!_machine.TryBeginConnecting())
         {
-            if (_status is ShieldStatus.Connecting or ShieldStatus.Active)
-            {
-                return _status == ShieldStatus.Active;
-            }
-
-            BlockReason = null;
-            TimeToActive = null;
-            _status = ShieldStatus.Connecting;
+            return _machine.AllowsNavigation;
         }
 
-        StatusChanged?.Invoke(this, EventArgs.Empty);
+        TimeToActive = null;
         var clock = Stopwatch.StartNew();
 
         try
@@ -98,39 +98,45 @@ public sealed class ShieldController
         }
         catch (OperationCanceledException)
         {
-            Block("La conexión protegida se canceló.");
+            Block(ShieldStrings.Block_Cancelled);
             return false;
         }
         catch (Exception)
         {
             // Unknown errors also mean "do not navigate" (RNF-FIA-03). No details: they may hold addresses.
-            Block("La conexión protegida falló por un error inesperado.");
+            Block(ShieldStrings.Block_Unexpected);
             return false;
         }
 
-        lock (_gate)
-        {
-            if (_status != ShieldStatus.Connecting)
-            {
-                return false; // The tunnel failed while it was being applied.
-            }
-
-            TimeToActive = clock.Elapsed;
-            _status = ShieldStatus.Active;
-        }
-
-        StatusChanged?.Invoke(this, EventArgs.Empty);
-        return true;
+        // False when the tunnel failed while it was being applied: the block stays.
+        TimeToActive = clock.Elapsed;
+        return _machine.TryActivate();
     }
 
     private void Block(string reason)
+        => _machine.Block(string.IsNullOrEmpty(reason) ? ShieldStrings.Block_Unexpected : reason);
+
+    private sealed class Relay(ShieldController owner) : IObserver<ShieldState>
     {
-        lock (_gate)
+        private bool _first = true;
+
+        public void OnCompleted()
         {
-            BlockReason = reason;
-            _status = ShieldStatus.Blocked;
         }
 
-        StatusChanged?.Invoke(this, EventArgs.Empty);
+        public void OnError(Exception error)
+        {
+        }
+
+        public void OnNext(ShieldState value)
+        {
+            if (_first)
+            {
+                _first = false; // The replay of the initial state is not a change.
+                return;
+            }
+
+            owner.StatusChanged?.Invoke(owner, EventArgs.Empty);
+        }
     }
 }

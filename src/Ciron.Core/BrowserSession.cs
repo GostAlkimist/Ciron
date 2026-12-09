@@ -14,6 +14,8 @@ public sealed class BrowserSession
 {
     private readonly IBrowserEngineFactory _factory;
     private readonly AddressBarInterpreter _interpreter;
+    private Uri? _home;
+    private bool _oldDataDeleted;
 
     public BrowserSession(IBrowserEngineFactory factory, ShieldController shield, AddressBarInterpreter interpreter)
     {
@@ -25,6 +27,7 @@ public sealed class BrowserSession
         _interpreter = interpreter;
         Shield = shield;
         Tabs = new TabService(factory);
+        Shield.StatusChanged += (_, _) => OnShieldStatusChanged();
     }
 
     public ShieldController Shield { get; }
@@ -38,16 +41,51 @@ public sealed class BrowserSession
     /// Connects the Shield and, only if it is Active, deletes what earlier sessions left and opens
     /// the first tab at <paramref name="home"/>. Returns false when the Shield is not Active.
     /// </summary>
-    public async Task<bool> StartAsync(Uri home, CancellationToken cancellationToken = default)
+    public Task<bool> StartAsync(Uri home, CancellationToken cancellationToken = default)
     {
-        if (!await Shield.StartAsync(cancellationToken))
+        ArgumentNullException.ThrowIfNull(home);
+        _home = home;
+        return ConnectAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Reconnects a blocked Shield at the user's request. Once Active again, the tabs that were
+    /// showing "Escudo reconectando" load their page again. Never automatic, never direct (RF-ESC-03).
+    /// </summary>
+    public Task<bool> RetryShieldAsync(CancellationToken cancellationToken = default)
+        => ConnectAsync(cancellationToken);
+
+    private async Task<bool> ConnectAsync(CancellationToken cancellationToken)
+    {
+        if (Shield.Status is ShieldStatus.Active or ShieldStatus.Connecting
+            || !await Shield.StartAsync(cancellationToken))
         {
-            return false;
+            return Shield.Status == ShieldStatus.Active;
         }
 
-        // Nothing of a previous session survives, even after a forced close (RF-PES-03, PV-09).
-        await _factory.DeleteAllDataAsync(cancellationToken);
-        return await OpenTabAsync(home, cancellationToken) is not null;
+        if (!_oldDataDeleted)
+        {
+            // Nothing of a previous session survives, even after a forced close (RF-PES-03, PV-09).
+            await _factory.DeleteAllDataAsync(cancellationToken);
+            _oldDataDeleted = true;
+        }
+
+        var tabs = Tabs.Snapshot();
+        if (tabs.Count == 0)
+        {
+            return _home is null || await OpenTabAsync(_home, cancellationToken) is not null;
+        }
+
+        foreach (var tab in tabs)
+        {
+            if (tab.ShowsShieldPage)
+            {
+                tab.ShowsShieldPage = false;
+                await tab.Engine.ReloadAsync();
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Opens a new tab, optionally at an address. Null when the Shield is not Active.</summary>
@@ -127,6 +165,13 @@ public sealed class BrowserSession
     /// </summary>
     private void OnRequestStarting(BrowserTab tab, RequestStartingEventArgs e)
     {
+        if (Shield.Status != ShieldStatus.Active)
+        {
+            // Second lock on top of the Shield's own gate: fail closed (RF-ESC-01, RNF-FIA-03).
+            e.Block = true;
+            return;
+        }
+
         if (e.Uri.Scheme != Uri.UriSchemeHttp)
         {
             return;
@@ -134,15 +179,48 @@ public sealed class BrowserSession
 
         var wasAlreadyBlocked = e.Block;
         e.Block = true;
-        if (e.IsMainFrame && !wasAlreadyBlocked && Shield.Status == ShieldStatus.Active)
+        if (e.IsMainFrame && !wasAlreadyBlocked)
         {
             _ = tab.Engine.NavigateAsync(AddressBarInterpreter.UpgradeToHttps(e.Uri));
         }
     }
 
+    /// <summary>
+    /// Any transition to Blocked stops every load and shows "Escudo reconectando" with the reason
+    /// in every tab (RF-ESC-03, RNF-FIA-03). May run on the thread that detected the failure.
+    /// </summary>
+    private void OnShieldStatusChanged()
+    {
+        if (Shield.Status != ShieldStatus.Blocked)
+        {
+            return;
+        }
+
+        var page = ErrorPage.BuildShieldBlocked(Shield.BlockReason);
+        foreach (var tab in Tabs.Snapshot())
+        {
+            ShowShieldPage(tab, page, tab.Uri);
+        }
+    }
+
+    private static void ShowShieldPage(BrowserTab tab, string page, Uri? uri)
+    {
+        _ = tab.Engine.StopAsync();
+        if (uri is not null)
+        {
+            tab.ShowsShieldPage = true;
+            _ = tab.Engine.ShowLocalPageAsync(page, uri);
+        }
+    }
+
     private void OnNavigationCompleted(BrowserTab tab, NavigationCompletedEventArgs e)
     {
-        if (!e.IsSuccess && e.Uri is not null)
+        if (!e.IsSuccess && e.Uri is not null && Shield.Status != ShieldStatus.Active)
+        {
+            // The load failed because the tunnel is down: say so instead of blaming the site.
+            ShowShieldPage(tab, ErrorPage.BuildShieldBlocked(Shield.BlockReason), e.Uri);
+        }
+        else if (!e.IsSuccess && e.Uri is not null)
         {
             // Ciron's own page instead of the engine's (RF-NAV-04). No way to skip certificate errors.
             _ = tab.Engine.ShowLocalPageAsync(ErrorPage.Build(e.Failure, e.Uri), e.Uri);

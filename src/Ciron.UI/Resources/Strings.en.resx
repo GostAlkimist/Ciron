@@ -27,4 +27,5 @@
   <data name="Tabs_Done" xml:space="preserve"><value>Back to the page</value></data>
   <data name="Address_Watermark" xml:space="preserve"><value>Search or type an address</value></data>
   <data name="Address_Invalid" xml:space="preserve"><value>That cannot be opened in Ciron.</value></data>
+  <data name="Shield_Retry" xml:space="preserve"><value>Retry</value></data>
 </root>

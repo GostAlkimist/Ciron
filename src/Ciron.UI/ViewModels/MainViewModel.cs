@@ -58,6 +58,9 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
 
     [ObservableProperty]
+    public partial bool CanRetryShield { get; set; }
+
+    [ObservableProperty]
     public partial string Title { get; set; } = "Ciron";
 
     [ObservableProperty]
@@ -121,6 +124,8 @@ public partial class MainViewModel : ViewModelBase
 
     public string ReloadOrStopGlyph => IsLoading ? "✕" : "↻";
 
+    public string RetryShieldName => Strings.Shield_Retry;
+
     public string NewTabName => Strings.Tab_New;
 
     public string ReopenTabName => Strings.Tab_Reopen;
@@ -144,6 +149,32 @@ public partial class MainViewModel : ViewModelBase
         catch (Exception)
         {
             // Never leave the indicator spinning: an unexpected start-up error is shown as a failure.
+            _startFailed = true;
+            PageText = Strings.Start_Failed;
+        }
+
+        await connecting;
+    }
+
+    /// <summary>Reconnects a blocked Shield; only the user starts it (RF-ESC-03).</summary>
+    [RelayCommand]
+    private async Task RetryShieldAsync()
+    {
+        if (_session is null || !CanRetryShield)
+        {
+            return;
+        }
+
+        _startFailed = false;
+        PageText = string.Empty;
+        var retry = _session.RetryShieldAsync(); // The Shield is Connecting from here on.
+        var connecting = TickWhileConnectingAsync();
+        try
+        {
+            await retry;
+        }
+        catch (Exception)
+        {
             _startFailed = true;
             PageText = Strings.Start_Failed;
         }
@@ -293,6 +324,7 @@ public partial class MainViewModel : ViewModelBase
     {
         var shield = _session?.Shield;
         CanBrowse = shield?.Status == ShieldStatus.Active;
+        CanRetryShield = shield?.Status == ShieldStatus.Blocked;
         CanReopenTab = CanBrowse && (_session?.Tabs.CanReopenClosed ?? false);
         ShieldText = shield?.Status switch
         {

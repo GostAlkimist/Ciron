@@ -15,12 +15,30 @@ public static class ErrorPage
     public static string Build(NavigationFailure failure, Uri? failedUri)
     {
         var certificate = failure == NavigationFailure.Certificate;
-        var title = certificate ? CoreStrings.Error_Certificate_Title : CoreStrings.Error_Network_Title;
-        var body = certificate ? CoreStrings.Error_Certificate_Body : CoreStrings.Error_Network_Body;
-        var site = failedUri is null
-            ? string.Empty
-            : $"<p class=\"site\">{Encode(string.Format(CultureInfo.CurrentCulture, CoreStrings.Error_Site, failedUri.IdnHost))}</p>";
-        var hint = certificate ? string.Empty : $"<p>{Encode(CoreStrings.Error_Retry_Hint)}</p>";
+        return Render(
+            certificate ? CoreStrings.Error_Certificate_Title : CoreStrings.Error_Network_Title,
+            certificate ? CoreStrings.Error_Certificate_Body : CoreStrings.Error_Network_Body,
+            certificate ? "&#9888;" : "&#9675;",
+            failedUri is null ? null : string.Format(CultureInfo.CurrentCulture, CoreStrings.Error_Site, failedUri.IdnHost),
+            certificate ? null : CoreStrings.Error_Retry_Hint);
+    }
+
+    /// <summary>
+    /// The "Escudo reconectando" page shown in every tab when the Shield blocks (RF-ESC-03),
+    /// with the reason in plain language.
+    /// </summary>
+    public static string BuildShieldBlocked(string? reason)
+        => Render(
+            CoreStrings.Shield_Page_Title,
+            CoreStrings.Shield_Page_Body,
+            "&#9675;",
+            string.IsNullOrWhiteSpace(reason) ? null : string.Format(CultureInfo.CurrentCulture, CoreStrings.Shield_Page_Reason, reason),
+            CoreStrings.Shield_Page_Hint);
+
+    private static string Render(string title, string body, string mark, string? detail, string? hint)
+    {
+        var detailHtml = detail is null ? string.Empty : $"<p class=\"site\">{Encode(detail)}</p>";
+        var hintHtml = hint is null ? string.Empty : $"<p>{Encode(hint)}</p>";
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
         return $$"""
@@ -39,11 +57,11 @@ public static class ErrorPage
             </style>
             </head>
             <body>
-            <div class="mark" aria-hidden="true">{{(certificate ? "&#9888;" : "&#9675;")}}</div>
+            <div class="mark" aria-hidden="true">{{mark}}</div>
             <h1>{{Encode(title)}}</h1>
             <p>{{Encode(body)}}</p>
-            {{site}}
-            {{hint}}
+            {{detailHtml}}
+            {{hintHtml}}
             </body>
             </html>
             """;

@@ -6,7 +6,7 @@ namespace Ciron.Core.Tabs;
 /// Open, close, switch and reopen tabs (RF-PES-01, RF-PES-04). Every tab gets a new engine in a
 /// new container; closing a tab destroys its container (RF-PES-02). Closed tabs are remembered
 /// only in memory, for the current session, and only by address (no cookies survive).
-/// Not thread-safe: call it from the UI thread.
+/// Call it from the UI thread; only <see cref="Snapshot"/> may be called from any thread.
 /// </summary>
 public sealed class TabService(IBrowserEngineFactory factory)
 {
@@ -14,6 +14,7 @@ public sealed class TabService(IBrowserEngineFactory factory)
 
     private readonly List<BrowserTab> _tabs = [];
     private readonly List<Uri> _closed = [];
+    private readonly object _gate = new();
 
     public IReadOnlyList<BrowserTab> Tabs => _tabs;
 
@@ -38,7 +39,11 @@ public sealed class TabService(IBrowserEngineFactory factory)
         var containerId = "tab-" + Guid.NewGuid().ToString("N");
         var tab = new BrowserTab(factory.Create(containerId), containerId);
         tab.Engine.StateChanged += (_, _) => TabsChanged?.Invoke(this, EventArgs.Empty);
-        _tabs.Add(tab);
+        lock (_gate)
+        {
+            _tabs.Add(tab);
+        }
+
         SetActive(tab);
         TabsChanged?.Invoke(this, EventArgs.Empty);
         return tab;
@@ -70,7 +75,11 @@ public sealed class TabService(IBrowserEngineFactory factory)
             }
         }
 
-        _tabs.RemoveAt(index);
+        lock (_gate)
+        {
+            _tabs.RemoveAt(index);
+        }
+
         if (ReferenceEquals(Active, tab))
         {
             SetActive(_tabs.Count == 0 ? null : _tabs[Math.Min(index, _tabs.Count - 1)]);
@@ -96,14 +105,27 @@ public sealed class TabService(IBrowserEngineFactory factory)
     /// <summary>Closes every tab and forgets the closed ones (RF-PES-03, RF-ESC-07).</summary>
     public async Task CloseAllAsync()
     {
-        var tabs = _tabs.ToList();
-        _tabs.Clear();
+        var tabs = Snapshot();
+        lock (_gate)
+        {
+            _tabs.Clear();
+        }
+
         _closed.Clear();
         SetActive(null);
         TabsChanged?.Invoke(this, EventArgs.Empty);
         foreach (var tab in tabs)
         {
             await tab.Engine.DisposeAsync();
+        }
+    }
+
+    /// <summary>A copy of the open tabs; safe from any thread (the Shield blocks from its own).</summary>
+    public IReadOnlyList<BrowserTab> Snapshot()
+    {
+        lock (_gate)
+        {
+            return _tabs.ToArray();
         }
     }
 

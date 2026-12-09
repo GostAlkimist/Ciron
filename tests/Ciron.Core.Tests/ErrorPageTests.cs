@@ -38,4 +38,15 @@ public class ErrorPageTests
         Assert.DoesNotContain("privada", html, StringComparison.Ordinal);
         Assert.DoesNotContain("clave", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void BuildShieldBlocked_ShowsEncodedReasonAndLoadsNothing()
+    {
+        var html = ErrorPage.BuildShieldBlocked("Tor <no> responde.");
+
+        Assert.Contains("Tor &lt;no&gt; responde.", html, StringComparison.Ordinal);
+        Assert.Contains("default-src 'none'", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a ", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+    }
 }

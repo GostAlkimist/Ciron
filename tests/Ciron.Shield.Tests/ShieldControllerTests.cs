@@ -110,4 +110,89 @@ public class ShieldControllerTests
         Assert.False(await start);
         Assert.Equal(ShieldStatus.Blocked, shield.Status);
     }
+
+    [Fact]
+    public async Task StartAsync_AfterBlock_ReconnectsAndBecomesActiveAgain()
+    {
+        var engine = new FakeBrowserEngine();
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network, engine);
+        network.FailStart(new ShieldNetworkException("Tor no responde."));
+        Assert.False(await shield.StartAsync(TestContext.Current.CancellationToken));
+
+        network.Reset();
+        network.CompleteStart();
+        var active = await shield.StartAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(active);
+        Assert.Null(shield.BlockReason);
+        Assert.Equal(2, network.StartCalls);
+        Assert.False(engine.FireRequest());
+    }
+
+    [Fact]
+    public async Task StartAsync_WhileConnecting_DoesNotStartTheNetworkTwice()
+    {
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network);
+        var first = shield.StartAsync(TestContext.Current.CancellationToken);
+
+        var second = await shield.StartAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(second);
+        Assert.Equal(1, network.StartCalls);
+        network.CompleteStart();
+        Assert.True(await first);
+    }
+
+    [Fact]
+    public async Task TunnelFailsWhileConnecting_StaysBlockedEvenIfStartThenSucceeds()
+    {
+        var engine = new FakeBrowserEngine();
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network, engine);
+        var start = shield.StartAsync(TestContext.Current.CancellationToken);
+
+        network.FailLater("Arti se detuvo.");
+        network.CompleteStart();
+
+        Assert.False(await start);
+        Assert.Equal(ShieldStatus.Blocked, shield.Status);
+        Assert.True(engine.FireRequest());
+    }
+
+    [Fact]
+    public async Task States_ObservableReportsEveryStateWithReason()
+    {
+        var network = new FakeShieldNetwork();
+        var shield = new ShieldController(network);
+        var seen = new List<ShieldState>();
+        using var subscription = shield.States.Subscribe(new Recorder(seen));
+
+        network.CompleteStart();
+        await shield.StartAsync(TestContext.Current.CancellationToken);
+        network.FailLater("Arti se detuvo.");
+
+        Assert.Equal(
+            [
+                new ShieldState(ShieldStatus.Inactive),
+                new ShieldState(ShieldStatus.Connecting),
+                new ShieldState(ShieldStatus.Active),
+                new ShieldState(ShieldStatus.Blocked, "Arti se detuvo."),
+            ],
+            seen);
+    }
+
+    private sealed class Recorder(List<ShieldState> seen) : IObserver<ShieldState>
+    {
+        public void OnCompleted()
+        {
+        }
+
+        public void OnError(Exception error)
+        {
+        }
+
+        public void OnNext(ShieldState value) => seen.Add(value);
+    }
 }

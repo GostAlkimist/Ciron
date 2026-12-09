@@ -63,6 +63,7 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
     public Task ShowLocalPageAsync(string html, Uri failedUri)
     {
         LocalPage = html;
+        Actions.Add("local-page");
         return Task.CompletedTask;
     }
 
@@ -130,20 +131,29 @@ internal sealed class FakeEngineFactory : IBrowserEngineFactory
     }
 }
 
-/// <summary>Protected network whose start result the test controls.</summary>
+/// <summary>Protected network whose start result the test controls; each retry is a new attempt.</summary>
 internal sealed class FakeShieldNetwork : IShieldNetwork
 {
-    private readonly TaskCompletionSource _start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private TaskCompletionSource _start = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public string DisplayName => "Prueba";
 
+    public int StartCalls { get; private set; }
+
     public event EventHandler<string>? Failed;
 
-    public Task StartAsync(CancellationToken cancellationToken) => _start.Task.WaitAsync(cancellationToken);
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        StartCalls++;
+        return _start.Task.WaitAsync(cancellationToken);
+    }
 
     public void CompleteStart() => _start.SetResult();
 
     public void FailStart(Exception ex) => _start.SetException(ex);
 
     public void FailLater(string reason) => Failed?.Invoke(this, reason);
+
+    /// <summary>Prepares the next attempt after a failed or finished one.</summary>
+    public void Reset() => _start = new(TaskCreationOptions.RunContinuationsAsynchronously);
 }

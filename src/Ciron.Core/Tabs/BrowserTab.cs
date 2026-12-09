@@ -25,6 +25,9 @@ public sealed class BrowserTab
 
     public bool IsLoading => Engine.IsLoading;
 
+    /// <summary>True while the tab shows "Escudo reconectando" instead of its page.</summary>
+    internal bool ShowsShieldPage { get; set; }
+
     /// <summary>Address requested before the engine reports one.</summary>
     internal Uri? PendingUri { get; set; }
 }

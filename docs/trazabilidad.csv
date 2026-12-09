@@ -23,9 +23,9 @@ RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivat
 RF-PES-03,en curso,BrowserSessionTests.StartAsync_ShieldActive_WipesOldDataBeforeOpeningFirstTab; manual PV-09,P1.1
 RF-PES-04,en curso,TabServiceTests.TakeLastClosed_ReturnsAddressesNewestFirst_UpToTen,P1.1
 RF-PES-05,pendiente,,
-RF-ESC-01,en curso,ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests,fa985e9
+RF-ESC-01,en curso,ShieldStateMachineTests; ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests (PV-04 unitario),P1.2
 RF-ESC-02,en curso,Manual: check.torproject.org en teléfono (P0.3),fa985e9
-RF-ESC-03,en curso,ShieldControllerTests.TunnelFailsAfterActive_BecomesBlockedAndBlocksRequests,fa985e9
+RF-ESC-03,en curso,ShieldStateMachineTests; ShieldControllerTests.TunnelFails*; BrowserSessionTests.ShieldBlocks_StopsEveryTabAndShowsReconnectingPageWithReason (PV-05 unitario); manual: detener Arti en teléfono,P1.2
 RF-ESC-04,pendiente,,
 RF-ESC-05,en curso,Diseño SOCKS5 sin DNS local (P0.3); prueba de fugas DNS pendiente,fa985e9
 RF-ESC-06,en curso,compare-fingerprint.mjs (webrtc undefined),6b72329
@@ -99,7 +99,7 @@ RNF-USA-03,pendiente,,
 RNF-USA-04,pendiente,,
 RNF-FIA-01,pendiente,,
 RNF-FIA-02,pendiente,,
-RNF-FIA-03,en curso,ShieldControllerTests,fa985e9
+RNF-FIA-03,en curso,ShieldStateMachineTests.Block_FromAnyState_EndsBlockedWithReason; ConcurrentFailuresAndReady_NeverEndActive,P1.2
 RNF-POR-01,pendiente,,
 RNF-MAN-01,pendiente,,
 RNF-MAN-02,pendiente,,

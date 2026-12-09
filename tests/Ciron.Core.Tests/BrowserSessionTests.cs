@@ -182,4 +182,78 @@ public class BrowserSessionTests
         Assert.Contains("roto.example", engine.LocalPage, StringComparison.Ordinal);
         Assert.DoesNotContain("token=1", engine.LocalPage, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task ShieldBlocks_StopsEveryTabAndShowsReconnectingPageWithReason()
+    {
+        await StartActiveAsync();
+        await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+
+        _network.FailLater("Arti se detuvo.");
+
+        Assert.All(_factory.Created, engine =>
+        {
+            Assert.Equal(["stop", "local-page"], engine.Actions);
+            Assert.Contains("Arti se detuvo.", engine.LocalPage, StringComparison.Ordinal);
+            Assert.True(engine.FireRequest()); // And nothing leaves any more.
+        });
+    }
+
+    [Fact]
+    public async Task RetryShieldAsync_AfterBlock_ReloadsBlockedTabsWithoutWipingAgain()
+    {
+        await StartActiveAsync();
+        _network.FailLater("Arti se detuvo.");
+        _network.Reset();
+        _network.CompleteStart();
+
+        var active = await _session.RetryShieldAsync(Token);
+
+        Assert.True(active);
+        Assert.Equal("reload", _factory.Created[0].Actions[^1]);
+        Assert.Single(_factory.DeleteAllCalls);
+        Assert.Single(_factory.Created);
+    }
+
+    [Fact]
+    public async Task RetryShieldAsync_StillFailing_KeepsTabsBlocked()
+    {
+        await StartActiveAsync();
+        _network.FailLater("Arti se detuvo.");
+        _network.Reset();
+        _network.FailStart(new ShieldNetworkException("Sin red."));
+
+        var active = await _session.RetryShieldAsync(Token);
+
+        Assert.False(active);
+        Assert.DoesNotContain("reload", _factory.Created[0].Actions);
+        Assert.Contains("Sin red.", _factory.Created[0].LocalPage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RetryShieldAsync_AfterFailedStart_WipesOldDataAndOpensHome()
+    {
+        _network.FailStart(new ShieldNetworkException("sin red"));
+        Assert.False(await _session.StartAsync(Home, Token));
+        _network.Reset();
+        _network.CompleteStart();
+
+        var active = await _session.RetryShieldAsync(Token);
+
+        Assert.True(active);
+        Assert.Equal([0], _factory.DeleteAllCalls);
+        Assert.Equal([Home], _factory.Created.Single().Navigations);
+    }
+
+    [Fact]
+    public async Task FailedNavigation_WhileShieldBlocked_ShowsReconnectingPageNotSiteError()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+        _network.FailLater("Arti se detuvo.");
+
+        engine.RaiseNavigationCompleted(new Uri("https://sitio.example/"), success: false, NavigationFailure.Network);
+
+        Assert.Contains("Arti se detuvo.", engine.LocalPage, StringComparison.Ordinal);
+    }
 }

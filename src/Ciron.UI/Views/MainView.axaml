@@ -18,6 +18,9 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
             <TextBlock Text="{Binding ShieldText}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Polite" />
+            <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
+                    IsVisible="{Binding CanRetryShield}" MinHeight="48" MinWidth="48"
+                    AutomationProperties.Name="{Binding RetryShieldName}" />
             <TextBlock Text="{Binding PageText}" FontSize="12" TextWrapping="Wrap"
                        IsVisible="{Binding PageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBox Text="{Binding AddressText}"

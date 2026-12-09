@@ -5,6 +5,12 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Published uniform profiles and the uniform script (P0.4, RF-ESC-08/09). -->
+    <!-- Reasons shown by the Shield (es neutral, en). -->
+    <EmbeddedResource Update="Resources\ShieldStrings.resx"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedNamespace="Ciron.Shield.Resources"
+                      StronglyTypedClassName="ShieldStrings"
+                      StronglyTypedFileName="$(IntermediateOutputPath)ShieldStrings.Designer.cs" />
     <EmbeddedResource Include="Fingerprint\uniform.js" LogicalName="Ciron.Shield.Fingerprint.uniform.js" />
     <EmbeddedResource Include="Fingerprint\profiles\*.json" LogicalName="Ciron.Shield.Fingerprint.profiles.%(Filename)%(Extension)" />
   </ItemGroup>

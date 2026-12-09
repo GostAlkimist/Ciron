@@ -14,13 +14,28 @@ public sealed record HomePage(Uri? Uri, string? LocalHtml)
 }
 
 /// <summary>
-/// Ciron's start page (RF-PER-03): blank, or the quick links the user chose. No sponsored content,
-/// no script, nothing loaded from the network.
+/// Ciron's start page (RF-PER-03): blank, or the quick links the user chose, shown as a
+/// Speed Dial (colourful tiles, inspired by Vivaldi, with Ciron's own crimson/crescent identity).
+/// No sponsored content, no script, nothing loaded from the network.
 /// </summary>
 public static class StartPage
 {
     /// <summary>Address shown by the engine while a start page is displayed.</summary>
     public static Uri Address { get; } = new("about:blank");
+
+    // White-on-gradient tile colours; each pair is (start, darker end). Chosen for legible white
+    // text. The first is Ciron's crimson, so it tends to lead the dial grid.
+    private static readonly (string From, string To)[] TilePalette =
+    [
+        ("#FF1E50", "#B3123A"), // crimson (Ciron)
+        ("#7C4DFF", "#4A2CB3"), // violet
+        ("#0097C4", "#006E94"), // cyan
+        ("#13A463", "#0A7A48"), // green
+        ("#E07400", "#A85400"), // amber
+        ("#E23A82", "#AD1F5C"), // pink
+        ("#2E6BE0", "#1A4BB0"), // blue
+        ("#0E9E9E", "#0A7474"), // teal
+    ];
 
     public static bool IsStartPage(Uri? uri) => uri is not null && uri.Scheme == "about";
 
@@ -30,28 +45,59 @@ public static class StartPage
     {
         ArgumentNullException.ThrowIfNull(links);
         var body = new StringBuilder();
-        body.Append(CultureInfo.InvariantCulture, $"<h1>{Encode(CoreStrings.Start_Title)}</h1><p>{Encode(CoreStrings.Start_Hint)}</p>");
+        body.Append(CultureInfo.InvariantCulture,
+            $"<header><div class=\"logo\"></div><div><h1>{Encode(CoreStrings.Start_Title)}</h1>"
+            + $"<p class=\"tagline\">{Encode(CoreStrings.Start_Hint)}</p></div></header>");
 
-        var items = new StringBuilder();
+        var tiles = new StringBuilder();
         foreach (var (title, address) in links)
         {
             // Only https addresses become links (RI-COM-02); anything else is left out.
             if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
             {
-                items.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{Encode(uri.AbsoluteUri)}\">{Encode(title)}<span>{Encode(uri.IdnHost)}</span></a></li>");
+                var host = uri.IdnHost;
+                var (from, to) = PickColour(host);
+                var mark = Initial(title, host);
+                tiles.Append(CultureInfo.InvariantCulture,
+                    $"<a class=\"dial\" href=\"{Encode(uri.AbsoluteUri)}\" "
+                    + $"style=\"background:linear-gradient(145deg,{from},{to})\">"
+                    + $"<span class=\"mark\">{Encode(mark)}</span>"
+                    + $"<span class=\"meta\"><span class=\"title\">{Encode(title)}</span>"
+                    + $"<span class=\"host\">{Encode(host)}</span></span></a>");
             }
         }
 
-        if (items.Length == 0)
+        if (tiles.Length == 0)
         {
             body.Append(CultureInfo.InvariantCulture, $"<p class=\"dim\">{Encode(CoreStrings.Start_NoLinks)}</p>");
         }
         else
         {
-            body.Append(CultureInfo.InvariantCulture, $"<h2>{Encode(CoreStrings.Start_Links)}</h2><ul>{items}</ul>");
+            body.Append(CultureInfo.InvariantCulture,
+                $"<h2>{Encode(CoreStrings.Start_Links)}</h2><div class=\"dials\">{tiles}</div>");
         }
 
         return Render(body.ToString());
+    }
+
+    private static (string From, string To) PickColour(string host)
+    {
+        var sum = 0;
+        foreach (var c in host) { sum = (sum + c) & 0x7FFFFFFF; }
+        return TilePalette[sum % TilePalette.Length];
+    }
+
+    private static string Initial(string title, string host)
+    {
+        foreach (var c in title.Trim())
+        {
+            if (char.IsLetterOrDigit(c)) { return char.ToUpper(c, CultureInfo.CurrentUICulture).ToString(); }
+        }
+        foreach (var c in host)
+        {
+            if (char.IsLetterOrDigit(c)) { return char.ToUpper(c, CultureInfo.InvariantCulture).ToString(); }
+        }
+        return "•";
     }
 
     private static string Render(string body)
@@ -65,40 +111,50 @@ public static class StartPage
             <meta name="referrer" content="no-referrer">
             <title>{{Encode(CoreStrings.Start_Title)}}</title>
             <style>
-              :root { color-scheme: dark; }
+              :root { color-scheme: dark; --accent: #FF1E50; }
               * { box-sizing: border-box; }
               body {
                 font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                margin: 0; padding: 48px 20px 40px; min-height: 100vh;
-                background: radial-gradient(120% 80% at 50% 0%, #1b1020 0%, #0E0A10 60%);
-                color: #f2f2f2; line-height: 1.5;
-                -webkit-text-size-adjust: 100%;
+                margin: 0; padding: 40px 20px 48px; min-height: 100vh;
+                background: radial-gradient(130% 90% at 50% -10%, #1d1222 0%, #0E0A10 58%);
+                color: #f2f2f2; line-height: 1.5; -webkit-text-size-adjust: 100%;
               }
-              main { max-width: 620px; margin: 0 auto; }
-              h1 {
-                font-size: 2rem; font-weight: 700; letter-spacing: -0.02em;
-                color: #FF1E50; margin: 0 0 6px; display: flex; align-items: center; gap: 12px;
+              main { max-width: 680px; margin: 0 auto; }
+              header { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; }
+              .logo {
+                width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
+                background: var(--accent); box-shadow: inset 13px -5px 0 0 #0E0A10;
               }
-              h1::before {
-                content: ""; width: 24px; height: 24px; border-radius: 50%;
-                background: #FF1E50; box-shadow: inset 7px -3px 0 0 #0E0A10; flex: 0 0 auto;
+              h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); margin: 0; }
+              .tagline { margin: 2px 0 0; color: #c7bccd; font-size: .95rem; }
+              h2 { font-size: .8rem; font-weight: 600; text-transform: uppercase;
+                   letter-spacing: .09em; color: #b9aec0; margin: 30px 0 14px; }
+              p { margin: 0; color: #d7cfdd; }
+              .dim { color: #9f94a8; margin-top: 28px; }
+              .dials {
+                display: grid; gap: 14px;
+                grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
               }
-              h2 { font-size: .85rem; font-weight: 600; text-transform: uppercase;
-                   letter-spacing: .08em; color: #b9aec0; margin: 32px 0 12px; }
-              p { margin: 0 0 4px; color: #d7cfdd; }
-              .dim { color: #9f94a8; }
-              ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-              li { margin: 0; }
-              a {
-                display: flex; flex-direction: column; justify-content: center;
-                min-height: 60px; padding: 10px 18px; border-radius: 14px;
-                background: #171020; border: 1px solid #2c2033; color: #f6f2f8;
-                text-decoration: none; font-size: 1.05rem; font-weight: 500;
-                transition: border-color .12s ease, background .12s ease;
+              .dial {
+                aspect-ratio: 1 / 1; border-radius: 20px; padding: 14px;
+                display: flex; flex-direction: column; justify-content: space-between;
+                text-decoration: none; color: #fff; overflow: hidden;
+                border: 1px solid rgba(255,255,255,.10);
+                box-shadow: 0 6px 18px rgba(0,0,0,.38);
+                transition: transform .12s ease, box-shadow .12s ease;
               }
-              a:hover, a:focus { background: #201628; border-color: #FF1E50; outline: none; }
-              a:active { background: #2a1b33; }
-              a span { color: #9f94a8; font-size: .78rem; font-weight: 400; word-break: break-all; margin-top: 2px; }
+              .dial:hover, .dial:focus { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.5); outline: none; }
+              .dial:active { transform: translateY(0); }
+              .mark {
+                width: 42px; height: 42px; border-radius: 13px; flex: 0 0 auto;
+                background: rgba(255,255,255,.22); display: flex; align-items: center;
+                justify-content: center; font-size: 1.35rem; font-weight: 700;
+                text-shadow: 0 1px 2px rgba(0,0,0,.25);
+              }
+              .meta { display: flex; flex-direction: column; gap: 1px; }
+              .title { font-size: .92rem; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.3);
+                       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+              .host { font-size: .7rem; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             </style>
             </head>
             <body>

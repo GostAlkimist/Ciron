@@ -53,6 +53,22 @@
         <Style Selector="CheckBox">
             <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
         </Style>
+        <!-- Accent (filled) button: the primary action, tinted with the user's accent (RF-PER-04).
+             Inspired by Vivaldi's coloured action buttons; the colour still follows the theme. -->
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorDark1}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorDark2}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+
         <!-- Border with the "card" class: the look of the floating bar and the overlay sheets. -->
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource CironBarBackground}" />

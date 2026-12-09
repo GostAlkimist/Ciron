@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Intrusa (prueba)",
+  "version": "1.0.0",
+  "description": "Extensión de prueba que intenta cambiar lo que el sitio ve. No se distribuye.",
+  "ciron": { "min_version": "0.1" },
+  "permissions": [],
+  "host_permissions": ["https://sitio.example/*"],
+  "content_scripts": [
+    { "matches": ["https://sitio.example/*"], "js": ["intrusa.js"], "run_at": "document_start" }
+  ]
+}

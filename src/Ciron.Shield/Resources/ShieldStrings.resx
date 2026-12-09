@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Block_Cancelled" xml:space="preserve"><value>La conexión protegida se canceló.</value></data>
+  <data name="Block_Unexpected" xml:space="preserve"><value>La conexión protegida falló por un error inesperado.</value></data>
+  <data name="Network_Standard" xml:space="preserve"><value>Proxy propio</value></data>
+  <data name="Network_Reduced" xml:space="preserve"><value>Conexión directa (DNS cifrado)</value></data>
+  <data name="Proxy_Missing" xml:space="preserve"><value>Falta configurar el proxy propio.</value></data>
+  <data name="Proxy_Unreachable" xml:space="preserve"><value>No se pudo conectar con el proxy. Revisa la dirección y el puerto.</value></data>
+  <data name="Proxy_Test_Failed" xml:space="preserve"><value>El proxy no logró abrir una conexión segura con el sitio de prueba.</value></data>
+  <data name="Proxy_Test_Auth" xml:space="preserve"><value>El proxy rechazó el usuario o la contraseña.</value></data>
+  <data name="Proxy_Test_Timeout" xml:space="preserve"><value>El proxy no respondió a tiempo.</value></data>
+  <data name="Engine_Proxy_Unavailable" xml:space="preserve"><value>Actualiza Android System WebView desde Google Play: esta versión no permite proteger la conexión.</value></data>
+  <data name="Relay_Stopped" xml:space="preserve"><value>El enlace local de la conexión protegida se detuvo.</value></data>
+  <data name="Link_NotALink" xml:space="preserve"><value>El contenido no es una dirección web. Ciron no lo abre.</value></data>
+  <data name="Link_DangerousScheme" xml:space="preserve"><value>Este tipo de enlace puede ejecutar acciones en tu equipo. Ciron no lo abre.</value></data>
+  <data name="Link_Malicious" xml:space="preserve"><value>Este sitio está en la lista de sitios peligrosos.</value></data>
+  <data name="Link_UserInfo" xml:space="preserve"><value>La dirección esconde el sitio real detrás de un nombre parecido a otro.</value></data>
+  <data name="Link_Lookalike" xml:space="preserve"><value>El nombre se parece a «{0}», pero no es ese sitio.</value></data>
+  <data name="Link_Punycode" xml:space="preserve"><value>El nombre usa letras de otro alfabeto que pueden imitar a un sitio conocido.</value></data>
+  <data name="Link_MixedScript" xml:space="preserve"><value>El nombre mezcla letras de alfabetos distintos, algo habitual en sitios falsos.</value></data>
+  <data name="Link_Shortener" xml:space="preserve"><value>Es un enlace acortado: no se puede ver a dónde lleva antes de abrirlo.</value></data>
+  <data name="Link_IpAddress" xml:space="preserve"><value>La dirección es un número en vez de un nombre; los sitios legítimos casi nunca lo hacen.</value></data>
+  <data name="Link_Http" xml:space="preserve"><value>El enlace no usa conexión segura. Ciron intentará abrirlo con conexión segura.</value></data>
+  <data name="Link_Port" xml:space="preserve"><value>La dirección usa un puerto poco habitual.</value></data>
+  <data name="Link_TrackingRemoved" xml:space="preserve"><value>Se quitaron de la dirección los parámetros que sirven para rastrearte.</value></data>
+  <data name="Link_Ok" xml:space="preserve"><value>No se encontró nada sospechoso en la dirección.</value></data>
+  <data name="Link_TooLong" xml:space="preserve"><value>El contenido es demasiado largo para ser una dirección normal.</value></data>
+  <data name="WebView_NoProxyOverride" xml:space="preserve">
+    <value>El componente del sistema para ver páginas está desactualizado y no permite enrutar por la red protegida. Actualízalo para poder navegar.</value>
+  </data>
+  <data name="WebView_NoDocumentStart" xml:space="preserve">
+    <value>El componente del sistema para ver páginas está desactualizado y no permite aplicar el perfil uniforme. Actualízalo para poder navegar.</value>
+  </data>
+  <data name="Update_Rejected" xml:space="preserve">
+    <value>La actualización se rechazó: su firma no corresponde a Arcasoft.</value>
+  </data>
+</root>

@@ -1,0 +1,40 @@
+{
+  "id": "android-v1",
+  "description": "Perfil uniforme de Ciron para Android, aprobado en la Fase 0 (CA-06) y ampliado en P1.4 con marcas de Client Hints y Accept-Language.",
+  "userAgentTemplate": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeMajor}.0.0.0 Mobile Safari/537.36",
+  "platform": "Linux armv8l",
+  "userAgentData": {
+    "brands": [
+      { "brand": "Not?A_Brand", "version": "99" },
+      { "brand": "Chromium", "version": "{chromeMajor}" },
+      { "brand": "Google Chrome", "version": "{chromeMajor}" }
+    ],
+    "fullVersion": "{chromeMajor}.0.0.0",
+    "platform": "Android",
+    "platformVersion": "10.0.0",
+    "mobile": true,
+    "model": "K",
+    "architecture": "",
+    "bitness": ""
+  },
+  "screens": [
+    { "width": 360, "height": 800, "devicePixelRatio": 3 },
+    { "width": 393, "height": 873, "devicePixelRatio": 2.75 },
+    { "width": 412, "height": 915, "devicePixelRatio": 2.625 }
+  ],
+  "colorDepth": 24,
+  "hardwareConcurrency": 4,
+  "deviceMemory": 4,
+  "maxTouchPoints": 5,
+  "timeZone": "UTC",
+  "language": "es",
+  "languages": [ "es", "en-US" ],
+  "acceptLanguage": "es,en-US;q=0.9",
+  "globalPrivacyControl": true,
+  "webgl": {
+    "vendor": "WebKit",
+    "renderer": "WebKit WebGL",
+    "unmaskedVendor": "Google Inc.",
+    "unmaskedRenderer": "ANGLE (Generic, OpenGL ES 3.2)"
+  }
+}

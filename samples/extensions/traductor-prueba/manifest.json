@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Traductor local de prueba",
+  "version": "1.0.0",
+  "description": "Traduce palabras sueltas entre español e inglés con un diccionario pequeño incluido. No usa internet.",
+  "ciron": { "min_version": "0.1", "all_urls_reason": "Traduce el texto que selecciones en cualquier página." },
+  "permissions": [],
+  "host_permissions": ["https://*/*"],
+  "background": { "service_worker": "diccionario.js" },
+  "content_scripts": [
+    { "matches": ["https://*/*"], "css": ["burbuja.css"], "js": ["seleccion.js"], "run_at": "document_idle" }
+  ]
+}

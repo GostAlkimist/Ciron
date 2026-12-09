@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Lectura plus",
+  "version": "1.0.0",
+  "description": "Ajusta el tamaño de letra, el ancho y los colores de los textos largos.",
+  "ciron": { "min_version": "0.1", "all_urls_reason": "Ajusta la lectura en cualquier página que elijas." },
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*"],
+  "content_scripts": [
+    { "matches": ["https://*/*"], "js": ["lectura.js"], "run_at": "document_end" }
+  ],
+  "action": { "default_title": "Lectura plus", "default_popup": "popup.html" }
+}

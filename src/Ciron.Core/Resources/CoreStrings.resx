@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Error_Network_Title" xml:space="preserve"><value>No se pudo abrir la página</value></data>
+  <data name="Error_Network_Body" xml:space="preserve"><value>Ciron no logró conectarse con este sitio a través de la conexión protegida. Revisa la dirección o inténtalo de nuevo en unos segundos.</value></data>
+  <data name="Error_Certificate_Title" xml:space="preserve"><value>Este sitio no es seguro</value></data>
+  <data name="Error_Certificate_Body" xml:space="preserve"><value>El certificado de seguridad de este sitio no es válido. Alguien podría estar intentando ver o cambiar lo que envías. Ciron no abre sitios con este problema.</value></data>
+  <data name="Error_Site" xml:space="preserve"><value>Sitio: {0}</value></data>
+  <data name="Error_Retry_Hint" xml:space="preserve"><value>Usa el botón de recargar para intentarlo otra vez.</value></data>
+  <data name="Shield_Page_Title" xml:space="preserve"><value>Escudo reconectando</value></data>
+  <data name="Shield_Page_Body" xml:space="preserve"><value>Ciron detuvo la carga porque la conexión protegida no está lista. Nunca se usa una conexión directa en su lugar.</value></data>
+  <data name="Shield_Page_Reason" xml:space="preserve"><value>Motivo: {0}</value></data>
+  <data name="Shield_Page_Hint" xml:space="preserve"><value>Toca «Reintentar» para volver a conectar el Escudo.</value></data>
+  <data name="Start_Title" xml:space="preserve"><value>Ciron</value></data>
+  <data name="Start_Hint" xml:space="preserve"><value>Escribe una dirección o una búsqueda en la barra.</value></data>
+  <data name="Start_NoLinks" xml:space="preserve"><value>Aún no tienes accesos rápidos. Puedes añadirlos en Ajustes.</value></data>
+  <data name="Start_Links" xml:space="preserve"><value>Accesos rápidos</value></data>
+  <data name="Reader_Source" xml:space="preserve"><value>Modo lectura</value></data>
+  <data name="Reader_Original" xml:space="preserve"><value>Ver la página original</value></data>
+  <data name="Download_OnlyHttps" xml:space="preserve">
+    <value>La descarga se canceló: solo se permiten direcciones https.</value>
+  </data>
+  <data name="Download_ShieldInactive" xml:space="preserve">
+    <value>La descarga se canceló: el Escudo no está activo. No se descarga nada por fuera del túnel.</value>
+  </data>
+  <data name="Download_TooBig" xml:space="preserve">
+    <value>El archivo es demasiado grande para descargarlo.</value>
+  </data>
+  <data name="Download_Failed" xml:space="preserve">
+    <value>No se pudo completar la descarga.</value>
+  </data>
+</root>

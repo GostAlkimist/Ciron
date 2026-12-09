@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Perm_storage" xml:space="preserve"><value>Guardar sus propios datos en tu equipo (cifrados).</value></data>
+  <data name="Perm_declarativeNetRequest" xml:space="preserve"><value>Bloquear o redirigir contenido de las páginas según sus reglas.</value></data>
+  <data name="Perm_contextMenus" xml:space="preserve"><value>Añadir opciones al menú de la página.</value></data>
+  <data name="Perm_activeTab" xml:space="preserve"><value>Actuar en la página que tienes abierta solo cuando tú la actives.</value></data>
+  <data name="Perm_network" xml:space="preserve"><value>Conectarse a internet, solo a estos sitios y siempre por la conexión protegida: {0}</value></data>
+  <data name="Perm_network_none" xml:space="preserve"><value>Conectarse a internet por la conexión protegida (sin sitios declarados: no podrá conectarse a ninguno).</value></data>
+  <data name="Perm_hosts" xml:space="preserve"><value>Leer y cambiar las páginas de estos sitios: {0}</value></data>
+  <data name="Perm_all_urls" xml:space="preserve"><value>Leer y cambiar las páginas de todos los sitios que visites. Motivo que da la extensión: {0}</value></data>
+  <data name="Perm_none" xml:space="preserve"><value>No pide ningún permiso especial.</value></data>
+  <data name="Err_Json" xml:space="preserve"><value>El manifiesto no es un JSON válido.</value></data>
+  <data name="Err_ManifestVersion" xml:space="preserve"><value>El manifiesto debe declarar "manifest_version": 3.</value></data>
+  <data name="Err_Name" xml:space="preserve"><value>Falta el nombre de la extensión ("name").</value></data>
+  <data name="Err_Version" xml:space="preserve"><value>Falta la versión o no es válida ("version", por ejemplo 1.2.0).</value></data>
+  <data name="Err_MinVersion" xml:space="preserve"><value>Falta "ciron.min_version" o no es válida.</value></data>
+  <data name="Err_NeedsNewerCiron" xml:space="preserve"><value>La extensión necesita Ciron {0} o posterior.</value></data>
+  <data name="Err_UnknownKey" xml:space="preserve"><value>El manifiesto usa "{0}", que Ciron no admite.</value></data>
+  <data name="Err_UnknownPermission" xml:space="preserve"><value>La extensión pide el permiso "{0}", que Ciron no conoce o no permite.</value></data>
+  <data name="Err_Level2Permission" xml:space="preserve"><value>La extensión pide "{0}", que solo estará disponible en el nivel 2 de la API.</value></data>
+  <data name="Err_ForbiddenPermission" xml:space="preserve"><value>La extensión pide "{0}". Ninguna extensión puede tocar el Escudo, la red ni los valores del dispositivo.</value></data>
+  <data name="Err_AllUrlsReason" xml:space="preserve"><value>La extensión pide acceso a todos los sitios sin explicar el motivo ("ciron.all_urls_reason").</value></data>
+  <data name="Err_BadPattern" xml:space="preserve"><value>El patrón de sitios "{0}" no es válido.</value></data>
+  <data name="Err_HostsRequired" xml:space="preserve"><value>La extensión tiene scripts de contenido pero no declara en qué sitios puede actuar ("host_permissions").</value></data>
+  <data name="Err_ContentScript" xml:space="preserve"><value>Un script de contenido está mal declarado: {0}</value></data>
+  <data name="Err_MatchOutsideHosts" xml:space="preserve"><value>El script de contenido quiere actuar en "{0}", que no está entre los sitios permitidos.</value></data>
+  <data name="Err_BadPath" xml:space="preserve"><value>La ruta "{0}" no es válida dentro del paquete.</value></data>
+  <data name="Err_MissingFile" xml:space="preserve"><value>El manifiesto nombra "{0}", pero el archivo no está en el paquete.</value></data>
+  <data name="Err_Field" xml:space="preserve"><value>El campo "{0}" no tiene el formato esperado.</value></data>
+  <data name="Pkg_NotZip" xml:space="preserve"><value>El archivo no es un paquete de extensión válido.</value></data>
+  <data name="Pkg_TooLarge" xml:space="preserve"><value>El paquete es demasiado grande.</value></data>
+  <data name="Pkg_NoManifest" xml:space="preserve"><value>El paquete no contiene manifest.json.</value></data>
+  <data name="Pkg_Unsigned" xml:space="preserve"><value>El paquete no está firmado. Solo se puede cargar en modo desarrollador.</value></data>
+  <data name="Pkg_BadSignature" xml:space="preserve"><value>El paquete fue alterado o su firma no es válida. No se instala.</value></data>
+  <data name="Pkg_UnknownKey" xml:space="preserve"><value>El paquete está firmado con una clave que Ciron no reconoce. Solo se puede cargar en modo desarrollador.</value></data>
+  <data name="Pkg_NoCatalogKey" xml:space="preserve"><value>Esta versión de Ciron aún no tiene la clave del catálogo oficial. Solo se pueden cargar extensiones en modo desarrollador.</value></data>
+  <data name="Net_NoPermission" xml:space="preserve"><value>La extensión no tiene permiso para conectarse a internet.</value></data>
+  <data name="Net_HostNotAllowed" xml:space="preserve"><value>La extensión no tiene permiso para conectarse a ese sitio.</value></data>
+  <data name="Net_NotHttps" xml:space="preserve"><value>Las extensiones solo pueden usar conexiones seguras (https).</value></data>
+  <data name="Net_NoTunnel" xml:space="preserve"><value>La conexión protegida no está lista.</value></data>
+  <data name="Net_Disabled" xml:space="preserve"><value>La extensión está desactivada.</value></data>
+  <data name="Pkg_BadScript" xml:space="preserve"><value>El archivo «{0}» de la extensión tiene un error y no se puede cargar.</value></data>
+  <data name="Pkg_BadRules" xml:space="preserve"><value>El archivo de reglas «{0}» de la extensión no es válido.</value></data>
+  <data name="Perm_linkAnalysis" xml:space="preserve"><value>Revisar los enlaces y códigos QR antes de abrirlos. No ve tus páginas.</value></data>
+</root>

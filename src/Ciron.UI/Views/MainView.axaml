@@ -3,17 +3,687 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Ciron.UI.ViewModels"
+             xmlns:controls="using:Ciron.UI.Controls"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="700"
              x:Class="Ciron.UI.Views.MainView"
+             x:Name="Root"
              x:DataType="vm:MainViewModel">
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Title}"
-               AutomationProperties.Name="{Binding Title}"
-               FontSize="48"
-               FontWeight="SemiBold"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+    <!-- Android: address bar at the bottom, 48 dp touch targets (skill ciron-ui-personalizacion).
+         The Shield indicator uses text, not only colour. -->
+    <UserControl.Styles>
+        <!-- High contrast (RF-PER-04, RNF-USA-03): strong borders and pure foreground/background. -->
+        <Style Selector="UserControl.highContrast">
+            <Setter Property="Background" Value="{DynamicResource CironContrastBackground}" />
+        </Style>
+        <Style Selector="UserControl.highContrast TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource CironContrastForeground}" />
+        </Style>
+        <Style Selector="UserControl.highContrast Button">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironContrastForeground}" />
+            <Setter Property="Background" Value="{DynamicResource CironContrastBackground}" />
+            <Setter Property="Foreground" Value="{DynamicResource CironContrastForeground}" />
+        </Style>
+        <Style Selector="UserControl.highContrast TextBox">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironContrastForeground}" />
+        </Style>
+        <Style Selector="UserControl.highContrast ComboBox">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironContrastForeground}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04). -->
+        <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}">
+        <StackPanel Margin="8" Spacing="4">
+            <!-- Shield indicator (RI-UI-03): icon + text; opens the summary (CU-03). -->
+            <Button Command="{Binding ToggleShieldPanelCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left" MinHeight="48"
+                    AutomationProperties.Name="{Binding ShieldIndicatorName}"
+                    AutomationProperties.LiveSetting="Polite">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="{Binding ShieldGlyph}" FontSize="20" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding ShieldText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+            <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
+                    IsVisible="{Binding CanRetryShield}" MinHeight="48" MinWidth="48"
+                    AutomationProperties.Name="{Binding RetryShieldName}" />
+            <TextBlock Text="{Binding PageText}" FontSize="12" TextWrapping="Wrap"
+                       IsVisible="{Binding PageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBox Text="{Binding AddressText}"
+                     PlaceholderText="{Binding AddressWatermark}"
+                     AutomationProperties.Name="{Binding AddressWatermark}"
+                     MinHeight="48" VerticalContentAlignment="Center"
+                     AcceptsReturn="False">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding NavigateCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+                <Button Grid.Column="0" Content="←" Command="{Binding GoBackCommand}"
+                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="1" Content="→" Command="{Binding GoForwardCommand}"
+                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="2" Content="{Binding ReloadOrStopGlyph}" Command="{Binding ReloadOrStopCommand}"
+                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="4" Content="{Binding GoText}" Command="{Binding NavigateCommand}"
+                        AutomationProperties.Name="{Binding GoName}"
+                        MinHeight="48" MinWidth="56" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="5" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
+                        AutomationProperties.Name="{Binding TabCountName}" ToolTip.Tip="{Binding TabCountName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center"
+                        BorderThickness="2" BorderBrush="{DynamicResource TextControlForeground}" />
+                <Button Grid.Column="6" Content="⋮" Command="{Binding ToggleMenuCommand}"
+                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+            </Grid>
+        </StackPanel>
+        </LayoutTransformControl>
+
+        <Panel>
+            <!-- RF-ACT-02: the system WebView must be updated. Shown over everything, with a link. -->
+            <Border IsVisible="{Binding HasWebViewUpdate}" Background="{DynamicResource CironContrastBackground}"
+                    ZIndex="100" VerticalAlignment="Top" Padding="12" Margin="8">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding WebViewUpdateText}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource CironContrastForeground}" />
+                    <Button Content="{Binding WebViewUpdateActionText}" Command="{Binding UpdateWebViewCommand}"
+                            MinHeight="48" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Border>
+            <controls:BrowserHost Surface="{Binding Surface}" IsVisible="{Binding IsPageVisible}" />
+            <TextBlock Text="{Binding NoEngineText}" IsVisible="{Binding !HasEngine}"
+                       TextWrapping="Wrap" TextAlignment="Center" Margin="24"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <LayoutTransformControl x:Name="OverlayScale">
+            <Panel>
+            <!-- Shield summary (CU-03, RF-ESC-18, RF-ESC-19). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsShieldPanelOpen}" Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
+                            IsVisible="{Binding CanRetryShield}" MinHeight="48" HorizontalAlignment="Stretch" />
+                    <Button Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
+                            IsVisible="{Binding HasNetworkSettings}" MinHeight="48" HorizontalAlignment="Stretch" />
+                    <Button Content="{Binding PanelCloseName}" Command="{Binding ToggleShieldPanelCommand}"
+                            MinHeight="48" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <ScrollViewer>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding ShieldText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        <StackPanel DataContext="{Binding ShieldPanel}" x:DataType="vm:ShieldPanelViewModel" Spacing="8">
+                            <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding LevelText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding TrackersText}" TextWrapping="Wrap" />
+                            <!-- RF-ESC-20: fingerprint may not be uniform because an extension changes the page. -->
+                            <TextBlock Text="{Binding FingerprintWarning}" TextWrapping="Wrap" FontSize="12"
+                                       IsVisible="{Binding HasFingerprintWarning}" AutomationProperties.LiveSetting="Polite" />
+                            <Button Content="{Binding CheckIpText}" Command="{Binding CheckIpCommand}" MinHeight="48" />
+                            <!-- Nueva identidad (RF-ESC-07, CU-06). -->
+                            <Button Content="{Binding NewIdentityText}" Command="{Binding NewIdentityCommand}" MinHeight="48"
+                                    HorizontalAlignment="Stretch" />
+                            <TextBlock Text="{Binding NewIdentityHelp}" TextWrapping="Wrap" FontSize="12" />
+                            <TextBlock Text="{Binding VisibleIpText}" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       IsVisible="{Binding VisibleIpText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                            <TextBlock Text="{Binding SiteText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,12,0,0" />
+                            <StackPanel IsVisible="{Binding HasSite}" Spacing="4">
+                                <CheckBox IsChecked="{Binding BlockTrackersHere}" Content="{Binding BlockTrackersText}" MinHeight="48" />
+                                <TextBlock Text="{Binding BlockTrackersHelp}" TextWrapping="Wrap" FontSize="12" />
+                                <CheckBox IsChecked="{Binding AllowLocation}" Content="{Binding LocationText}" MinHeight="48" />
+                                <CheckBox IsChecked="{Binding AllowCamera}" Content="{Binding CameraText}" MinHeight="48" />
+                                <CheckBox IsChecked="{Binding AllowMicrophone}" Content="{Binding MicrophoneText}" MinHeight="48" />
+                                <TextBlock Text="{Binding PermissionsHelp}" TextWrapping="Wrap" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Menu (RI-UI-01). Shown instead of the page. -->
+            <StackPanel IsVisible="{Binding IsMenuOpen}" Margin="8" Spacing="8" VerticalAlignment="Bottom">
+                <Button Content="{Binding ShareName}" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding FavoritesName}" Command="{Binding ToggleFavoritesCommand}" IsVisible="{Binding HasLibrary}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding HistoryName}" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding DownloadsName}" Command="{Binding ToggleDownloadsCommand}" IsVisible="{Binding HasDownloads}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <!-- What extensions offer for this page: popups, menu entries, activation (RF-EXT-04, RF-EXT-07). -->
+                <ItemsControl ItemsSource="{Binding ExtensionActions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExtensionActionViewModel">
+                            <Button Content="{Binding Text}" Command="{Binding RunCommand}" MinHeight="48" Margin="0,0,0,8"
+                                    HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="{Binding ExtensionsName}" Command="{Binding ToggleExtensionsCommand}" IsVisible="{Binding HasExtensions}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding ReaderName}" Command="{Binding ReaderCommand}" IsVisible="{Binding CanCheckLink}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding SettingsName}" Command="{Binding ToggleSettingsCommand}" IsVisible="{Binding HasSettings}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding ScanQrName}" Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding CheckLinkName}" Command="{Binding CheckTypedLinkCommand}" IsVisible="{Binding CanCheckLink}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <CheckBox IsChecked="{Binding ExternalLinksEnabled}" Content="{Binding ExternalLinksName}"
+                          IsVisible="{Binding HasExternalLinks}" MinHeight="48" />
+                <Button Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
+                        IsVisible="{Binding HasNetworkSettings}" MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding MenuCloseName}" Command="{Binding ToggleMenuCommand}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+            </StackPanel>
+
+            <!-- Link and QR verdict (RF-QR-03): shown before anything is requested. -->
+            <DockPanel IsVisible="{Binding IsLinkCheckOpen}" Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding LinkCheck.OpenText}" Command="{Binding OpenCheckedLinkCommand}"
+                            IsVisible="{Binding LinkCheck.CanOpen}" MinHeight="48" HorizontalAlignment="Stretch" />
+                    <Button Content="{Binding LinkCheck.CancelText}" Command="{Binding CancelLinkCheckCommand}"
+                            MinHeight="48" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <ScrollViewer>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding LinkCheck.TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding LinkCheck.LevelGlyph}" FontSize="24" />
+                            <TextBlock Text="{Binding LinkCheck.LevelText}" FontSize="24" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding LinkCheck.Reasons}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding LinkCheck.CleanLabel}" FontSize="12" Margin="0,8,0,0" />
+                        <SelectableTextBlock Text="{Binding LinkCheck.CleanText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LinkCheck.OriginalLabel}" FontSize="12" Margin="0,8,0,0" />
+                        <SelectableTextBlock Text="{Binding LinkCheck.OriginalText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LinkCheck.LocalNote}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding PageText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Network level and own proxy (CU-07, RF-ESC-04). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsNetworkOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding NetworkCloseName}" Command="{Binding ToggleNetworkCommand}"
+                        MinHeight="48" Margin="0,8,0,0" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Network}" x:DataType="vm:NetworkSettingsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" FontSize="12" />
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsMaximum}" Content="{Binding MaximumText}" MinHeight="48" />
+                        <TextBlock Text="{Binding MaximumHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsStandard}" Content="{Binding StandardText}" MinHeight="48" />
+                        <TextBlock Text="{Binding StandardHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+                        <StackPanel IsVisible="{Binding IsStandard}" Spacing="6" Margin="28,0,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <RadioButton GroupName="ProxyKind" IsChecked="{Binding IsSocks5}" Content="{Binding Socks5Text}" MinHeight="48" />
+                                <RadioButton GroupName="ProxyKind" IsChecked="{Binding IsHttp}" Content="{Binding HttpText}" MinHeight="48" />
+                            </StackPanel>
+                            <TextBox Text="{Binding Host}" PlaceholderText="{Binding HostLabel}"
+                                     AutomationProperties.Name="{Binding HostLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding Port}" PlaceholderText="{Binding PortLabel}"
+                                     AutomationProperties.Name="{Binding PortLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding UserName}" PlaceholderText="{Binding UserLabel}"
+                                     AutomationProperties.Name="{Binding UserLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding Password}" PlaceholderText="{Binding PasswordLabel}" PasswordChar="•"
+                                     AutomationProperties.Name="{Binding PasswordLabel}" MinHeight="48" />
+                            <Button Content="{Binding TestText}" Command="{Binding TestCommand}" MinHeight="48" />
+                        </StackPanel>
+
+                        <RadioButton GroupName="ShieldLevel" IsChecked="{Binding IsReduced}" Content="{Binding ReducedText}" MinHeight="48" />
+                        <TextBlock Text="{Binding ReducedHelp}" TextWrapping="Wrap" FontSize="12" Margin="28,0,0,0" />
+                        <CheckBox IsVisible="{Binding IsReduced}" IsChecked="{Binding ReducedConfirmed}"
+                                  Content="{Binding ReducedConfirmText}" MinHeight="48" Margin="28,0,0,0" />
+
+                        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Tab list (RF-PES-01, RF-PES-04). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsTabListOpen}" Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding NewTabName}" Command="{Binding NewTabCommand}" MinHeight="48" />
+                    <Button Content="{Binding ReopenTabName}" Command="{Binding ReopenTabCommand}" MinHeight="48" />
+                    <Button Content="{Binding TabsDoneName}" Command="{Binding ToggleTabListCommand}" MinHeight="48" />
+                </StackPanel>
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Tabs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TabItemViewModel">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+                                    <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                            MinHeight="56"
+                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectTabCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Title}"
+                                            BorderThickness="{Binding IsActive, Converter={x:Static controls:ActiveBorderConverter.Instance}}"
+                                            BorderBrush="{DynamicResource SystemAccentColor}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Host}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Content="✕" MinHeight="56" MinWidth="48"
+                                            HorizontalContentAlignment="Center"
+                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).CloseTabCommand}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding CloseName}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Settings (CU-05, RF-PER-01..07). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsSettingsOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Settings.CloseText}" Command="{Binding ToggleSettingsCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Settings}" x:DataType="vm:SettingsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                        <TextBlock Text="{Binding AppearanceText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding ThemeLabel}" />
+                        <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedIndex="{Binding ThemeIndex}" MinHeight="48"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ThemeLabel}" />
+                        <TextBlock Text="{Binding AccentLabel}" />
+                        <ComboBox ItemsSource="{Binding AccentOptions}" SelectedIndex="{Binding AccentIndex}" MinHeight="48"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding AccentLabel}" />
+                        <TextBlock Text="{Binding ToolbarLabel}" />
+                        <ComboBox ItemsSource="{Binding ToolbarOptions}" SelectedIndex="{Binding ToolbarIndex}" MinHeight="48"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ToolbarLabel}" />
+                        <TextBlock Text="{Binding TextSizeLabel}" />
+                        <Slider Minimum="{Binding MinTextScale}" Maximum="{Binding MaxTextScale}" Value="{Binding TextScale}"
+                                TickFrequency="0.05" IsSnapToTickEnabled="True" MinHeight="48"
+                                AutomationProperties.Name="{Binding TextSizeLabel}" />
+                        <TextBlock Text="{Binding TextSizeHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <CheckBox IsChecked="{Binding HighContrast}" Content="{Binding HighContrastText}" MinHeight="48" />
+                        <TextBlock Text="{Binding LanguageLabel}" />
+                        <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedIndex="{Binding LanguageIndex}" MinHeight="48"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding LanguageLabel}" />
+                        <TextBlock Text="{Binding LanguageHelp}" TextWrapping="Wrap" FontSize="12" />
+
+                        <TextBlock Text="{Binding SearchText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <ItemsControl ItemsSource="{Binding SearchEngines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SettingsItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding DefaultText}" FontSize="12" IsVisible="{Binding IsDefault}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding UseText}" Command="{Binding UseCommand}"
+                                                IsVisible="{Binding CanUse}" MinHeight="48" MinWidth="48"
+                                                AutomationProperties.Name="{Binding UseName}" />
+                                        <Button Grid.Column="2" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding RemoveName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBox Text="{Binding NewEngineName}" PlaceholderText="{Binding SearchNameLabel}"
+                                 AutomationProperties.Name="{Binding SearchNameLabel}" MinHeight="48" />
+                        <TextBox Text="{Binding NewEngineTemplate}" PlaceholderText="{Binding SearchTemplateLabel}"
+                                 AutomationProperties.Name="{Binding SearchTemplateLabel}" MinHeight="48" />
+                        <CheckBox IsChecked="{Binding NewEngineDefault}" Content="{Binding SearchAddDefaultText}" MinHeight="48" />
+                        <Button Content="{Binding SearchAddText}" Command="{Binding AddSearchEngineCommand}" MinHeight="48" />
+
+                        <TextBlock Text="{Binding HomeText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <ComboBox ItemsSource="{Binding HomeOptions}" SelectedIndex="{Binding HomeIndex}" MinHeight="48"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding HomeText}" />
+                        <StackPanel IsVisible="{Binding IsHomeUrl}" Spacing="8">
+                            <TextBox Text="{Binding HomeUrl}" PlaceholderText="{Binding HomeAddressLabel}"
+                                     AutomationProperties.Name="{Binding HomeAddressLabel}" MinHeight="48" />
+                            <Button Content="{Binding HomeSaveText}" Command="{Binding SaveHomeUrlCommand}" MinHeight="48" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsHomeLinks}" Spacing="8">
+                            <ItemsControl ItemsSource="{Binding QuickLinks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SettingsItemViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="{Binding RemoveText}" Command="{Binding RemoveCommand}"
+                                                    MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding RemoveName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBox Text="{Binding NewLinkTitle}" PlaceholderText="{Binding LinkTitleLabel}"
+                                     AutomationProperties.Name="{Binding LinkTitleLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding NewLinkAddress}" PlaceholderText="{Binding LinkAddressLabel}"
+                                     AutomationProperties.Name="{Binding LinkAddressLabel}" MinHeight="48" />
+                            <Button Content="{Binding LinkAddText}" Command="{Binding AddQuickLinkCommand}" MinHeight="48" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding PagesText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <CheckBox IsChecked="{Binding DataSaver}" Content="{Binding DataSaverText}" MinHeight="48" />
+                        <TextBlock Text="{Binding DataSaverHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <CheckBox IsChecked="{Binding DarkenPages}" Content="{Binding DarkenText}" MinHeight="48" />
+                        <TextBlock Text="{Binding DarkenHelp}" TextWrapping="Wrap" FontSize="12" />
+
+                        <!-- Encrypted settings backup and restore (RF-PER-08). -->
+                        <TextBlock Text="{Binding PortabilityText}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding PortabilityHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBox Text="{Binding ArchivePassword}" PasswordChar="•" Watermark="{Binding PasswordLabel}"
+                                 AutomationProperties.Name="{Binding PasswordLabel}" MinHeight="48" />
+                        <Button Content="{Binding ExportText}" Command="{Binding ExportSettingsCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                        <Button Content="{Binding ImportText}" Command="{Binding ImportSettingsCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+
+                        <!-- "Borrar todo" (RF-FAV-03), with confirmation. -->
+                        <StackPanel DataContext="{Binding #Root.DataContext}" x:DataType="vm:MainViewModel" Spacing="8" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding DataSectionText}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding EraseHelpText}" TextWrapping="Wrap" FontSize="12" />
+                            <Button Content="{Binding EraseButtonText}" Command="{Binding AskEraseCommand}"
+                                    IsVisible="{Binding !IsEraseConfirmOpen}" MinHeight="48" />
+                            <StackPanel IsVisible="{Binding IsEraseConfirmOpen}" Spacing="8">
+                                <TextBlock Text="{Binding EraseQuestionText}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                           AutomationProperties.LiveSetting="Assertive" />
+                                <Button Content="{Binding EraseConfirmText}" Command="{Binding EraseEverythingCommand}" MinHeight="48" />
+                                <Button Content="{Binding EraseCancelText}" Command="{Binding CancelEraseCommand}" MinHeight="48" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Favorites with folders (RF-FAV-01). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsFavoritesOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Favorites.CloseText}" Command="{Binding ToggleFavoritesCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Favorites}" x:DataType="vm:FavoritesViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding LocationText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <Button Content="{Binding UpText}" Command="{Binding GoUpCommand}" IsVisible="{Binding CanGoUp}" MinHeight="48" />
+                        <StackPanel IsVisible="{Binding IsMoving}" Spacing="8">
+                            <Button Content="{Binding MoveHereText}" Command="{Binding MoveHereCommand}" MinHeight="48" />
+                            <Button Content="{Binding CancelMoveText}" Command="{Binding CancelMoveCommand}" MinHeight="48" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsEditing}" Spacing="8">
+                            <TextBox Text="{Binding EditTitle}" PlaceholderText="{Binding EditTitleLabel}"
+                                     AutomationProperties.Name="{Binding EditTitleLabel}" MinHeight="48" />
+                            <TextBox Text="{Binding EditAddress}" PlaceholderText="{Binding EditAddressLabel}"
+                                     IsVisible="{Binding IsEditingAddress}"
+                                     AutomationProperties.Name="{Binding EditAddressLabel}" MinHeight="48" />
+                            <Button Content="{Binding SaveText}" Command="{Binding SaveEditCommand}" MinHeight="48" />
+                            <Button Content="{Binding CancelEditText}" Command="{Binding CancelEditCommand}" MinHeight="48" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FavoriteItemViewModel">
+                                    <StackPanel Margin="0,2" Spacing="2">
+                                        <Button Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                MinHeight="48" AutomationProperties.Name="{Binding OpenName}">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                <TextBlock Grid.Column="0" Text="{Binding Glyph}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                                            <Button Content="{Binding EditText}" Command="{Binding EditCommand}" MinHeight="48" MinWidth="48"
+                                                    AutomationProperties.Name="{Binding EditName}" />
+                                            <Button Content="{Binding MoveText}" Command="{Binding MoveCommand}" MinHeight="48" MinWidth="48"
+                                                    AutomationProperties.Name="{Binding MoveName}" />
+                                            <Button Content="{Binding DeleteText}" Command="{Binding DeleteCommand}" MinHeight="48" MinWidth="48"
+                                                    AutomationProperties.Name="{Binding DeleteName}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding AddPageText}" Command="{Binding AddPageCommand}" MinHeight="48" />
+                        <TextBox Text="{Binding NewFolderName}" PlaceholderText="{Binding FolderNameLabel}"
+                                 AutomationProperties.Name="{Binding FolderNameLabel}" MinHeight="48" />
+                        <Button Content="{Binding NewFolderText}" Command="{Binding NewFolderCommand}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- History (RF-FAV-02): off by default. Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsHistoryOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding History.CloseText}" Command="{Binding ToggleHistoryCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding History}" x:DataType="vm:HistoryViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <CheckBox IsChecked="{Binding Enabled}" Content="{Binding EnableText}" MinHeight="48" />
+                        <TextBlock Text="{Binding HelpText}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBox Text="{Binding Search}" PlaceholderText="{Binding SearchLabel}" IsVisible="{Binding Enabled}"
+                                 AutomationProperties.Name="{Binding SearchLabel}" MinHeight="48" />
+                        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <Button Grid.Column="0" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Left" MinHeight="48"
+                                                AutomationProperties.Name="{Binding OpenName}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Grid.Column="1" Content="{Binding DeleteText}" Command="{Binding DeleteCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding DeleteName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            <!-- Downloads (RF-NAV-08): a warning precedes opening an installer. Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsDownloadsOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Downloads.CloseText}" Command="{Binding ToggleDownloadsCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Downloads}" x:DataType="vm:DownloadsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DownloadItemViewModel">
+                                    <StackPanel Spacing="4" Margin="0,2">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Warning}" IsVisible="{Binding NeedsWarning}" TextWrapping="Wrap"
+                                                   FontSize="12"/>
+                                        <Button Content="{Binding AcceptText}" Command="{Binding AcceptWarningCommand}"
+                                                IsVisible="{Binding NeedsWarning}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                        <Button Content="{Binding OpenText}" Command="{Binding OpenCommand}"
+                                                IsVisible="{Binding CanOpen}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            <!-- Extensions (CU-04, RF-EXT-01..04, RF-EXT-10). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsExtensionsOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Extensions.CloseText}" Command="{Binding ToggleExtensionsCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Extensions}" x:DataType="vm:ExtensionsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                        <!-- What the package asks for, before anything is installed (RF-EXT-03). -->
+                        <Border IsVisible="{Binding IsReviewing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                CornerRadius="6" Padding="8">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding ReviewTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ReviewProblem}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ReviewProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock Text="{Binding ReviewNote}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ReviewNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock Text="{Binding ReviewAsksText}" IsVisible="{Binding CanConfirm}" />
+                                <ItemsControl ItemsSource="{Binding ReviewPermissions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmInstallCommand}" IsVisible="{Binding CanConfirm}"
+                                        MinHeight="48" HorizontalAlignment="Stretch" />
+                                <Button Content="{Binding CancelText}" Command="{Binding CancelReviewCommand}"
+                                        MinHeight="48" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding SuspendedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding NoneText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ExtensionItemViewModel">
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}" Padding="0,6">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding VersionText}" FontSize="12" />
+                                            <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" TextWrapping="Wrap" FontSize="12" />
+                                            <TextBlock Text="{Binding OriginText}" IsVisible="{Binding HasOrigin}" TextWrapping="Wrap" FontSize="12" />
+                                            <CheckBox IsChecked="{Binding Enabled}" Content="{Binding EnabledText}" MinHeight="48"
+                                                      AutomationProperties.Name="{Binding EnabledName}" />
+                                            <TextBlock Text="{Binding PermissionsLabel}" FontSize="12" FontWeight="SemiBold" />
+                                            <ItemsControl ItemsSource="{Binding Permissions}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="12" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel IsVisible="{Binding HasSiteAccess}" Spacing="4">
+                                                <TextBlock Text="{Binding AccessLabel}" FontSize="12" FontWeight="SemiBold" />
+                                                <ComboBox ItemsSource="{Binding AccessOptions}" SelectedIndex="{Binding AccessIndex}" MinHeight="48"
+                                                          HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding AccessLabel}" />
+                                                <TextBox Text="{Binding Sites}" PlaceholderText="{Binding SitesLabel}" IsVisible="{Binding IsSelectedSites}"
+                                                         AutomationProperties.Name="{Binding SitesLabel}" MinHeight="48" />
+                                                <Button Content="{Binding SitesSaveText}" Command="{Binding SaveSitesCommand}" IsVisible="{Binding IsSelectedSites}"
+                                                        MinHeight="48" />
+                                            </StackPanel>
+                                            <Button Content="{Binding UninstallText}" Command="{Binding UninstallCommand}" IsVisible="{Binding CanUninstall}"
+                                                    MinHeight="48" AutomationProperties.Name="{Binding UninstallName}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Pending extension updates that ask for new permissions (RF-EXT-12). -->
+                        <TextBlock Text="{Binding UpdatesTitle}" IsVisible="{Binding HasPendingUpdates}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding PendingUpdates}" IsVisible="{Binding HasPendingUpdates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PendingUpdateViewModel">
+                                    <Border BorderBrush="{DynamicResource SystemAccentColor}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,2">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Headline}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding NewPermissions}" IsVisible="{Binding HasNewPermissions}" TextWrapping="Wrap" FontSize="12" />
+                                            <Button Content="{Binding AcceptText}" Command="{Binding AcceptCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                            <Button Content="{Binding DismissText}" Command="{Binding DismissCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding CheckUpdatesText}" Command="{Binding CheckUpdatesCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+
+                        <Button Content="{Binding CatalogText}" Command="{Binding OpenCatalogCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                        <ItemsControl ItemsSource="{Binding CatalogItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CatalogItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding InstallText}" Command="{Binding InstallCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding InstallName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding InstallFileText}" Command="{Binding InstallFromFileCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+
+                        <CheckBox IsChecked="{Binding DeveloperMode}" Content="{Binding DeveloperModeText}" MinHeight="48" />
+                        <TextBlock Text="{Binding DeveloperHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Text="{Binding SamplesTitle}" IsVisible="{Binding HasSamples}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding SampleItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CatalogItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding InstallText}" Command="{Binding InstallCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding InstallName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{Binding BlockedTitle}" IsVisible="{Binding HasBlocked}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding BlockedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            </Panel>
+            </LayoutTransformControl>
+        </Panel>
+    </DockPanel>
 </UserControl>

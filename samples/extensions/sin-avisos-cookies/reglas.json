@@ -1,0 +1,11 @@
+[
+  { "id": 1, "priority": 1, "action": { "type": "block" },
+    "condition": { "requestDomains": ["cookielaw.org", "onetrust.com", "cookiepro.com", "cookiebot.com", "consensu.org", "didomi.io", "privacy-center.org",
+      "usercentrics.eu", "trustarc.com", "truste.com", "osano.com", "iubenda.com", "cookie-script.com", "termly.io", "consentmanager.net",
+      "cookiefirst.com", "cookieyes.com", "cookiehub.net", "civiccomputing.com", "evidon.com", "sourcepoint.com", "sp-prod.net", "quantcast.mgr.consensu.org",
+      "consent.cookiebot.com", "cdn.privacy-mgmt.com", "privacy-mgmt.com", "complianz.io", "axeptio.eu", "tarteaucitron.io"] } },
+  { "id": 2, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "||quantcast.com/choice^" } },
+  { "id": 3, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "/cookie-consent*.js" } },
+  { "id": 4, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "/cookieconsent.min.js|" } },
+  { "id": 5, "priority": 1, "action": { "type": "block" }, "condition": { "urlFilter": "/gdpr-cookie-notice^" } }
+]

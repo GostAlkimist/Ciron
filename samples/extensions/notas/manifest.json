@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Notas",
+  "version": "1.0.0",
+  "description": "Guarda notas y textos seleccionados. Todo queda en tu dispositivo, cifrado.",
+  "ciron": { "min_version": "0.1", "all_urls_reason": "Guarda el texto que selecciones en cualquier página." },
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["https://*/*"],
+  "background": { "service_worker": "fondo.js" },
+  "action": { "default_title": "Notas", "default_popup": "popup.html" }
+}

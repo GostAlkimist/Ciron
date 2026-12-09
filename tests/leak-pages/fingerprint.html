@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciron · prueba de huella (PV-06, PV-07)</title>
+<style>
+  body { font-family: sans-serif; margin: 12px; background: #0E0A10; color: #eee; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; background: #1b1420; padding: 8px; }
+  .hash { font-size: 20px; font-weight: bold; color: #FF1E50; }
+</style>
+</head>
+<body>
+<h1>Huella que ve un sitio</h1>
+<p>Compara el <b>resumen estable</b> entre dos equipos: debe ser igual. El bloque <code>noise</code> cambia en cada sesión de Ciron.</p>
+<p>Resumen estable: <span id="hash" class="hash">calculando…</span></p>
+<pre id="result">calculando…</pre>
+<script>
+'use strict';
+// Collects what any site can read with JavaScript. Runs in the page and in its iframes
+// (?frame=1). Nothing is sent anywhere: the page only shows the result.
+
+async function sha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function canvasData(win) {
+  const c = win.document.createElement('canvas');
+  c.width = 220; c.height = 40;
+  const ctx = c.getContext('2d');
+  ctx.textBaseline = 'top';
+  ctx.font = '16px Arial';
+  ctx.fillStyle = '#f60'; ctx.fillRect(100, 1, 62, 20);
+  ctx.fillStyle = '#069'; ctx.fillText('Ciron huella 🛡️', 2, 15);
+  ctx.fillStyle = 'rgba(102, 204, 0, 0.7)'; ctx.fillText('Ciron huella 🛡️', 4, 17);
+  return c.toDataURL();
+}
+
+function webgl(win) {
+  const c = win.document.createElement('canvas');
+  const gl = c.getContext('webgl');
+  if (!gl) { return null; }
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const pixels = new Uint8Array(4 * 4 * 4);
+  gl.clearColor(0.2, 0.4, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.readPixels(0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  return {
+    vendor: gl.getParameter(gl.VENDOR),
+    renderer: gl.getParameter(gl.RENDERER),
+    unmaskedVendor: info ? gl.getParameter(info.UNMASKED_VENDOR_WEBGL) : null,
+    unmaskedRenderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
+    pixels: Array.from(pixels).join(','),
+  };
+}
+
+async function audio(win) {
+  const Ctx = win.OfflineAudioContext || win.webkitOfflineAudioContext;
+  if (!Ctx) { return null; }
+  const ctx = new Ctx(1, 5000, 44100);
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle'; osc.frequency.value = 10000;
+  const comp = ctx.createDynamicsCompressor();
+  osc.connect(comp); comp.connect(ctx.destination); osc.start(0);
+  const buffer = await ctx.startRendering();
+  const data = buffer.getChannelData(0);
+  let sum = 0;
+  for (let i = 4500; i < 5000; i++) { sum += Math.abs(data[i]); }
+  return sum.toString();
+}
+
+async function uaData(win) {
+  const d = win.navigator.userAgentData;
+  if (!d) { return null; }
+  const high = await d.getHighEntropyValues(['platform', 'platformVersion', 'model', 'architecture', 'bitness', 'mobile', 'fullVersionList', 'uaFullVersion']);
+  return { brands: d.brands, platform: d.platform, mobile: d.mobile, json: JSON.stringify(d), high: high };
+}
+
+async function collect(win) {
+  const n = win.navigator;
+  const s = win.screen;
+  const stable = {
+    userAgent: n.userAgent,
+    platform: n.platform,
+    language: n.language,
+    languages: Array.from(n.languages || []),
+    hardwareConcurrency: n.hardwareConcurrency,
+    deviceMemory: n.deviceMemory,
+    maxTouchPoints: n.maxTouchPoints,
+    screen: { width: s.width, height: s.height, availWidth: s.availWidth, availHeight: s.availHeight, colorDepth: s.colorDepth },
+    devicePixelRatio: win.devicePixelRatio,
+    timeZone: new win.Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timezoneOffset: new win.Date(0).getTimezoneOffset(),
+    dateString: new win.Date(0).toString(),
+    webrtc: typeof win.RTCPeerConnection,
+    battery: typeof n.getBattery,
+    deviceMotion: typeof win.DeviceMotionEvent,
+    userAgentData: await uaData(win),
+    globalPrivacyControl: n.globalPrivacyControl,
+    nativeLook: win.Function.prototype.toString.call(Object.getOwnPropertyDescriptor(win.Navigator.prototype, 'hardwareConcurrency').get),
+  };
+  const gl = webgl(win);
+  const noise = { canvas: await sha256(canvasData(win)), webglPixels: gl ? await sha256(gl.pixels) : null, audio: await audio(win) };
+  if (gl) { delete gl.pixels; }
+  stable.webgl = gl;
+  return { stable: stable, noise: noise };
+}
+
+async function collectFrame(src, srcdoc) {
+  const frame = document.createElement('iframe');
+  frame.style.display = 'none';
+  if (srcdoc) { frame.srcdoc = '<!DOCTYPE html><p>srcdoc</p>'; } else { frame.src = src; }
+  const loaded = new Promise((resolve) => { frame.onload = resolve; });
+  document.body.appendChild(frame);
+  await loaded;
+  return collect(frame.contentWindow);
+}
+
+async function main() {
+  if (new URLSearchParams(location.search).has('frame')) { return; }
+  const top = await collect(window);
+  const frames = {
+    sameOrigin: await collectFrame(location.pathname + '?frame=1', false),
+    srcdoc: await collectFrame(null, true),
+  };
+  const framesMatch = Object.fromEntries(Object.entries(frames).map(([k, v]) =>
+    [k, JSON.stringify(v.stable) === JSON.stringify(top.stable)]));
+  const report = { stable: top.stable, noise: top.noise, framesMatchTop: framesMatch };
+  document.getElementById('result').textContent = JSON.stringify(report, null, 2);
+  document.getElementById('hash').textContent = (await sha256(JSON.stringify(top.stable))).slice(0, 16);
+  window.__cironFingerprint = report;
+}
+
+main().catch((e) => { document.getElementById('result').textContent = 'Error: ' + e; });
+</script>
+</body>
+</html>

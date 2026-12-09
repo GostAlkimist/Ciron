@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciron: prueba de persistencia (PV-09)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; line-height: 1.5; }
+  .ok { color: #0a7a2f; font-weight: bold; }
+  .bad { color: #b00020; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Prueba de persistencia (PV-09, RF-PES-03, RF-PES-02)</h1>
+<ol>
+  <li>Abre esta página: debe decir «Sin datos previos». La página guarda una marca.</li>
+  <li>Recarga: ahora debe decir que encontró la marca (es la misma pestaña).</li>
+  <li>Abre la página en <b>otra pestaña</b>: debe decir «Sin datos previos» (contenedores aislados).</li>
+  <li>Cierra Ciron por completo, ábrelo y vuelve a esta página: debe decir «Sin datos previos».</li>
+</ol>
+<p id="verdict">Probando…</p>
+<ul id="details"></ul>
+<script>
+(async function () {
+  const found = [];
+  const note = (text) => { const li = document.createElement('li'); li.textContent = text; document.getElementById('details').appendChild(li); };
+  const mark = 'ciron-pv09';
+
+  if (document.cookie.indexOf(mark) >= 0) { found.push('cookie'); }
+  try { if (localStorage.getItem(mark)) { found.push('localStorage'); } } catch (e) { note('localStorage no disponible'); }
+  try { if (sessionStorage.getItem(mark)) { found.push('sessionStorage'); } } catch (e) { /* ignored */ }
+
+  const idb = await new Promise((resolve) => {
+    try {
+      const open = indexedDB.open(mark, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('s');
+      open.onsuccess = () => {
+        const tx = open.result.transaction('s', 'readwrite');
+        const get = tx.objectStore('s').get('k');
+        get.onsuccess = () => { const had = get.result !== undefined; tx.objectStore('s').put(Date.now(), 'k'); resolve(had); };
+        get.onerror = () => resolve(false);
+      };
+      open.onerror = () => resolve(false);
+    } catch (e) { resolve(false); }
+  });
+  if (idb) { found.push('IndexedDB'); }
+
+  try {
+    if (window.caches) {
+      if (await caches.has(mark)) { found.push('Cache Storage'); }
+      await caches.open(mark);
+    }
+  } catch (e) { /* ignored */ }
+
+  try {
+    if (navigator.serviceWorker) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      if (registrations.length > 0) { found.push('service worker'); }
+    }
+  } catch (e) { /* ignored */ }
+
+  // Leave the mark for the next visit.
+  document.cookie = mark + '=1; max-age=31536000; path=/; Secure';
+  try { localStorage.setItem(mark, '1'); sessionStorage.setItem(mark, '1'); } catch (e) { /* ignored */ }
+
+  const verdict = document.getElementById('verdict');
+  verdict.textContent = found.length === 0 ? 'Sin datos previos' : 'Datos previos encontrados: ' + found.join(', ');
+  verdict.className = found.length === 0 ? 'ok' : 'bad';
+  window.__cironPersistence = found;
+})();
+</script>
+</body>
+</html>

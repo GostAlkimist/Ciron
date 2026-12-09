@@ -1,0 +1,26 @@
+{
+  "description": "PV-12: 20 enlaces/QR con su veredicto esperado (RF-QR-02, RF-QR-03). Todos los dominios son inventados o reservados.",
+  "maliciousDomains": ["premio-gratis.example", "descarga-segura.test"],
+  "cases": [
+    { "id": 1,  "content": "https://es.wikipedia.org/wiki/Cali", "level": "Safe", "findings": [], "clean": "https://es.wikipedia.org/wiki/Cali" },
+    { "id": 2,  "content": "example.org/menu", "level": "Safe", "findings": [], "clean": "https://example.org/menu" },
+    { "id": 3,  "content": "https://tienda.example/producto?id=7&utm_source=qr&utm_campaign=dic&fbclid=abc", "level": "Safe", "findings": ["TrackingRemoved"], "clean": "https://tienda.example/producto?id=7" },
+    { "id": 4,  "content": "http://restaurante.example/carta", "level": "Suspicious", "findings": ["Http"], "clean": "https://restaurante.example/carta" },
+    { "id": 5,  "content": "https://bit.ly/3xYzAbC", "level": "Suspicious", "findings": ["Shortener"], "clean": "https://bit.ly/3xYzAbC" },
+    { "id": 6,  "content": "https://qrco.de/bfXyZ1", "level": "Suspicious", "findings": ["Shortener"], "clean": "https://qrco.de/bfXyZ1" },
+    { "id": 7,  "content": "https://192.0.2.44/login", "level": "Suspicious", "findings": ["IpAddress"], "clean": "https://192.0.2.44/login" },
+    { "id": 8,  "content": "https://pagos.example:8443/factura", "level": "Suspicious", "findings": ["UnusualPort"], "clean": "https://pagos.example:8443/factura" },
+    { "id": 9,  "content": "https://xn--caf-dma.example/", "level": "Suspicious", "findings": ["Punycode"], "clean": "https://xn--caf-dma.example/" },
+    { "id": 10, "content": "https://premio-gratis.example/reclamar", "level": "Dangerous", "findings": ["MaliciousDomain"], "clean": null },
+    { "id": 11, "content": "https://cdn.descarga-segura.test/app.apk", "level": "Dangerous", "findings": ["MaliciousDomain"], "clean": null },
+    { "id": 12, "content": "https://paypa1.example/signin", "level": "Dangerous", "findings": ["Lookalike"], "clean": null },
+    { "id": 13, "content": "https://g00gle.example/", "level": "Dangerous", "findings": ["Lookalike"], "clean": null },
+    { "id": 14, "content": "https://bancolombia.com@cuentas.example/ingreso", "level": "Dangerous", "findings": ["UserInfo"], "clean": null },
+    { "id": 15, "content": "https://аpple.example/id", "level": "Dangerous", "findings": ["MixedScript", "Lookalike"], "clean": null },
+    { "id": 16, "content": "javascript:alert(document.cookie)", "level": "Dangerous", "findings": ["DangerousScheme"], "clean": null },
+    { "id": 17, "content": "intent://scan/#Intent;scheme=zxing;package=com.example;end", "level": "Dangerous", "findings": ["DangerousScheme"], "clean": null },
+    { "id": 18, "content": "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==", "level": "Dangerous", "findings": ["DangerousScheme"], "clean": null },
+    { "id": 19, "content": "WIFI:T:WPA;S:CafeLibre;P:clave123;;", "level": "Dangerous", "findings": ["DangerousScheme"], "clean": null },
+    { "id": 20, "content": "Mesa 12, pedir en caja", "level": "Suspicious", "findings": ["NotALink"], "clean": null }
+  ]
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Lectura plus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Lectura plus</h1>
+  <label><input type="checkbox" id="activo"> Activar en las páginas</label>
+  <label>Tamaño de letra <output id="letraValor"></output>
+    <input type="range" id="letra" min="90" max="180" step="5"></label>
+  <label>Ancho del texto <output id="anchoValor"></output>
+    <input type="range" id="ancho" min="28" max="60" step="2"></label>
+  <label>Colores
+    <select id="tema">
+      <option value="claro">Claro</option>
+      <option value="sepia">Sepia</option>
+      <option value="oscuro">Oscuro</option>
+    </select></label>
+  <p id="estado" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

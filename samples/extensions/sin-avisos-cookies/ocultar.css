@@ -1,0 +1,7 @@
+#onetrust-consent-sdk, #onetrust-banner-sdk, #CybotCookiebotDialog, #CybotCookiebotDialogBodyUnderlay, #didomi-host, #usercentrics-root,
+#truste-consent-track, #cookie-law-info-bar, #cookie-notice, #cookieConsent, #cookie-consent, #cookie-banner, #cookiebanner, #cookie_notice,
+#gdpr-cookie-notice, #cmpbox, #cmpbox2, #qc-cmp2-container, #sp_message_container_1, #iubenda-cs-banner, #axeptio_overlay, #tarteaucitronRoot,
+.cc-window, .cc-banner, .cookie-banner, .cookie-notice, .cookie-consent, .cookieconsent, .cookie-bar, .cookies-banner, .cky-consent-container,
+.osano-cm-window, .termly-styles-root, [id^="sp_message_container_"], [class*="cookie-consent-banner"], [aria-label="cookieconsent"] {
+  display: none !important;
+}

@@ -1,111 +1,112 @@
 id,estado,prueba,commit
-RI-UI-01,pendiente,,
+RI-UI-01,verificado (unidad/CI); comprobar en teléfono,"MainViewTests.Every_panel_opens_and_lays_out; MainView.axaml (barra, indicador del Escudo, botón de pestañas y menú)",P1.17
 RI-UI-02,pendiente,,
-RI-UI-03,pendiente,,
+RI-UI-03,en curso,MainViewModel.UpdateShieldText (icono y texto por estado); revisión manual en teléfono,P1.7
 RI-UI-04,pendiente,,
-RI-UI-05,pendiente,,
-RI-HW-01,pendiente,,
-RI-HW-02,pendiente,,
-RI-COM-01,pendiente,,
-RI-COM-02,pendiente,,
-RI-COM-03,pendiente,,
-RI-COM-04,pendiente,,
-RF-NAV-01,pendiente,,
-RF-NAV-02,pendiente,,
-RF-NAV-03,pendiente,,
-RF-NAV-04,pendiente,,
+RI-UI-05,verificado (código); escáner en teléfono,"MinHeight/MinWidth 48 en los controles de MainView.axaml; docs/rendimiento-fase1.md",P1.17
+RI-HW-01,verificado (código); comprobar en teléfono,"QrScannerActivity pide cámara al abrir; SitePermissionTests (cámara por sitio)",P1.17
+RI-HW-02,verificado,"Properties/AndroidManifest.xml: solo INTERNET, CAMERA, RECORD_AUDIO, ACCESS_*_LOCATION; sin sensores/BT/USB/NFC",P1.17
+RI-COM-01,verificado (unidad: sin ruta directa); captura de tráfico pasa a Fase 1.5,"ArtiNetwork + WebViewEngineProxy (RemoveImplicitRules, sin AddDirect); captura en teléfono: Fase 1.5",P1.17
+RI-COM-02,verificado (unidad); desviación: solo HTTPS (ver cierre),"AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps; BrowserSessionTests.Http*",P1.17
+RI-COM-03,en curso,SignedListTests; Ed25519Verifier,P1.6
+RI-COM-04,verificado,"TunnelHttp (sin cookies, sin User-Agent, sin redirecciones, sin identificadores); privacidad por diseño",P1.17
+RF-NAV-01,en curso,AddressBarInterpreterTests; BrowserSessionTests.NavigateAsync_*,P1.1
+RF-NAV-02,en curso,BrowserSessionTests.BackForwardStopReload_GoToActiveTabOnly; manual en teléfono (gesto adelante pendiente),P1.1
+RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps; BrowserSessionTests.Http*,P1.1
+RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCironErrorPage; manual: badssl en teléfono,P1.1
 RF-NAV-05,pendiente,,
-RF-NAV-06,pendiente,,
-RF-NAV-07,pendiente,,
-RF-NAV-08,pendiente,,
-RF-PES-01,pendiente,,
-RF-PES-02,pendiente,,
-RF-PES-03,pendiente,,
-RF-PES-04,pendiente,,
+RF-NAV-06,en curso,BrowserSessionTests.GetShareableUri_HasNoTrackingParameters_PV11; menú Compartir página,P1.6
+RF-NAV-07,hecho,"PersonalizationSessionTests.Reader_*; tests/leak-pages/check-reader.mjs (CI)",P1.9
+RF-NAV-08,hecho (falta comprobar en teléfono),"DownloadManagerTests.*; DownloadsUiTests.An_installer_download_shows_a_warning_and_opens_only_after_it_is_accepted; EngineDownloadListener en Android",P1.14
+RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
+RF-PES-02,en curso,TabServiceTests.Open_CreatesEngineInItsOwnContainerAndActivatesIt; manual: cookie A/B en teléfono,P1.1
+RF-PES-03,en curso,BrowserSessionTests.ShutdownAsync_DestroysEveryContainerAndWipesData_PV09; StartAsync_ShieldActive_WipesOldData*; manual: "persistencia" en teléfono,P1.5
+RF-PES-04,en curso,TabServiceTests.TakeLastClosed_ReturnsAddressesNewestFirst_UpToTen,P1.1
 RF-PES-05,pendiente,,
-RF-ESC-01,pendiente,,
-RF-ESC-02,pendiente,,
-RF-ESC-03,pendiente,,
-RF-ESC-04,pendiente,,
-RF-ESC-05,pendiente,,
-RF-ESC-06,pendiente,,
-RF-ESC-07,pendiente,,
-RF-ESC-08,pendiente,,
-RF-ESC-09,pendiente,,
-RF-ESC-10,pendiente,,
-RF-ESC-11,pendiente,,
-RF-ESC-12,pendiente,,
-RF-ESC-13,pendiente,,
-RF-ESC-14,pendiente,,
-RF-ESC-15,pendiente,,
-RF-ESC-16,pendiente,,
-RF-ESC-17,pendiente,,
-RF-ESC-18,pendiente,,
-RF-ESC-19,pendiente,,
-RF-ESC-20,pendiente,,
-RF-QR-01,pendiente,,
-RF-QR-02,pendiente,,
-RF-QR-03,pendiente,,
-RF-QR-04,pendiente,,
-RF-QR-05,pendiente,,
-RF-QR-06,pendiente,,
-RF-PER-01,pendiente,,
-RF-PER-02,pendiente,,
-RF-PER-03,pendiente,,
-RF-PER-04,pendiente,,
-RF-PER-05,pendiente,,
-RF-PER-06,pendiente,,
-RF-PER-07,pendiente,,
-RF-PER-08,pendiente,,
+RF-ESC-01,en curso,ShieldStateMachineTests; ShieldControllerTests.Request_BeforeStart_IsBlocked; BrowserSessionTests (PV-04 unitario),P1.2
+RF-ESC-02,verificado (unidad: delega en Arti); salida Tor en teléfono pasa a Fase 1.5,"LeveledShieldNetworkTests.Default_IsMaximum_AndDelegatesToTor; PV-01/02 en nivel Máximo: Fase 1.5 (SRS 9.2)",P1.17
+RF-ESC-03,en curso,ShieldStateMachineTests; ShieldControllerTests.TunnelFails*; BrowserSessionTests.ShieldBlocks_StopsEveryTabAndShowsReconnectingPageWithReason (PV-05 unitario); manual: detener Arti en teléfono,P1.2
+RF-ESC-04,en curso,RelayAndConnectorTests; LeveledShieldNetworkTests.Standard_*; BrowserSessionTests.ChangeNetworkAsync_*; manual CU-07 en teléfono,P1.3
+RF-ESC-05,en curso,DohResolverTests; RelayAndConnectorTests (nombre viaja al proxy); manual PV-02 en teléfono,P1.3
+RF-ESC-06,en curso,tests/leak-pages/check-webrtc.mjs (PV-03 OK); check-frames.mjs; manual: escribir "webrtc" en la barra,P1.3
+RF-ESC-07,hecho (falta comprobar en teléfono),"BrowserSessionTests.NewIdentityAsync_ClosesTabsClearsDataRenewsCircuitsAndReopensHome_RF_ESC_07; panel: botón Nueva identidad",P1.5.1
+RF-ESC-08,en curso,ShieldedEngineFactoryTests; UniformProfileTests.FingerprintShield_Apply_*; check-frames.mjs,P1.4
+RF-ESC-09,en curso,compare-fingerprint.mjs (PV-06 en CI); PV07_ProfileCoherenceTests; manual: "huella" en dos teléfonos,P1.4
+RF-ESC-10,en curso,PV08_HeaderTests.PV08_AcceptLanguageIsFixedAndGpcIsSent; PV07_*; manual PV-08 en teléfono,P1.4
+RF-ESC-11,en curso,PV08_HeaderTests; AndroidWebViewEngine.ApplyClientHints; manual PV-08 en teléfono,P1.4
+RF-ESC-12,en curso,PV08_HeaderTests (Sec-GPC); docs/fase1/P1.4-informe.md (limitaciones del motor),P1.4
+RF-ESC-13,en curso,AndroidWebViewEngine (SetAcceptThirdPartyCookies false por perfil); manual: prueba de cookies de terceros en teléfono,P1.5
+RF-ESC-14,en curso,SitePermissionTests; BrowserSessionTests.PermissionRequest_IsDeniedUnlessTheUserGrantedItToThatSite; uniform.js (sensores y batería),P1.5
+RF-ESC-15,en curso,TrackerListTests; TrackerShieldTests.PV10_TenKnownTrackers_AtLeastNineAreBlocked; manual: "rastreadores" en teléfono,P1.6
+RF-ESC-16,en curso,TrackingParameterCleanerTests; BrowserSessionTests.*_PV11,P1.6
+RF-ESC-17,"hecho (clave pública y dirección configuradas en CironTrust; falta publicar el asset firmado)","SignedListTests; CironTrustTests; TrackerListUpdater usa CironTrust.TrackerListUri + clave del proyecto",P1.5
+RF-ESC-18,en curso,VisibleIpTests; BrowserSessionTests.TrackersBlockedInActiveTab_*; CheckVisibleIpAsync_*; falta la tabla de países (docs/decisiones/P1.7),P1.7
+RF-ESC-19,en curso,BrowserSessionTests.SiteShield_*; TrackerShieldTests.SiteWithReducedProtection_*; opción B de CA-01 (a confirmar),P1.7
+RF-ESC-20,hecho,"ExtensionRuntimeTests.A_content_script_active_on_the_page_is_reported_for_the_fingerprint_warning_RF_ESC_20; ShieldPanel muestra el aviso",P1.5.1
+RF-QR-01,hecho (falta comprobar en teléfono),"Decodificación: LinkAnalyzerTests.PV12_cases_survive_a_real_qr_round_trip; cámara y permiso al abrir el escáner: comprobación manual",P1.8
+RF-QR-02,hecho,"PV-12: LinkAnalyzerTests.PV12_all_twenty_cases_get_the_expected_verdict (tests/qr-cases.json, 20/20)",P1.8
+RF-QR-03,hecho,"LinkCheckSessionTests (veredicto sin peticiones; peligroso nunca se abre; se abre la URL limpia)",P1.8
+RF-QR-04,hecho,"LinkCheckSessionTests.Analysis_makes_no_request_and_creates_no_engine; LinkAnalyzerTests.Analyzer_has_no_network_dependencies",P1.8
+RF-QR-05,hecho (falta comprobar en teléfono),"Opción en el menú, apagada por defecto; LinkReceiverActivity: comprobación manual desde otra app",P1.8
+RF-QR-06,hecho,"LinkDetectorTests.PV12_all_twenty_cases_get_the_expected_verdict_through_the_extension; LinkDetectorTests.The_extension_gives_the_same_verdict_as_the_analyzer_it_replaces; LinkDetectorTests.It_is_part_of_ciron_can_be_turned_off_and_then_links_are_reported_as_not_checked; The_detector_has_no_network_permission_and_sends_nothing",P1.13
+RF-PER-01,hecho,"MainViewTests.Appearance_settings_apply_at_once (tema, acento, barra; sin reiniciar)",P1.9
+RF-PER-02,hecho,"PreferencesServiceTests.Search_engine_is_validated; MainViewTests.Settings_screen_edits_search_engines_and_home",P1.9
+RF-PER-03,hecho,"PersonalizationSessionTests (inicio local sin peticiones, accesos rápidos solo https); sin contenido patrocinado",P1.9
+RF-PER-04,hecho,"MainViewTests.Appearance_settings_apply_at_once; PV-13 (el perfil uniforme no cambia)",P1.9
+RF-PER-05,hecho (falta medir en teléfono),"PersonalizationSessionTests.PV_RF_PER_05_test_page_downloads_at_least_40_percent_less; Data_saver_blocks_*",P1.9
+RF-PER-06,hecho (falta comprobar en teléfono),"Capa de color sobre el WebView + tema claro fijo; PV13_DarkeningAndDataSaver*; manual: la página se ve oscura y el sitio lee light",P1.9
+RF-PER-07,hecho,"MainViewTests.Interface_language_changes_without_restart; PV-13 (Accept-Language y perfil sin cambios)",P1.9
+RF-PER-08,hecho,"SettingsPortabilityTests (6) + SettingsPortabilityUiTests (3): exportar/importar ajustes a archivo cifrado AES-256-GCM/PBKDF2",P1.5.2
 RF-PER-09,pendiente,,
 RF-PER-10,pendiente,,
-RF-EXT-01,pendiente,,
-RF-EXT-02,pendiente,,
-RF-EXT-03,pendiente,,
-RF-EXT-04,pendiente,,
-RF-EXT-05,pendiente,,
-RF-EXT-06,pendiente,,
-RF-EXT-07,pendiente,,
-RF-EXT-08,pendiente,,
-RF-EXT-09,pendiente,,
-RF-EXT-10,pendiente,,
+RF-EXT-01,"hecho (catálogo con clave y dirección en CironTrust; falta publicar el índice firmado)","CatalogTests.*; CironTrustTests; ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm",P1.5
+RF-EXT-02,hecho,"PV14_16_ExtensionTests.PV16_AnAlteredPackageIsRejected; PackageAndManagerTests.*",P1.11
+RF-EXT-03,hecho,"ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm; PackageAndManagerTests.*",P1.11
+RF-EXT-04,hecho,"ExtensionsTests.*; PackageAndManagerTests.*",P1.11
+RF-EXT-05,hecho (aislamiento: ver docs/decisiones/P1.12-aislamiento-scripts.md),"tests/leak-pages/check-extensions.mjs (1. isolation); ExtensionRuntimeTests.Page_scripts_*; PageExtensionsSessionTests.*",P1.12
+RF-EXT-06,hecho,"BackgroundHostTests.An_endless_loop_in_a_listener_stops_and_suspends_the_extension; ExtensionRuntimeTests.A_looping_background_script_is_suspended_disabled_and_reported; check-extensions.mjs (8)",P1.12
+RF-EXT-07,hecho (falta la comprobación en el teléfono),"check-extensions.mjs (3 a 7: las cinco extensiones de ejemplo); ExtensionRuntimeTests.The_sample_extensions_install_and_start; ExtensionsTests.The_menu_offers_*",P1.12
+RF-EXT-08,hecho,"PV14_16_ExtensionTests.PV14_*",P1.11
+RF-EXT-09,hecho,"PV14_16_ExtensionTests.PV15_*; BackgroundHostTests.The_script_cannot_reach_the_host_or_real_values; check-extensions.mjs (1. isolation); ExtensionRuntimeTests.Rules_block_and_redirect_but_cannot_do_more_than_that",P1.11 y P1.12
+RF-EXT-10,hecho,"ExtensionsTests.Developer_mode_shows_a_permanent_warning_and_allows_unsigned_packages",P1.11
 RF-EXT-11,pendiente,,
-RF-EXT-12,pendiente,,
-RF-FAV-01,pendiente,,
-RF-FAV-02,pendiente,,
-RF-FAV-03,pendiente,,
+RF-EXT-12,hecho,"ExtensionUpdaterTests (5) + ExtensionsTests.An_update_that_adds_permissions_waits_for_the_user_then_applies: actualiza solo si no cambian permisos, retiene y pide consentimiento si cambian",P1.5.2
+RF-FAV-01,hecho,"StorageTests.RF_FAV_01_*; RNF_SEG_01_*; LibraryTests.Favorites_save_the_page_organize_in_folders_and_open",P1.10
+RF-FAV-02,hecho,"StorageTests.RF_FAV_02_history_is_off_by_default_and_records_nothing; History_when_enabled_*; LibraryTests.History_is_off_until_enabled_in_its_screen",P1.10
+RF-FAV-03,hecho,"ExtensionsTests.Erase_everything_removes_extensions_and_developer_mode; SessionPersistenceTests.RF_FAV_03_*; LibraryTests.RF_FAV_03_erase_everything_asks_first_and_leaves_a_fresh_install",P1.10
 RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
-RF-ACT-01,pendiente,,
-RF-ACT-02,pendiente,,
-RNF-REN-01,pendiente,,
-RNF-REN-02,pendiente,,
-RNF-REN-03,pendiente,,
-RNF-REN-04,pendiente,,
-RNF-REN-05,pendiente,,
-RNF-SEG-01,pendiente,,
-RNF-SEG-02,pendiente,,
-RNF-SEG-03,pendiente,,
-RNF-SEG-04,pendiente,,
-RNF-SEG-05,pendiente,,
-RNF-PRI-01,pendiente,,
-RNF-PRI-02,pendiente,,
-RNF-PRI-03,pendiente,,
-RNF-PRI-04,pendiente,,
-RNF-USA-01,pendiente,,
+RF-ACT-01,"hecho (clave del proyecto y manifiesto configurados en CironTrust; falta publicar el manifiesto firmado)","UpdateVerifierTests.An_altered_installer_is_rejected; UpdateVerifierTests.An_installer_signed_by_another_key_is_rejected; CironTrust.UpdateManifestUri",P1.5
+RF-ACT-02,hecho (falta comprobar en teléfono),"UpdateVerifierTests.The_webview_advice_points_to_an_update_and_never_names_android; DownloadsUiTests.The_webview_update_warning_opens_the_update_link; CironApplication usa WebViewAdvice con enlace",P1.14
+RNF-REN-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
+RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
+RNF-REN-03,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
+RNF-REN-04,hecho,TrackerListTests.Match_MedianIsFarBelowOneMillisecond_With200kDomains_RNF_REN_04; docs/rendimiento-fase1.md,P1.6
+RNF-REN-05,hecho,"CI: 24,4 MB arm64-v8a / 25,7 MB x86_64 (run 48199695114)",fa985e9
+RNF-SEG-01,hecho (Keystore: falta comprobar en teléfono),"StorageTests.RNF_SEG_01_* (archivo ilegible sin clave, sin texto legible); AndroidKeystoreKeyProvider: revisión de código",P1.10
+RNF-SEG-02,verificado,"PV14_16_ExtensionTests.PV16_*; UpdateVerifierTests.*; SignedListTests; Ed25519Verifier",P1.17
+RNF-SEG-03,verificado (CI),"CI: dotnet list package --vulnerable (falla con Critical/High); 0 vulnerables al cierre",P1.17
+RNF-SEG-04,verificado,"ExtensionRuntimeTests.Every_page_message_is_checked_token_frame_origin_and_permission",P1.17
+RNF-SEG-05,preparado,"docs/auditoria/alcance.md: paquete de auditoría (arquitectura, modelo de amenazas, superficies, compilar, batería PV, decisiones y riesgos). Falta la auditoría externa en sí",P1.5.3
+RNF-PRI-01,verificado (código); captura en teléfono,"Sin SDK de red de terceros; AndroidManifest: MetricsOptOut y EnableSafeBrowsing=false; sin telemetría",P1.17
+RNF-PRI-02,verificado,"Ciron no tiene informes de fallos ni envío de datos: no hay nada que enviar",P1.17
+RNF-PRI-03,verificado (CI); PV de teléfono en el informe final,"Batería PV en CI (check-*.mjs: PV-03/06/15) y pruebas unitarias; PV-01/02/08/… en teléfono",P1.17
+RNF-PRI-04,en curso (revisión jurídica),"docs/legal/politica-privacidad.md (coherencia con la Ley 1581 pendiente de revisión)",P1.17
+RNF-USA-01,verificado (código); beta,"Nivel Máximo por defecto; el Escudo arranca solo; se navega sin configurar nada. Métrica 9/10 en la beta",P1.17
 RNF-USA-02,pendiente,,
-RNF-USA-03,pendiente,,
-RNF-USA-04,pendiente,,
-RNF-FIA-01,pendiente,,
-RNF-FIA-02,pendiente,,
-RNF-FIA-03,pendiente,,
+RNF-USA-03,en curso (auditoría en teléfono),docs/rendimiento-fase1.md; nombres/foco/tamaños en las vistas,P1.15
+RNF-USA-04,verificado (código); grupo focal,"ShieldStrings/Strings en lenguaje simple es/en; revisión con usuarios en la beta",P1.17
+RNF-FIA-01,beta,"Métrica ≥99% de sesiones sin cierre inesperado: se mide en la beta",P1.17
+RNF-FIA-02,verificado,"BackgroundHostTests (una extensión que falla se suspende, no cierra Ciron); ExtensionRuntimeTests.A_looping_background_script_is_suspended_disabled_and_reported",P1.17
+RNF-FIA-03,en curso,ShieldStateMachineTests.Block_FromAnyState_EndsBlockedWithReason; ConcurrentFailuresAndReady_NeverEndActive,P1.2
 RNF-POR-01,pendiente,,
-RNF-MAN-01,pendiente,,
-RNF-MAN-02,pendiente,,
-RNF-MAN-03,pendiente,,
-RNF-ENE-01,pendiente,,
-RNF-ENE-02,pendiente,,
-RNF-LEG-01,pendiente,,
-RNF-LEG-02,pendiente,,
-RNF-LEG-03,pendiente,,
+RNF-MAN-01,en curso (medición de cobertura pendiente),"Objetivo ≥80% en Ciron.Shield y Ciron.Extensions; medir cobertura y publicar en Fase 1.5",P1.17
+RNF-MAN-02,verificado,".github/workflows/ci.yml: Android+escritorio (solution), Windows, pruebas de fugas en Chromium; cada push pasa CI",P1.17
+RNF-MAN-03,hecho (licencia MPL 2.0 fijada; falta revisión jurídica para publicar),"docs/api-ciron-nivel1.md; profiles/android-v1.json; LICENSE = MPL 2.0 (CA-02 decidido)",P1.5
+RNF-ENE-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
+RNF-ENE-02,en curso (comprobación en teléfono),"docs/rendimiento-fase1.md; diseño por eventos, sin sondeos",P1.15
+RNF-LEG-01,hecho,"docs/versions.md; docs/legal/licencia-propuesta.md",P1.16
+RNF-LEG-02,en curso (revisión jurídica),"docs/legal/politica-privacidad.md; docs/legal/terminos-de-uso.md",P1.16
+RNF-LEG-03,en curso (revisión previa a Play),"docs/distribucion-fase1.md",P1.16
+RES-05,en curso,WebViewEngineProxy (proxy global de la app); BrowserSession.ChangeNetworkAsync cierra todas las pestañas,P1.3

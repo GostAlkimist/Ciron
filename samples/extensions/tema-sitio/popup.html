@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tema de sitio</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Tema de sitio</h1>
+  <p id="sitio"></p>
+  <fieldset id="opciones" hidden>
+    <legend>Colores para este sitio</legend>
+    <label><input type="radio" name="tema" value=""> Los del sitio</label>
+    <label><input type="radio" name="tema" value="sepia"> Sepia</label>
+    <label><input type="radio" name="tema" value="oscuro"> Oscuro</label>
+    <label><input type="radio" name="tema" value="contraste"> Alto contraste</label>
+  </fieldset>
+  <p id="estado" role="status"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

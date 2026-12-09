@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Go" xml:space="preserve"><value>Go</value></data>
+  <data name="Go_Name" xml:space="preserve"><value>Go to the address</value></data>
+  <data name="Shield_Inactive" xml:space="preserve"><value>Shield inactive</value></data>
+  <data name="Shield_Connecting" xml:space="preserve"><value>Shield connecting to {0}… {1} s</value></data>
+  <data name="Shield_Active" xml:space="preserve"><value>Shield active: {0} (ready in {1:0.0} s)</value></data>
+  <data name="Shield_Blocked" xml:space="preserve"><value>Shield blocked: {0} Browsing is stopped.</value></data>
+  <data name="Nav_Loaded" xml:space="preserve"><value>Page loaded</value></data>
+  <data name="Nav_Failed" xml:space="preserve"><value>The page could not load: {0}</value></data>
+  <data name="Desktop_NoEngine" xml:space="preserve"><value>The desktop web engine arrives in Fase 2. This test build only browses on Android.</value></data>
+  <data name="Start_Failed" xml:space="preserve"><value>Ciron could not start the protected connection. Browsing is stopped.</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Tabs" xml:space="preserve"><value>Tabs</value></data>
+  <data name="Tabs_Count" xml:space="preserve"><value>Open tabs: {0}</value></data>
+  <data name="Tab_New" xml:space="preserve"><value>New tab</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Tab_Reopen" xml:space="preserve"><value>Reopen closed tab</value></data>
+  <data name="Tab_Untitled" xml:space="preserve"><value>New tab</value></data>
+  <data name="Tabs_Done" xml:space="preserve"><value>Back to the page</value></data>
+  <data name="Address_Watermark" xml:space="preserve"><value>Search or type an address</value></data>
+  <data name="Address_Invalid" xml:space="preserve"><value>That cannot be opened in Ciron.</value></data>
+  <data name="Shield_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Net_Open" xml:space="preserve"><value>Shield network</value></data>
+  <data name="Net_Title" xml:space="preserve"><value>Shield network</value></data>
+  <data name="Net_Level_Maximum" xml:space="preserve"><value>Maximum: Tor</value></data>
+  <data name="Net_Level_Maximum_Help" xml:space="preserve"><value>All traffic goes through the Tor network. Sites do not see your IP address. It is slower.</value></data>
+  <data name="Net_Level_Standard" xml:space="preserve"><value>Standard: own proxy</value></data>
+  <data name="Net_Level_Standard_Help" xml:space="preserve"><value>All traffic goes through your proxy. Sites see the proxy IP address.</value></data>
+  <data name="Net_Level_Reduced" xml:space="preserve"><value>Reduced: direct connection</value></data>
+  <data name="Net_Level_Reduced_Help" xml:space="preserve"><value>Sites see your real IP address. The other protections stay on and names are resolved with encrypted DNS.</value></data>
+  <data name="Net_Reduced_Confirm" xml:space="preserve"><value>I understand that sites will see my real IP address</value></data>
+  <data name="Net_Proxy_Socks5" xml:space="preserve"><value>SOCKS5</value></data>
+  <data name="Net_Proxy_Http" xml:space="preserve"><value>HTTP</value></data>
+  <data name="Net_Proxy_Host" xml:space="preserve"><value>Proxy address</value></data>
+  <data name="Net_Proxy_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Net_Proxy_User" xml:space="preserve"><value>User (optional)</value></data>
+  <data name="Net_Proxy_Password" xml:space="preserve"><value>Password (optional)</value></data>
+  <data name="Net_Test" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Net_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Net_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Net_Status_Invalid" xml:space="preserve"><value>Check the proxy address and port.</value></data>
+  <data name="Net_Status_Testing" xml:space="preserve"><value>Testing the proxy…</value></data>
+  <data name="Net_Status_Test_Ok" xml:space="preserve"><value>The proxy works.</value></data>
+  <data name="Net_Status_Test_Failed" xml:space="preserve"><value>The proxy does not work: {0}</value></data>
+  <data name="Net_Status_Confirm_Needed" xml:space="preserve"><value>Tick the box to confirm the Reduced level.</value></data>
+  <data name="Net_Change_Warning" xml:space="preserve"><value>Changing the network closes every tab and deletes their data.</value></data>
+  <data name="Net_Not_Saved" xml:space="preserve"><value>For now this choice lasts until Ciron is closed.</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Menu</value></data>
+  <data name="Menu_Share" xml:space="preserve"><value>Share page</value></data>
+  <data name="Menu_Close" xml:space="preserve"><value>Close menu</value></data>
+  <data name="Share_Nothing" xml:space="preserve"><value>There is no page to share.</value></data>
+  <data name="Shield_Reduced" xml:space="preserve"><value>Shield reduced: {0}</value></data>
+  <data name="Shield_Reduced_Site" xml:space="preserve"><value>Shield reduced on this site</value></data>
+  <data name="Shield_Indicator_Name" xml:space="preserve"><value>Shield status: {0}. Tap to see the summary.</value></data>
+  <data name="Panel_Title" xml:space="preserve"><value>Shield summary</value></data>
+  <data name="Panel_Level" xml:space="preserve"><value>Level: {0}</value></data>
+  <data name="Panel_Level_Maximum" xml:space="preserve"><value>Maximum (Tor network)</value></data>
+  <data name="Panel_Level_Standard" xml:space="preserve"><value>Standard (your proxy)</value></data>
+  <data name="Panel_Level_Reduced" xml:space="preserve"><value>Reduced (direct connection)</value></data>
+  <data name="Panel_Trackers" xml:space="preserve"><value>Trackers blocked on this page: {0}</value></data>
+  <data name="Panel_Ip_Check" xml:space="preserve"><value>See which address sites see</value></data>
+  <data name="Panel_Ip_Checking" xml:space="preserve"><value>Asking through the Shield…</value></data>
+  <data name="Panel_Ip_Result" xml:space="preserve"><value>Sites see the address {0}.</value></data>
+  <data name="Panel_Ip_Tor" xml:space="preserve"><value>It is a Tor network exit.</value></data>
+  <data name="Panel_Ip_NotTor" xml:space="preserve"><value>It is not a Tor network exit.</value></data>
+  <data name="Panel_Ip_Country" xml:space="preserve"><value>Country: {0}.</value></data>
+  <data name="Panel_Ip_Country_Unknown" xml:space="preserve"><value>Country: not available in this version.</value></data>
+  <data name="Panel_Ip_Failed" xml:space="preserve"><value>Could not ask. Try again when the Shield is active.</value></data>
+  <data name="Panel_Site" xml:space="preserve"><value>This site: {0}</value></data>
+  <data name="Panel_NoSite" xml:space="preserve"><value>Open a page to see the site settings.</value></data>
+  <data name="Panel_Site_BlockTrackers" xml:space="preserve"><value>Block trackers on this site</value></data>
+  <data name="Panel_Site_BlockTrackers_Help" xml:space="preserve"><value>Turn it off only if the site does not work. Other sites do not change, and neither does the network.</value></data>
+  <data name="Panel_Site_Location" xml:space="preserve"><value>Allow location</value></data>
+  <data name="Panel_Site_Camera" xml:space="preserve"><value>Allow camera</value></data>
+  <data name="Panel_Site_Microphone" xml:space="preserve"><value>Allow microphone</value></data>
+  <data name="Panel_Site_Permissions_Help" xml:space="preserve"><value>Everything is blocked by default. What you allow applies to this site only.</value></data>
+  <data name="Panel_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Menu_ScanQr" xml:space="preserve"><value>Scan QR code</value></data>
+  <data name="Menu_CheckLink" xml:space="preserve"><value>Check the typed address</value></data>
+  <data name="Menu_ExternalLinks" xml:space="preserve"><value>Check links opened from other apps</value></data>
+  <data name="Link_Title" xml:space="preserve"><value>Link check</value></data>
+  <data name="Link_Safe" xml:space="preserve"><value>Safe</value></data>
+  <data name="Link_Suspicious" xml:space="preserve"><value>Suspicious</value></data>
+  <data name="Link_Dangerous" xml:space="preserve"><value>Dangerous</value></data>
+  <data name="Link_Open" xml:space="preserve"><value>Open in a new tab</value></data>
+  <data name="Link_OpenAnyway" xml:space="preserve"><value>Open anyway</value></data>
+  <data name="Link_Cancel" xml:space="preserve"><value>Do not open</value></data>
+  <data name="Link_CleanLabel" xml:space="preserve"><value>Address that would open</value></data>
+  <data name="Link_OriginalLabel" xml:space="preserve"><value>Content received</value></data>
+  <data name="Link_NothingFound" xml:space="preserve"><value>Nothing suspicious was found in the address.</value></data>
+  <data name="Link_Blocked" xml:space="preserve"><value>Ciron does not open this link.</value></data>
+  <data name="Link_LocalNote" xml:space="preserve"><value>The check ran on your device: the address was not sent to any server.</value></data>
+  <data name="Link_ShieldNotReady" xml:space="preserve"><value>The Shield is not active yet. Wait until it connects to open the link.</value></data>
+  <data name="Qr_Hint" xml:space="preserve"><value>Point the camera at the QR code</value></data>
+  <data name="Qr_NoCamera" xml:space="preserve"><value>Scanning needs the camera permission.</value></data>
+  <data name="Qr_Close" xml:space="preserve"><value>Close scanner</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Menu_Reader" xml:space="preserve"><value>Reader mode</value></data>
+  <data name="Reader_None" xml:space="preserve"><value>This page has no article to show in reader mode.</value></data>
+  <data name="Set_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Set_Close" xml:space="preserve"><value>Close settings</value></data>
+  <data name="Set_Note" xml:space="preserve"><value>These settings only change how Ciron looks and behaves. Sites do not see them.</value></data>
+  <data name="Set_Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Set_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Set_Theme_System" xml:space="preserve"><value>Follow the system</value></data>
+  <data name="Set_Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Set_Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Set_Accent" xml:space="preserve"><value>Accent colour</value></data>
+  <data name="Set_Accent_Crimson" xml:space="preserve"><value>Crimson</value></data>
+  <data name="Set_Accent_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Set_Accent_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Set_Accent_Violet" xml:space="preserve"><value>Violet</value></data>
+  <data name="Set_Accent_Amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Set_Toolbar" xml:space="preserve"><value>Bar position</value></data>
+  <data name="Set_Toolbar_Bottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="Set_Toolbar_Top" xml:space="preserve"><value>Top</value></data>
+  <data name="Set_TextSize" xml:space="preserve"><value>Ciron text size: {0} %</value></data>
+  <data name="Set_TextSize_Help" xml:space="preserve"><value>Changes the size of Ciron's interface. Pages are not zoomed, so sites cannot measure it.</value></data>
+  <data name="Set_HighContrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Set_Language" xml:space="preserve"><value>Ciron language</value></data>
+  <data name="Set_Language_System" xml:space="preserve"><value>Follow the system</value></data>
+  <data name="Set_Language_Es" xml:space="preserve"><value>Español</value></data>
+  <data name="Set_Language_En" xml:space="preserve"><value>English</value></data>
+  <data name="Set_Language_Help" xml:space="preserve"><value>Only changes Ciron's language. The language announced to sites is always the same.</value></data>
+  <data name="Set_Search" xml:space="preserve"><value>Search engines</value></data>
+  <data name="Set_Search_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Set_Search_MakeDefault" xml:space="preserve"><value>Use</value></data>
+  <data name="Set_Search_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Set_Search_Name" xml:space="preserve"><value>Search engine name</value></data>
+  <data name="Set_Search_Template" xml:space="preserve"><value>Address with %s where the query goes</value></data>
+  <data name="Set_Search_Add" xml:space="preserve"><value>Add search engine</value></data>
+  <data name="Set_Search_AddDefault" xml:space="preserve"><value>Use it as the default</value></data>
+  <data name="Set_Home" xml:space="preserve"><value>Home page</value></data>
+  <data name="Set_Home_Links" xml:space="preserve"><value>Quick links</value></data>
+  <data name="Set_Home_Blank" xml:space="preserve"><value>Blank</value></data>
+  <data name="Set_Home_Url" xml:space="preserve"><value>An address</value></data>
+  <data name="Set_Home_Address" xml:space="preserve"><value>Home address (https)</value></data>
+  <data name="Set_Home_Save" xml:space="preserve"><value>Save address</value></data>
+  <data name="Set_Link_Title" xml:space="preserve"><value>Link name</value></data>
+  <data name="Set_Link_Address" xml:space="preserve"><value>Address (https)</value></data>
+  <data name="Set_Link_Add" xml:space="preserve"><value>Add quick link</value></data>
+  <data name="Set_Link_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Set_Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Set_DataSaver" xml:space="preserve"><value>Data saver</value></data>
+  <data name="Set_DataSaver_Help" xml:space="preserve"><value>Does not download web fonts, video or audio, or animated or uncompressed images. Some pages will look different.</value></data>
+  <data name="Set_Darken" xml:space="preserve"><value>Darken pages</value></data>
+  <data name="Set_Darken_Help" xml:space="preserve"><value>Darkens the picture of the page from above. The site cannot tell: it still sees light mode.</value></data>
+  <data name="Err_NameRequired" xml:space="preserve"><value>Type a name.</value></data>
+  <data name="Err_NameTaken" xml:space="preserve"><value>There is already a search engine with that name.</value></data>
+  <data name="Err_TemplatePlaceholder" xml:space="preserve"><value>The address must include %s where the query goes.</value></data>
+  <data name="Err_Https" xml:space="preserve"><value>The address must start with https:// and be a valid site.</value></data>
+  <data name="Err_LastEngine" xml:space="preserve"><value>At least one search engine must remain.</value></data>
+  <data name="Set_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Set_Portability" xml:space="preserve"><value>Settings backup</value></data>
+  <data name="Set_Portability_Help" xml:space="preserve"><value>Export your settings to an encrypted file and import it again on another device. Choose a password; without it the file cannot be opened.</value></data>
+  <data name="Set_Password" xml:space="preserve"><value>File password</value></data>
+  <data name="Set_Export" xml:space="preserve"><value>Export settings</value></data>
+  <data name="Set_Import" xml:space="preserve"><value>Import settings</value></data>
+  <data name="Set_Exported" xml:space="preserve"><value>Settings exported.</value></data>
+  <data name="Set_Imported" xml:space="preserve"><value>Settings imported.</value></data>
+  <data name="Err_PasswordNeeded" xml:space="preserve"><value>Enter a password for the file.</value></data>
+  <data name="Err_ArchiveBad" xml:space="preserve"><value>Could not open the file: wrong password or the file was altered.</value></data>
+  <data name="Menu_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Menu_History" xml:space="preserve"><value>History</value></data>
+  <data name="Fav_Title" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Fav_Close" xml:space="preserve"><value>Close favorites</value></data>
+  <data name="Fav_AddPage" xml:space="preserve"><value>Save this page here</value></data>
+  <data name="Fav_NewFolder" xml:space="preserve"><value>Create folder</value></data>
+  <data name="Fav_FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Fav_Up" xml:space="preserve"><value>Go up to the previous folder</value></data>
+  <data name="Fav_Root" xml:space="preserve"><value>Top of favorites</value></data>
+  <data name="Fav_Empty" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="Fav_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Fav_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Fav_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Fav_MoveHere" xml:space="preserve"><value>Move here: {0}</value></data>
+  <data name="Fav_CancelMove" xml:space="preserve"><value>Cancel the move</value></data>
+  <data name="Fav_Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Fav_CancelEdit" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Fav_EditTitle" xml:space="preserve"><value>Name</value></data>
+  <data name="Fav_EditAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="Fav_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Fav_Saved" xml:space="preserve"><value>Saved to favorites.</value></data>
+  <data name="Fav_NoPage" xml:space="preserve"><value>There is no page to save.</value></data>
+  <data name="Fav_BadAddress" xml:space="preserve"><value>The address is not valid.</value></data>
+  <data name="Fav_Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Fav_NameRequired" xml:space="preserve"><value>Type a name.</value></data>
+  <data name="Hist_Title" xml:space="preserve"><value>History</value></data>
+  <data name="Hist_Close" xml:space="preserve"><value>Close history</value></data>
+  <data name="Hist_Enable" xml:space="preserve"><value>Keep history on this device</value></data>
+  <data name="Hist_Help" xml:space="preserve"><value>It is off by default. If you turn it on, it is kept encrypted and only on your device. Turning it off deletes it.</value></data>
+  <data name="Hist_Search" xml:space="preserve"><value>Search history</value></data>
+  <data name="Hist_Empty" xml:space="preserve"><value>History is empty.</value></data>
+  <data name="Hist_Clear" xml:space="preserve"><value>Clear history</value></data>
+  <data name="Hist_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Erase_Button" xml:space="preserve"><value>Erase everything</value></data>
+  <data name="Erase_Help" xml:space="preserve"><value>Deletes favorites, history, settings, site permissions and extensions, and closes every tab. Ciron is left as freshly installed.</value></data>
+  <data name="Erase_Confirm" xml:space="preserve"><value>Yes, erase everything</value></data>
+  <data name="Erase_Cancel" xml:space="preserve"><value>Do not erase</value></data>
+  <data name="Erase_Question" xml:space="preserve"><value>Are you sure? This cannot be undone.</value></data>
+  <data name="Erase_Done" xml:space="preserve"><value>Everything erased. Ciron is as freshly installed.</value></data>
+  <data name="Set_Data" xml:space="preserve"><value>Your data</value></data>
+  <data name="Menu_Extensions" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Ext_Title" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Ext_Close" xml:space="preserve"><value>Close extensions</value></data>
+  <data name="Ext_None" xml:space="preserve"><value>No extensions installed.</value></data>
+  <data name="Ext_InstallFile" xml:space="preserve"><value>Install from a .cxt file</value></data>
+  <data name="Ext_Catalog" xml:space="preserve"><value>See the official catalog</value></data>
+  <data name="Ext_CatalogNone" xml:space="preserve"><value>The official catalog is not available in this version yet.</value></data>
+  <data name="Ext_CatalogEmpty" xml:space="preserve"><value>The catalog has no extensions for now.</value></data>
+  <data name="Ext_CatalogFail" xml:space="preserve"><value>The catalog could not be opened through the protected connection. Try again.</value></data>
+  <data name="Ext_CatalogBad" xml:space="preserve"><value>The catalog received is not authentic. It is not shown.</value></data>
+  <data name="Ext_PackageBad" xml:space="preserve"><value>The downloaded package does not match the catalog. It is not installed.</value></data>
+  <data name="Ext_Review" xml:space="preserve"><value>Before installing “{0}” {1}</value></data>
+  <data name="Ext_ReviewAsks" xml:space="preserve"><value>This extension will be able to:</value></data>
+  <data name="Ext_Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Ext_Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Ext_Updates" xml:space="preserve"><value>Pending updates</value></data>
+  <data name="Ext_CheckUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Ext_UpdateItem" xml:space="preserve"><value>“{0}”: {1} → {2}</value></data>
+  <data name="Ext_UpdateNewPerms" xml:space="preserve"><value>Asks for new permissions: {0}</value></data>
+  <data name="Ext_UpdateAccept" xml:space="preserve"><value>Accept and update</value></data>
+  <data name="Ext_UpdateDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Ext_UpdatesApplied" xml:space="preserve"><value>Updates with no permission changes were applied automatically.</value></data>
+  <data name="Ext_Cancel" xml:space="preserve"><value>Do not install</value></data>
+  <data name="Ext_Installed" xml:space="preserve"><value>“{0}” is installed.</value></data>
+  <data name="Ext_PermsChanged" xml:space="preserve"><value>This update changes the permissions. Review them before accepting.</value></data>
+  <data name="Ext_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Ext_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Ext_Access" xml:space="preserve"><value>Where it may act</value></data>
+  <data name="Ext_Access_Requested" xml:space="preserve"><value>On the sites it asked for</value></data>
+  <data name="Ext_Access_Selected" xml:space="preserve"><value>Only on these sites</value></data>
+  <data name="Ext_Access_OnClick" xml:space="preserve"><value>Only when I activate it</value></data>
+  <data name="Ext_Sites" xml:space="preserve"><value>Sites, separated by commas</value></data>
+  <data name="Ext_SitesSave" xml:space="preserve"><value>Save sites</value></data>
+  <data name="Ext_Developer" xml:space="preserve"><value>Development extension (no catalog signature)</value></data>
+  <data name="Ext_BuiltIn" xml:space="preserve"><value>Included in Ciron</value></data>
+  <data name="Ext_DevMode" xml:space="preserve"><value>Developer mode</value></data>
+  <data name="Ext_DevHelp" xml:space="preserve"><value>Allows loading extensions without the catalog signature. Use it only if you are creating an extension: nobody has reviewed it.</value></data>
+  <data name="Ext_DevWarning" xml:space="preserve"><value>Developer mode is on: there may be unreviewed extensions.</value></data>
+  <data name="Ext_Blocked" xml:space="preserve"><value>Extension connections Ciron blocked</value></data>
+  <data name="Ext_BlockedItem" xml:space="preserve"><value>{0} tried to connect to {1}</value></data>
+  <data name="Ext_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Ext_Details" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Ext_Activate" xml:space="preserve"><value>Activate on this page</value></data>
+  <data name="Ext_ActivateHere" xml:space="preserve"><value>Activate “{0}” on this page</value></data>
+  <data name="Ext_MenuItem" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Ext_OpenPopup" xml:space="preserve"><value>Open “{0}”</value></data>
+  <data name="Ext_Suspended_Time" xml:space="preserve"><value>Ciron stopped the extension “{0}” because it was taking too long. It is now disabled.</value></data>
+  <data name="Ext_Suspended_Memory" xml:space="preserve"><value>Ciron stopped the extension “{0}” because it was using too much memory. It is now disabled.</value></data>
+  <data name="Ext_Suspended_Recursion" xml:space="preserve"><value>Ciron stopped the extension “{0}” because its code kept calling itself. It is now disabled.</value></data>
+  <data name="Ext_Actions" xml:space="preserve"><value>Extensions on this page</value></data>
+  <data name="Ext_Samples" xml:space="preserve"><value>Sample extensions (unsigned, only for testing)</value></data>
+  <data name="Link_NotAnalyzed" xml:space="preserve"><value>The link detector is turned off: this link was not checked. You can turn it on in Extensions.</value></data>
+  <data name="Menu_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Download_Title" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Download_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Download_Empty" xml:space="preserve">
+    <value>No downloads.</value>
+  </data>
+  <data name="Download_Clear" xml:space="preserve">
+    <value>Clear the list</value>
+  </data>
+  <data name="Download_InProgress" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="Download_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Download_OpenAnyway" xml:space="preserve">
+    <value>Open anyway</value>
+  </data>
+  <data name="Download_InstallerWarning" xml:space="preserve">
+    <value>This file can install an app on your device. Open it only if you trust where it came from.</value>
+  </data>
+  <data name="WebViewUpdate_Action" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Download_Failed" xml:space="preserve">
+    <value>Download failed.</value>
+  </data>
+  <data name="Panel_FingerprintWarning" xml:space="preserve">
+    <value>An extension is changing this page ({0}), so your fingerprint may no longer be uniform here.</value>
+  </data>
+  <data name="Panel_NewIdentity" xml:space="preserve">
+    <value>New identity</value>
+  </data>
+  <data name="Panel_NewIdentity_Help" xml:space="preserve">
+    <value>Closes tabs, clears their data and renews circuits. Your favourites and extensions stay.</value>
+  </data>
+</root>

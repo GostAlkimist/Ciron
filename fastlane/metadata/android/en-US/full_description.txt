@@ -1,0 +1,14 @@
+Ciron is an open-source browser built around privacy, by Arcasoft.
+
+The Mirror Shield protects every page: traffic routes through the Tor network (Maximum level) or through your own proxy with encrypted DNS, and the browser presents a uniform fingerprint so sites cannot tell your device apart. The Shield fails closed: if the protected network is not ready, Ciron does not browse. There is never an automatic fall back to a direct connection.
+
+What Ciron does not do:
+- No telemetry, analytics or persistent identifiers.
+- No accounts and no third-party SDKs that call the internet.
+- No Google Safe Browsing lookups and no WebView metrics.
+
+Your favourites, history (off by default) and settings are stored encrypted on your device. Each tab is isolated and its data is erased when you close it.
+
+Ciron has its own extension system (a subset of Manifest V3): extensions cannot disable the Shield, change the network or read your real device values.
+
+Privacy does not exempt anyone from following the law. You are responsible for how you use Ciron.

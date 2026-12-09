@@ -17,15 +17,84 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Avalonia's build package would send a usage record per build; Ciron builds send nothing (RES-03).
+  AVALONIA_TELEMETRY_OPTOUT: '1'
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
+  # Arti (Tor in Rust) for Android, run as a process with a local SOCKS5 proxy (P0.3, CA-07).
+  # Pinned version and features are documented in docs/versions.md.
+  arti:
+    name: Arti para Android (arm64-v8a, x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ARTI_VERSION: 2.9.0
+      # No native-tls/OpenSSL on Android: rustls with ring. No telemetry features (metrics, opentelemetry).
+      ARTI_FEATURES: tokio,rustls-ring,static-sqlite,compression,vanguards,onion-service-client
+      CARGO_PROFILE_RELEASE_LTO: 'true'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '1'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_STRIP: 'true'
+      CARGO_PROFILE_RELEASE_PANIC: abort
+    steps:
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: arti-out
+          # Bump the suffix whenever ARTI_FEATURES or the profile below changes (keys cannot hold commas).
+          key: arti-${{ env.ARTI_VERSION }}-android-api26-v1
+
+      - name: Compilar Arti con el NDK
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-linux-android x86_64-linux-android
+          NDK_BIN="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export AR="$NDK_BIN/llvm-ar"
+          for TARGET in aarch64-linux-android x86_64-linux-android; do
+            CLANG="$NDK_BIN/${TARGET}26-clang"
+            UPPER=$(echo "$TARGET" | tr 'a-z-' 'A-Z_')
+            LOWER=$(echo "$TARGET" | tr '-' '_')
+            export "CARGO_TARGET_${UPPER}_LINKER=$CLANG"
+            export "CC_${LOWER}=$CLANG"
+            export "AR_${LOWER}=$NDK_BIN/llvm-ar"
+            cargo install --locked "arti@$ARTI_VERSION" --target "$TARGET" \
+              --no-default-features --features "$ARTI_FEATURES" \
+              --root "$RUNNER_TEMP/arti-$TARGET"
+          done
+          mkdir -p arti-out/arm64-v8a arti-out/x86_64
+          cp "$RUNNER_TEMP/arti-aarch64-linux-android/bin/arti" arti-out/arm64-v8a/libarti.so
+          cp "$RUNNER_TEMP/arti-x86_64-linux-android/bin/arti" arti-out/x86_64/libarti.so
+
+      - name: Tamaño de Arti (RNF-REN-05)
+        run: |
+          echo "### Arti $ARTI_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          ls -l arti-out/*/libarti.so | awk '{printf "- %s: %.1f MB\n", $9, $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum arti-out/*/libarti.so | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arti-android
+          path: arti-out
+          if-no-files-found: error
+          retention-days: 14
+
   solution:
     name: Solución completa (Android + escritorio) y pruebas
+    needs: arti
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Whether the release-signing secrets are set (secrets cannot be used in an `if:` directly).
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: arti-android
+          path: src/Ciron.Android/libs
 
       - uses: actions/setup-java@v5
         with:
@@ -49,6 +118,18 @@ jobs:
       - name: Restaurar
         run: dotnet restore Ciron.sln
 
+      # Dependencias auditadas en cada versión; sin vulnerabilidades críticas conocidas (RNF-SEG-03).
+      - name: Auditar dependencias (RNF-SEG-03)
+        run: |
+          dotnet restore Ciron.NoAndroid.slnf
+          echo "### Dependencias vulnerables" >> "$GITHUB_STEP_SUMMARY"
+          REPORT=$(dotnet list Ciron.NoAndroid.slnf package --vulnerable --include-transitive 2>&1 || true)
+          echo "$REPORT" | tee -a "$GITHUB_STEP_SUMMARY"
+          if echo "$REPORT" | grep -qiE "Critical|High"; then
+            echo "::error::Vulnerabilidad crítica o alta en una dependencia (RNF-SEG-03)."
+            exit 1
+          fi
+
       - name: Compilar Ciron.sln
         run: dotnet build Ciron.sln --no-restore -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
 
@@ -63,6 +144,17 @@ jobs:
           -p:AndroidPackageFormat=apk
           -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
 
+      - name: Tamaño del APK (RNF-REN-05)
+        run: |
+          echo "### APK de prueba" >> "$GITHUB_STEP_SUMMARY"
+          APK=$(ls src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk)
+          ls -l "$APK" | awk '{printf "- APK (arm64-v8a + x86_64): %.1f MB\n", $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          # Per-ABI estimate: everything except the other ABI's lib/ folder (RNF-REN-05 is per architecture).
+          for ABI in arm64-v8a x86_64; do
+            unzip -lv "$APK" | awk -v abi="$ABI" '$8 ~ /^lib\// && $8 !~ "^lib/"abi"/" {other+=$3} {total+=$3} END {printf "- Estimado solo %s (comprimido): %.1f MB\n", abi, (total-other)/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          unzip -l "$APK" | grep -E 'lib/.*/libarti.so' | sed 's/^/    /' | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Publicar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
@@ -70,6 +162,78 @@ jobs:
           path: src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk
           if-no-files-found: error
           retention-days: 14
+
+      # APK de versión firmado con la clave de Arcasoft, solo si los secretos están configurados
+      # (la clave NO está en el repositorio; vive como secreto de GitHub). Sin ellos, este paso se
+      # salta y la beta usa el APK de prueba de arriba. P1.16, CA-05.
+      - name: Generar APK de versión firmado
+        id: release_apk
+        if: ${{ env.HAS_SIGNING == 'true' }}
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ciron-release.keystore"
+          dotnet publish src/Ciron.Android/Ciron.Android.csproj \
+            -c Release -f net10.0-android \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$RUNNER_TEMP/ciron-release.keystore" \
+            -p:AndroidSigningStorePass="$KS_PASS" \
+            -p:AndroidSigningKeyAlias="$KEY_ALIAS" \
+            -p:AndroidSigningKeyPass="$KEY_PASS" \
+            -o "$RUNNER_TEMP/release"
+          rm -f "$RUNNER_TEMP/ciron-release.keystore"
+
+      - name: Publicar APK de versión como artefacto
+        if: ${{ env.HAS_SIGNING == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciron-apk-release
+          path: ${{ runner.temp }}/release/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  # Privacy battery that needs a real Chromium: PV-03 (WebRTC), PV-06 (uniform fingerprint) and frames.
+  leak-pages:
+    name: Pruebas de fugas y extensiones en Chromium (PV-03, PV-06, PV-15)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --global playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: PV-06 huella uniforme, marcos y PV-03 WebRTC
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          node tests/leak-pages/compare-fingerprint.mjs > "$RUNNER_TEMP/pv06.json"
+          echo "PV-06 OK"
+          node tests/leak-pages/check-frames.mjs
+          node tests/leak-pages/check-webrtc.mjs
+          node tests/leak-pages/check-reader.mjs
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # RF-EXT-05..07, PV-15: the real extension runtime next to a real Chromium, with the five
+      # sample extensions and two hostile test extensions.
+      - name: Extensiones (aislamiento, API nivel 1, ejemplos)
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          dotnet build tools/Ciron.ExtensionHost -c Release
+          node tests/leak-pages/check-extensions.mjs
 
   windows:
     name: Escritorio Windows y pruebas

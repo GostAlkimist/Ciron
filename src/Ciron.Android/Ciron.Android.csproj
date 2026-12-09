@@ -11,15 +11,24 @@
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <RootNamespace>Ciron.Android</RootNamespace>
+    <!-- SRS 2.4: arm64-v8a and x86_64 only (Arti is built for these two ABIs). -->
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <AndroidResource Include="Icon.png">
       <Link>Resources\drawable\icon.png</Link>
     </AndroidResource>
   </ItemGroup>
+  <!-- Arti (P0.3) is built by CI (.github/workflows/ci.yml) into libs/<abi>/libarti.so; never committed.
+       .NET for Android picks up libs/<abi>/*.so by convention, so no explicit AndroidNativeLibrary items.
+       Shipped as a native library so Android installs it executable (extractNativeLibs="true"). -->
+  <ItemGroup>
+    <AndroidAsset Include="..\..\tests\leak-pages\**\*.html" Link="Assets\leak-pages\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+    <PackageReference Include="Xamarin.AndroidX.WebKit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ciron.UI\Ciron.UI.csproj" />

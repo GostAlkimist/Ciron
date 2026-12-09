@@ -3,4 +3,24 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- User-facing texts (permissions, errors): ExtensionStrings.resx (es, neutral) and ExtensionStrings.en.resx. -->
+    <EmbeddedResource Update="Resources\ExtensionStrings.resx"
+                      StronglyTypedFileName="$(IntermediateOutputPath)ExtensionStrings.Designer.cs"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedNamespace="Ciron.Extensions.Resources"
+                      StronglyTypedClassName="ExtensionStrings"
+                      PublicClass="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The level 1 API as seen by extension code: background prelude (Jint) and page runtime (WebView). -->
+    <EmbeddedResource Include="Runtime\js\*.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jint" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Only for Ed25519 verification and the tunnel connector; the Shield never sees extensions. -->
+    <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
+  </ItemGroup>
 </Project>

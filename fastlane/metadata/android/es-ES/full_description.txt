@@ -1,0 +1,14 @@
+Ciron es un navegador de código abierto centrado en la privacidad, de Arcasoft.
+
+El Escudo Espejo protege cada página: la navegación sale por la red Tor (nivel Máximo) o por tu propio proxy con DNS cifrado, y el navegador presenta una huella uniforme para que los sitios no distingan tu dispositivo. El Escudo falla cerrado: si la red protegida no está lista, Ciron no navega. Nunca hay paso automático a una conexión directa.
+
+Lo que Ciron no hace:
+- Sin telemetría, analítica ni identificadores persistentes.
+- Sin cuentas ni SDK de terceros que llamen a internet.
+- Sin consultas a la navegación segura de Google ni métricas del WebView.
+
+Tus favoritos, el historial (desactivado por defecto) y los ajustes se guardan cifrados en tu dispositivo. Cada pestaña está aislada y sus datos se borran al cerrarla.
+
+Ciron tiene su propio sistema de extensiones (un subconjunto de Manifest V3): las extensiones no pueden desactivar el Escudo, cambiar la red ni leer los valores reales de tu dispositivo.
+
+La privacidad no exime de cumplir la ley. Eres responsable de cómo usas Ciron.

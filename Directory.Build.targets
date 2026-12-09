@@ -1,0 +1,7 @@
+<Project>
+  <!-- CLAUDE.md rule 4 and RES-03 cover the build too: Avalonia's build package (Avalonia.BuildServices)
+       sends one usage record per build to av-build-tel-api-v1.avaloniaui.net. Ciron builds send nothing:
+       this replaces that target with an empty one. The documented switch AVALONIA_TELEMETRY_OPTOUT=1 is
+       also set in CI. Nothing of this ever ran on users' devices; it is build-time only. -->
+  <Target Name="AvaloniaStats" />
+</Project>

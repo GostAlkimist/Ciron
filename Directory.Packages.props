@@ -9,11 +9,35 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageVersion Include="Avalonia.Android" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.1" />
   </ItemGroup>
   <ItemGroup Label="App">
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.2" />
+    <!-- ProxyController, document-start scripts, asset loader (RES-05, RF-ESC-08). Google, Apache-2.0, no network calls.
+         1.15.0.2 shares Xamarin.AndroidX.Core 1.17.0.2 with Avalonia.Android 12.2.1; newer versions pull Lifecycle 2.11 and break restore (NU1608). -->
+    <PackageVersion Include="Xamarin.AndroidX.WebKit" Version="1.15.0.2" />
+  </ItemGroup>
+  <ItemGroup Label="Crypto">
+    <!-- Ed25519 signature verification for lists, extensions and updates (RF-ESC-17, RI-COM-03).
+         Managed code, MIT licence, makes no network calls. -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+  <ItemGroup Label="Storage">
+    <!-- Encrypted local storage (CLAUDE.md rule 7, RNF-SEG-01): SQLite3 Multiple Ciphers with the
+         SQLCipher scheme (AES-256). MIT, native code, no network calls. See docs/versions.md. -->
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
+    <PackageVersion Include="SQLite3MC.PCLRaw.bundle" Version="2.7.1" />
+  </ItemGroup>
+  <ItemGroup Label="QR">
+    <!-- QR decoding on the device, offline (RF-QR-01, RF-QR-04). Managed code, Apache-2.0, no network calls. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+  <ItemGroup Label="Extensions">
+    <!-- JavaScript interpreter for extension background scripts (RF-EXT-06). Managed code,
+         BSD-2-Clause, no network calls, no access to .NET types unless Ciron exposes them. -->
+    <PackageVersion Include="Jint" Version="4.18.2" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

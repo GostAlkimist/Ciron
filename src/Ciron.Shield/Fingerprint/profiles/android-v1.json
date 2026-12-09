@@ -1,9 +1,15 @@
 {
   "id": "android-v1",
-  "description": "Perfil uniforme de Ciron para Android, Fase 0 (P0.4). Propuesta para CA-06.",
+  "description": "Perfil uniforme de Ciron para Android, aprobado en la Fase 0 (CA-06) y ampliado en P1.4 con marcas de Client Hints y Accept-Language.",
   "userAgentTemplate": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{chromeMajor}.0.0.0 Mobile Safari/537.36",
   "platform": "Linux armv8l",
   "userAgentData": {
+    "brands": [
+      { "brand": "Not?A_Brand", "version": "99" },
+      { "brand": "Chromium", "version": "{chromeMajor}" },
+      { "brand": "Google Chrome", "version": "{chromeMajor}" }
+    ],
+    "fullVersion": "{chromeMajor}.0.0.0",
     "platform": "Android",
     "platformVersion": "10.0.0",
     "mobile": true,
@@ -22,7 +28,9 @@
   "maxTouchPoints": 5,
   "timeZone": "UTC",
   "language": "es",
-  "languages": [ "es" ],
+  "languages": [ "es", "en-US" ],
+  "acceptLanguage": "es,en-US;q=0.9",
+  "globalPrivacyControl": true,
   "webgl": {
     "vendor": "WebKit",
     "renderer": "WebKit WebGL",

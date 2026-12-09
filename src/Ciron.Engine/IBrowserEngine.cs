@@ -55,6 +55,18 @@ public interface IBrowserEngine : IAsyncDisposable
     /// <summary>Sets the User-Agent sent by the engine (RF-ESC-10).</summary>
     void SetUserAgent(string userAgent);
 
+    /// <summary>
+    /// Sets the User-Agent Client Hints the engine sends (Sec-CH-UA-*), so they never carry the
+    /// device model (RF-ESC-11). Engines that cannot override them ignore the call.
+    /// </summary>
+    void SetClientHints(ClientHints hints);
+
+    /// <summary>
+    /// Extra headers for the navigations Ciron itself starts (address bar, reload of an error
+    /// page), e.g. "Sec-GPC: 1" (RF-ESC-12). Engines add them where they can.
+    /// </summary>
+    void SetNavigationHeaders(IReadOnlyDictionary<string, string> headers);
+
     /// <summary>Deletes cookies, cache, web storage and history of this engine's container (RF-ESC-07, PV-09).</summary>
     Task ClearAllDataAsync(CancellationToken cancellationToken = default);
 

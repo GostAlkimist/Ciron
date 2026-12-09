@@ -58,13 +58,17 @@ public class CironApplication : AvaloniaAndroidApplication<App>
 
         services.AddSingleton(sp => new ShieldController(sp.GetRequiredService<IShieldNetwork>()));
 
+        // The WebView takes Accept-Language from the app locale: fix it to the profile's before any
+        // WebView exists (RF-ESC-10). Ciron's own texts keep the user's language (.NET culture).
+        var fingerprint = new FingerprintShield(UniformProfile.Load("android-v1", WebViewChromeMajor()), UniformProfile.NewSessionSeed());
+        UniformLocale.Apply(fingerprint.Profile.PrimaryLanguage);
+
         // Every tab's engine is born behind the Shield with the uniform profile as its first
         // document-start script (CLAUDE.md rule 5). One noise seed per app session (RF-ESC-09).
         services.AddSingleton<IBrowserEngineFactory>(sp => new ShieldedEngineFactory(
             platformFactory,
             sp.GetRequiredService<ShieldController>(),
-            UniformProfile.Load("android-v1", WebViewChromeMajor()),
-            UniformProfile.NewSessionSeed()));
+            fingerprint));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
         services.AddSingleton(sp => new BrowserSession(
             sp.GetRequiredService<IBrowserEngineFactory>(),

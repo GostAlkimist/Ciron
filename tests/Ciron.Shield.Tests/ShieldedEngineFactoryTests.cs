@@ -11,7 +11,7 @@ public class ShieldedEngineFactoryTests
         var inner = new FakeEngineFactory();
         var shield = new ShieldController(new FakeShieldNetwork());
         var profile = UniformProfile.Load("android-v1", chromeMajor: 140);
-        var factory = new ShieldedEngineFactory(inner, shield, profile, sessionSeed: 9);
+        var factory = new ShieldedEngineFactory(inner, shield, new FingerprintShield(profile, sessionSeed: 9));
 
         var engine = (FakeBrowserEngine)factory.Create("tab-1");
         engine.AddDocumentStartScript("/* extension */");
@@ -28,8 +28,7 @@ public class ShieldedEngineFactoryTests
         var factory = new ShieldedEngineFactory(
             new FakeEngineFactory(),
             new ShieldController(new FakeShieldNetwork()),
-            UniformProfile.Load("android-v1", chromeMajor: 140),
-            sessionSeed: 77);
+            new FingerprintShield(UniformProfile.Load("android-v1", chromeMajor: 140), sessionSeed: 77));
 
         var a = (FakeBrowserEngine)factory.Create("a");
         var b = (FakeBrowserEngine)factory.Create("b");

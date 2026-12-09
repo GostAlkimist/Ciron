@@ -11,8 +11,7 @@ namespace Ciron.Shield;
 public sealed class ShieldedEngineFactory(
     IBrowserEngineFactory inner,
     ShieldController shield,
-    UniformProfile profile,
-    uint sessionSeed) : IBrowserEngineFactory
+    FingerprintShield fingerprint) : IBrowserEngineFactory
 {
     public string? IsolationUnavailableReason => inner.IsolationUnavailableReason;
 
@@ -20,7 +19,7 @@ public sealed class ShieldedEngineFactory(
     {
         var engine = inner.Create(containerId);
         shield.Protect(engine);
-        profile.ApplyTo(engine, sessionSeed);
+        fingerprint.Apply(engine);
         return engine;
     }
 

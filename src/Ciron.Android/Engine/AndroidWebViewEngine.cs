@@ -31,6 +31,8 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
     private IProfile? _profile;
     private WebViewAssetLoader? _assetLoader;
     private string? _userAgent;
+    private ClientHints? _clientHints;
+    private IDictionary<string, string> _navigationHeaders = new Dictionary<string, string>();
     private Uri? _localPageFor;
     private bool _localPageStarting;
     private bool _disposed;
@@ -71,7 +73,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         {
             _localPageFor = null;
             _localPageStarting = false;
-            _webView?.LoadUrl(uri.AbsoluteUri);
+            _webView?.LoadUrl(uri.AbsoluteUri, _navigationHeaders);
         });
     }
 
@@ -97,7 +99,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         if (_localPageFor is { } failed)
         {
             _localPageFor = null;
-            w.LoadUrl(failed.AbsoluteUri);
+            w.LoadUrl(failed.AbsoluteUri, _navigationHeaders);
         }
         else
         {
@@ -144,6 +146,24 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         {
             settings.UserAgentString = userAgent;
         }
+    }
+
+    public void SetClientHints(ClientHints hints)
+    {
+        ArgumentNullException.ThrowIfNull(hints);
+        Dispatcher.UIThread.VerifyAccess();
+
+        _clientHints = hints;
+        if (_webView?.Settings is { } settings)
+        {
+            ApplyClientHints(settings, hints);
+        }
+    }
+
+    public void SetNavigationHeaders(IReadOnlyDictionary<string, string> headers)
+    {
+        ArgumentNullException.ThrowIfNull(headers);
+        _navigationHeaders = new Dictionary<string, string>(headers);
     }
 
     public async Task ClearAllDataAsync(CancellationToken cancellationToken = default)
@@ -231,6 +251,11 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
             settings.UserAgentString = _userAgent;
         }
 
+        if (_clientHints is not null)
+        {
+            ApplyClientHints(settings, _clientHints);
+        }
+
         _profile?.CookieManager?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
 
         // RF-ESC-11: never send the app package in X-Requested-With. AndroidX marks this API as
@@ -270,6 +295,38 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
                 action(webView);
             }
         }).GetTask();
+
+    // RF-ESC-11: Sec-CH-UA-* headers answer with the uniform profile; the model is never the device's.
+    private static void ApplyClientHints(WebSettings settings, ClientHints hints)
+    {
+        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.UserAgentMetadata))
+        {
+            return; // Older WebViews send no Client Hints once the User-Agent is overridden.
+        }
+
+        var brands = new List<UserAgentMetadata.BrandVersion>();
+        foreach (var brand in hints.Brands)
+        {
+            brands.Add(new UserAgentMetadata.BrandVersion.Builder()
+                .SetBrand(brand.Brand)!
+                .SetMajorVersion(brand.MajorVersion)!
+                .SetFullVersion(brand.FullVersion)!
+                .Build()!);
+        }
+
+        var metadata = new UserAgentMetadata.Builder()
+            .SetBrandVersionList(brands)!
+            .SetFullVersion(hints.FullVersion)!
+            .SetPlatform(hints.Platform)!
+            .SetPlatformVersion(hints.PlatformVersion)!
+            .SetModel(hints.Model)!
+            .SetMobile(hints.Mobile)!
+            .SetArchitecture(hints.Architecture)!
+            .SetBitness(int.TryParse(hints.Bitness, out var bitness) ? bitness : UserAgentMetadata.BitnessDefault)!
+            .SetWow64(false)!
+            .Build()!;
+        WebSettingsCompat.SetUserAgentMetadata(settings, metadata);
+    }
 
     private static void ApplyDocumentStartScript(AWebView webView, string script)
     {

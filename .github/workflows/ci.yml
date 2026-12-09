@@ -146,6 +146,31 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Privacy battery that needs a real Chromium: PV-03 (WebRTC), PV-06 (uniform fingerprint) and frames.
+  leak-pages:
+    name: Pruebas de fugas en Chromium (PV-03, PV-06)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --global playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: PV-06 huella uniforme, marcos y PV-03 WebRTC
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          node tests/leak-pages/compare-fingerprint.mjs > "$RUNNER_TEMP/pv06.json"
+          echo "PV-06 OK"
+          node tests/leak-pages/check-frames.mjs
+          node tests/leak-pages/check-webrtc.mjs
+
   windows:
     name: Escritorio Windows y pruebas
     runs-on: windows-latest

@@ -22,7 +22,18 @@ public interface IEngineProxy
     Task ApplyAsync(EngineProxyScheme scheme, int loopbackPort, CancellationToken cancellationToken);
 }
 
-public sealed record ProxyTestResult(bool Succeeded, string? Message = null);
+public enum ProxyTestFailure
+{
+    None,
+    InvalidSettings,
+    Unreachable,
+    Authentication,
+    Timeout,
+    Tunnel,
+}
+
+/// <summary>Result of a proxy test, with a user-facing message when it failed.</summary>
+public sealed record ProxyTestResult(bool Succeeded, string? Message = null, ProxyTestFailure Failure = ProxyTestFailure.None);
 
 /// <summary>What the settings screen needs from the network layer (CU-07).</summary>
 public interface IShieldNetworkConfigurator
@@ -196,7 +207,7 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
         ArgumentNullException.ThrowIfNull(proxy);
         if (!proxy.IsValid)
         {
-            return new ProxyTestResult(false, ShieldStrings.Proxy_Missing);
+            return new ProxyTestResult(false, ShieldStrings.Proxy_Missing, ProxyTestFailure.InvalidSettings);
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -215,19 +226,19 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Timeout);
+            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Timeout, ProxyTestFailure.Timeout);
         }
-        catch (IOException ex) when (ex.Message.Contains("user or password", StringComparison.Ordinal))
+        catch (ProxyAuthenticationException)
         {
-            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Auth);
+            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Auth, ProxyTestFailure.Authentication);
         }
         catch (SocketException)
         {
-            return new ProxyTestResult(false, ShieldStrings.Proxy_Unreachable);
+            return new ProxyTestResult(false, ShieldStrings.Proxy_Unreachable, ProxyTestFailure.Unreachable);
         }
         catch (Exception ex) when (ex is IOException or System.Security.Authentication.AuthenticationException)
         {
-            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Failed);
+            return new ProxyTestResult(false, ShieldStrings.Proxy_Test_Failed, ProxyTestFailure.Tunnel);
         }
     }
 

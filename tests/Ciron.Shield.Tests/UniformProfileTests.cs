@@ -30,17 +30,31 @@ public class UniformProfileTests
     }
 
     [Fact]
-    public void ApplyTo_SetsUserAgentAndInjectsUniformScriptFirst()
+    public void FingerprintShield_Apply_SetsIdentityAndInjectsUniformScriptFirst()
     {
         var engine = new FakeBrowserEngine();
         var profile = UniformProfile.Load("android-v1", chromeMajor: 142);
 
-        profile.ApplyTo(engine, sessionSeed: 7);
+        new FingerprintShield(profile, sessionSeed: 7).Apply(engine);
         engine.AddDocumentStartScript("/* extension */");
 
         Assert.Equal(profile.UserAgent, engine.UserAgent);
+        Assert.Same(profile.ClientHints, engine.ClientHints);
+        Assert.Equal("1", engine.NavigationHeaders!["Sec-GPC"]);
         Assert.Equal(2, engine.Scripts.Count);
         Assert.Contains("Ciron uniform profile", engine.Scripts[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_FillsTheEngineMajorVersionInUserAgentAndClientHints()
+    {
+        var profile = UniformProfile.Load("android-v1", chromeMajor: 142);
+
+        Assert.Contains("Chrome/142.0.0.0", profile.UserAgent, StringComparison.Ordinal);
+        Assert.Equal("142.0.0.0", profile.ClientHints.FullVersion);
+        Assert.Contains(profile.ClientHints.Brands, b => b is { Brand: "Chromium", MajorVersion: "142", FullVersion: "142.0.0.0" });
+        Assert.DoesNotContain("{chromeMajor}", profile.Values.ToJsonString(), StringComparison.Ordinal);
+        Assert.Equal("es", profile.PrimaryLanguage);
     }
 
     [Theory]

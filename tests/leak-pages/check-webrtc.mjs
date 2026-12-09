@@ -15,7 +15,7 @@ const server = http.createServer((_, res) => { res.writeHead(200, { 'content-typ
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const profile = JSON.parse(fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/profiles/android-v1.json', 'utf8'));
+const profile = JSON.parse(fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/profiles/android-v1.json', 'utf8').replaceAll('{chromeMajor}', '140'));
 profile.userAgent = profile.userAgentTemplate.replace('{chromeMajor}', '140');
 const script = fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/uniform.js', 'utf8')
   .replace('/*__CIRON_PROFILE__*/null', JSON.stringify(profile))

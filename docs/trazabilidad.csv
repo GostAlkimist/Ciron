@@ -30,11 +30,11 @@ RF-ESC-04,en curso,RelayAndConnectorTests; LeveledShieldNetworkTests.Standard_*;
 RF-ESC-05,en curso,DohResolverTests; RelayAndConnectorTests (nombre viaja al proxy); manual PV-02 en teléfono,P1.3
 RF-ESC-06,en curso,tests/leak-pages/check-webrtc.mjs (PV-03 OK); check-frames.mjs; manual: escribir "webrtc" en la barra,P1.3
 RF-ESC-07,pendiente,,
-RF-ESC-08,en curso,UniformProfileTests.ApplyTo_SetsUserAgentAndInjectsUniformScriptFirst; ciron-ok en teléfono,6b72329
-RF-ESC-09,en curso,compare-fingerprint.mjs; PV-06 en teléfonos pendiente,6b72329
-RF-ESC-10,en curso,PV07_ProfileCoherenceTests; Accept-Language pendiente,6b72329
-RF-ESC-11,pendiente,,
-RF-ESC-12,pendiente,,
+RF-ESC-08,en curso,ShieldedEngineFactoryTests; UniformProfileTests.FingerprintShield_Apply_*; check-frames.mjs,P1.4
+RF-ESC-09,en curso,compare-fingerprint.mjs (PV-06 en CI); PV07_ProfileCoherenceTests; manual: "huella" en dos teléfonos,P1.4
+RF-ESC-10,en curso,PV08_HeaderTests.PV08_AcceptLanguageIsFixedAndGpcIsSent; PV07_*; manual PV-08 en teléfono,P1.4
+RF-ESC-11,en curso,PV08_HeaderTests; AndroidWebViewEngine.ApplyClientHints; manual PV-08 en teléfono,P1.4
+RF-ESC-12,en curso,PV08_HeaderTests (Sec-GPC); docs/fase1/P1.4-informe.md (limitaciones del motor),P1.4
 RF-ESC-13,en curso,Manual en teléfono,71838bf
 RF-ESC-14,en curso,compare-fingerprint.mjs (battery/deviceMotion undefined),6b72329
 RF-ESC-15,pendiente,,

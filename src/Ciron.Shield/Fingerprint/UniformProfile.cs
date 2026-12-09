@@ -20,20 +20,50 @@ public sealed class UniformProfile
 
     private readonly JsonObject _json;
 
-    private UniformProfile(JsonObject json, int chromeMajor)
+    private UniformProfile(JsonObject json)
     {
         _json = json;
-        UserAgent = json["userAgentTemplate"]!.GetValue<string>()
-            .Replace("{chromeMajor}", chromeMajor.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        UserAgent = json["userAgentTemplate"]!.GetValue<string>();
         _json["userAgent"] = UserAgent;
         _json.Remove("userAgentTemplate");
         _json.Remove("description");
+
+        var uaData = json["userAgentData"]!.AsObject();
+        var fullVersion = uaData["fullVersion"]!.GetValue<string>();
+        ClientHints = new ClientHints(
+            [.. uaData["brands"]!.AsArray().Select(b => new ClientHintBrand(
+                b!["brand"]!.GetValue<string>(),
+                b["version"]!.GetValue<string>(),
+                b["version"]!.GetValue<string>() + fullVersion[fullVersion.IndexOf('.', StringComparison.Ordinal)..]))],
+            fullVersion,
+            uaData["platform"]!.GetValue<string>(),
+            uaData["platformVersion"]!.GetValue<string>(),
+            uaData["model"]!.GetValue<string>(),
+            uaData["mobile"]!.GetValue<bool>(),
+            uaData["architecture"]!.GetValue<string>(),
+            uaData["bitness"]!.GetValue<string>());
+        AcceptLanguage = json["acceptLanguage"]!.GetValue<string>();
+        NavigationHeaders = json["globalPrivacyControl"]?.GetValue<bool>() == true
+            ? new Dictionary<string, string> { ["Sec-GPC"] = "1" }
+            : new Dictionary<string, string>();
     }
 
     public string Id => _json["id"]!.GetValue<string>();
 
     /// <summary>The uniform User-Agent for the engine (header and navigator.userAgent).</summary>
     public string UserAgent { get; }
+
+    /// <summary>Uniform Client Hints for the engine: same brands and versions as in JavaScript (RF-ESC-11).</summary>
+    public ClientHints ClientHints { get; }
+
+    /// <summary>The fixed Accept-Language header value (RF-ESC-10).</summary>
+    public string AcceptLanguage { get; }
+
+    /// <summary>First language of <see cref="AcceptLanguage"/>, e.g. "es": the locale the engine must use.</summary>
+    public string PrimaryLanguage => AcceptLanguage.Split(',', ';')[0];
+
+    /// <summary>Headers added to navigations Ciron starts, e.g. Sec-GPC (RF-ESC-12).</summary>
+    public IReadOnlyDictionary<string, string> NavigationHeaders { get; }
 
     /// <summary>The profile as JavaScript sees it (what fingerprint.html must report).</summary>
     public JsonObject Values => (JsonObject)_json.DeepClone();
@@ -43,9 +73,14 @@ public sealed class UniformProfile
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(chromeMajor, 1);
         using var stream = OpenResource($"profiles/{id}.json");
-        var json = JsonNode.Parse(stream)?.AsObject()
+        using var reader = new StreamReader(stream);
+
+        // Only the engine's major version is filled in, everywhere it appears (UA and Client Hints).
+        var text = reader.ReadToEnd()
+            .Replace("{chromeMajor}", chromeMajor.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        var json = JsonNode.Parse(text)?.AsObject()
             ?? throw new InvalidDataException($"Profile '{id}' is empty.");
-        return new UniformProfile(json, chromeMajor);
+        return new UniformProfile(json);
     }
 
     /// <summary>Reads the major version from a WebView/Chrome version such as "131.0.6778.135".</summary>
@@ -74,17 +109,6 @@ public sealed class UniformProfile
         return template
             .Replace(ProfilePlaceholder, _json.ToJsonString(new JsonSerializerOptions { WriteIndented = false }), StringComparison.Ordinal)
             .Replace(SeedPlaceholder, sessionSeed.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Applies the profile to the engine: User-Agent and the uniform script, which must be the
-    /// FIRST document-start script (CLAUDE.md rule 5).
-    /// </summary>
-    public void ApplyTo(IBrowserEngine engine, uint sessionSeed)
-    {
-        ArgumentNullException.ThrowIfNull(engine);
-        engine.SetUserAgent(UserAgent);
-        engine.AddDocumentStartScript(BuildScript(sessionSeed));
     }
 
     private static Stream OpenResource(string relativePath)

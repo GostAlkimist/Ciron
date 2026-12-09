@@ -106,16 +106,31 @@
     defineGetter(nav, 'languages', () => languages);
     defineGetter(nav, 'doNotTrack', () => null);
 
+    // Global Privacy Control signal for scripts (RF-ESC-12); the header is added by the engine.
+    if (PROFILE.globalPrivacyControl) {
+      defineGetter(nav, 'globalPrivacyControl', () => true);
+    }
+
     // User-Agent Client Hints in JavaScript (RF-ESC-11): no model, fixed platform.
     if (win.NavigatorUAData) {
       const uad = win.NavigatorUAData.prototype;
       const ua = PROFILE.userAgentData;
+      const brands = () => ua.brands.map((b) => ({ brand: b.brand, version: b.version }));
+      const fullVersionList = () => ua.brands.map((b) => ({
+        brand: b.brand,
+        version: b.version + ua.fullVersion.slice(ua.fullVersion.indexOf('.')),
+      }));
+      defineGetter(uad, 'brands', brands);
       defineGetter(uad, 'platform', () => ua.platform);
       defineGetter(uad, 'mobile', () => ua.mobile);
+      replaceMethod(uad, 'toJSON', () => function toJSON() {
+        return { brands: brands(), mobile: ua.mobile, platform: ua.platform };
+      });
       replaceMethod(uad, 'getHighEntropyValues', (original) => function getHighEntropyValues(hints) {
         const self = this;
         return original.call(self, hints).then(function (values) {
           const out = Object.assign({}, values, {
+            brands: brands(),
             platform: ua.platform,
             mobile: ua.mobile,
             platformVersion: ua.platformVersion,
@@ -124,6 +139,8 @@
             bitness: ua.bitness,
             wow64: false,
           });
+          if (out.fullVersionList) { out.fullVersionList = fullVersionList(); }
+          if (out.uaFullVersion) { out.uaFullVersion = ua.fullVersion; }
           if (out.formFactors) { out.formFactors = ['Mobile']; }
           return out;
         });

@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const srv = http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end('<p>x</p><iframe></iframe><script>window.__parser = typeof window[0].RTCPeerConnection + "/" + window[0].navigator.hardwareConcurrency;</script>')}); await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const b = await chromium.launch();
 const c = await b.newContext({isMobile:true, timezoneId:'America/Bogota', locale:'en-US'});
-const profile = JSON.parse(fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/profiles/android-v1.json','utf8'));
+const profile = JSON.parse(fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/profiles/android-v1.json','utf8').replaceAll('{chromeMajor}', '140'));
 profile.userAgent = profile.userAgentTemplate.replace('{chromeMajor}','158');
 await c.addInitScript(fs.readFileSync(root + '/src/Ciron.Shield/Fingerprint/uniform.js','utf8').replace('/*__CIRON_PROFILE__*/null', JSON.stringify(profile)).replace('/*__CIRON_SEED__*/0','5'));
 const p = await c.newPage(); p.on('pageerror', e => console.log('pageerror', e.message));

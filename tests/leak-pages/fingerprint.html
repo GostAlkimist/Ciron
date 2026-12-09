@@ -73,8 +73,8 @@ async function audio(win) {
 async function uaData(win) {
   const d = win.navigator.userAgentData;
   if (!d) { return null; }
-  const high = await d.getHighEntropyValues(['platform', 'platformVersion', 'model', 'architecture', 'bitness', 'mobile']);
-  return { platform: d.platform, mobile: d.mobile, high: high };
+  const high = await d.getHighEntropyValues(['platform', 'platformVersion', 'model', 'architecture', 'bitness', 'mobile', 'fullVersionList', 'uaFullVersion']);
+  return { brands: d.brands, platform: d.platform, mobile: d.mobile, json: JSON.stringify(d), high: high };
 }
 
 async function collect(win) {
@@ -97,6 +97,7 @@ async function collect(win) {
     battery: typeof n.getBattery,
     deviceMotion: typeof win.DeviceMotionEvent,
     userAgentData: await uaData(win),
+    globalPrivacyControl: n.globalPrivacyControl,
     nativeLook: win.Function.prototype.toString.call(Object.getOwnPropertyDescriptor(win.Navigator.prototype, 'hardwareConcurrency').get),
   };
   const gl = webgl(win);

@@ -174,6 +174,7 @@ public class LeveledShieldNetworkTests
         var result = await network.TestProxyAsync(new ProxySettings(ProxyKind.Socks5, "127.0.0.1", deadPort), "sitio.example", Token);
 
         Assert.False(result.Succeeded);
+        Assert.Equal(ProxyTestFailure.Unreachable, result.Failure);
         Assert.False(string.IsNullOrEmpty(result.Message));
         Assert.Empty(_engine.Applied);
         Assert.Equal(ShieldLevel.Maximum, network.Settings.Level);
@@ -201,7 +202,7 @@ public class LeveledShieldNetworkTests
         var result = await network.TestProxyAsync(new ProxySettings(ProxyKind.Socks5, "127.0.0.1", upstream.Port, "ana", "mala"), "sitio.example", Token);
 
         Assert.False(result.Succeeded);
-        Assert.Contains("contraseña", result.Message, StringComparison.Ordinal);
+        Assert.Equal(ProxyTestFailure.Authentication, result.Failure);
     }
 
     private sealed class FakeEngineProxy : IEngineProxy

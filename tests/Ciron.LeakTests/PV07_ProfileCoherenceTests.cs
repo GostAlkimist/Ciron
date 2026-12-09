@@ -36,6 +36,28 @@ public class PV07_ProfileCoherenceTests
     }
 
     [Fact]
+    public void PV07_AcceptLanguageListsTheSameLanguagesAsJavaScript()
+    {
+        var header = Values["acceptLanguage"]!.GetValue<string>().Split(',').Select(part => part.Split(';')[0]);
+        var languages = Values["languages"]!.AsArray().Select(l => l!.GetValue<string>());
+
+        Assert.Equal(languages, header);
+    }
+
+    [Fact]
+    public void PV07_ClientHintBrandsCarryTheUserAgentVersion()
+    {
+        var profile = UniformProfile.Load("android-v1", chromeMajor: 140);
+
+        Assert.Contains("Chrome/" + profile.ClientHints.FullVersion, profile.UserAgent, StringComparison.Ordinal);
+        Assert.All(
+            profile.ClientHints.Brands.Where(b => !b.Brand.Contains("Not", StringComparison.Ordinal)),
+            b => Assert.Equal("140", b.MajorVersion));
+        Assert.Equal(profile.ClientHints.Platform, Values["userAgentData"]!["platform"]!.GetValue<string>());
+        Assert.True(profile.ClientHints.Mobile);
+    }
+
+    [Fact]
     public void PV07_HardwareValuesMatchSrsProposal()
     {
         Assert.Equal(4, Values["hardwareConcurrency"]!.GetValue<int>());

@@ -5,6 +5,9 @@ using System.Text;
 
 namespace Ciron.Shield.Network;
 
+/// <summary>The user's proxy rejected the user or password.</summary>
+public sealed class ProxyAuthenticationException() : IOException("The proxy rejected the user or password.");
+
 /// <summary>Opens the outgoing connection of the local relay for one host and port.</summary>
 public interface IUpstreamConnector
 {
@@ -58,7 +61,7 @@ public sealed class Socks5Connector(ProxySettings proxy) : IUpstreamConnector
                 await stream.ReadExactlyAsync(authReply, cancellationToken).ConfigureAwait(false);
                 if (authReply[1] != 0)
                 {
-                    throw new IOException("The proxy rejected the user or password.");
+                    throw new ProxyAuthenticationException();
                 }
             }
             else if (choice[1] != 0)
@@ -135,7 +138,7 @@ public sealed class HttpConnectConnector(ProxySettings proxy) : IUpstreamConnect
 
             if (parts[1] == "407")
             {
-                throw new IOException("The proxy rejected the user or password.");
+                throw new ProxyAuthenticationException();
             }
 
             if (parts[1] != "200")

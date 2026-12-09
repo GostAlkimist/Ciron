@@ -79,6 +79,14 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
 
     public void SetUserAgent(string userAgent) => UserAgent = userAgent;
 
+    public ClientHints? ClientHints { get; private set; }
+
+    public IReadOnlyDictionary<string, string>? NavigationHeaders { get; private set; }
+
+    public void SetClientHints(ClientHints hints) => ClientHints = hints;
+
+    public void SetNavigationHeaders(IReadOnlyDictionary<string, string> headers) => NavigationHeaders = headers;
+
     public Task ClearAllDataAsync(CancellationToken cancellationToken = default) => Record("clear");
 
     public ValueTask DisposeAsync()

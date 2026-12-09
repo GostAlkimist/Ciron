@@ -15,7 +15,7 @@ const root = path.resolve(here, '..', '..');
 
 function buildScript(chromeMajor, seed) {
   // Same substitution as UniformProfile.BuildScript in Ciron.Shield.
-  const profile = JSON.parse(readFileSync(path.join(root, 'src/Ciron.Shield/Fingerprint/profiles/android-v1.json'), 'utf8'));
+  const profile = JSON.parse(readFileSync(path.join(root, 'src/Ciron.Shield/Fingerprint/profiles/android-v1.json'), 'utf8').replaceAll('{chromeMajor}', '140'));
   profile.userAgent = profile.userAgentTemplate.replace('{chromeMajor}', String(chromeMajor));
   delete profile.userAgentTemplate;
   delete profile.description;

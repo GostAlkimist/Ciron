@@ -10,7 +10,12 @@ namespace Ciron.Extensions.Tests;
 /// <summary>Background scripts in Jint with the level 1 API and limits (RF-EXT-06, RF-EXT-07).</summary>
 public class BackgroundHostTests
 {
+    // Tight budget: only for the tests that deliberately trip a limit and expect suspension.
     private static readonly BackgroundLimits Fast = new() { EventTime = TimeSpan.FromMilliseconds(300), ResponseTime = TimeSpan.FromSeconds(2) };
+
+    // Generous budget: for tests about behaviour (storage, quota, network, messages), so a slow or
+    // loaded CI runner never suspends a script for CPU time and makes the test flake.
+    private static readonly BackgroundLimits Relaxed = new() { EventTime = TimeSpan.FromSeconds(30), ResponseTime = TimeSpan.FromSeconds(30) };
 
     internal static InstalledExtension Install(string background, string permissions = "\"storage\"", string extra = "")
     {
@@ -22,10 +27,10 @@ public class BackgroundHostTests
         return installed;
     }
 
-    private static BackgroundHost Host(string background, IExtensionDataStore? store = null, ExtensionNetworkGate? gate = null, string permissions = "\"storage\"", string extra = "")
+    private static BackgroundHost Host(string background, IExtensionDataStore? store = null, ExtensionNetworkGate? gate = null, string permissions = "\"storage\"", string extra = "", BackgroundLimits? limits = null)
     {
         var extension = Install(background, permissions, extra);
-        return new BackgroundHost(extension, new ExtensionStorageArea(store ?? new InMemoryExtensionDataStore(), extension.Id), gate, Fast);
+        return new BackgroundHost(extension, new ExtensionStorageArea(store ?? new InMemoryExtensionDataStore(), extension.Id), gate, limits ?? Relaxed);
     }
 
     private static JsonObject Sender => new() { ["url"] = "https://example.org/" };
@@ -134,7 +139,7 @@ public class BackgroundHostTests
     [InlineData("var a = []; while (true) { a.push(new Array(10000).join('x')); }", null)]
     public async Task A_script_that_exceeds_a_limit_at_load_is_suspended(string script, string? reason)
     {
-        using var host = Host(script);
+        using var host = Host(script, limits: Fast);
         var suspended = new TaskCompletionSource<string>();
         host.Suspended += (_, r) => suspended.TrySetResult(r);
 
@@ -154,7 +159,7 @@ public class BackgroundHostTests
     public async Task An_endless_loop_in_a_listener_stops_and_suspends_the_extension()
     {
         // RF-EXT-06 acceptance: an infinite loop in background.js stops and the extension is suspended.
-        using var host = Host("ciron.runtime.onMessage.addListener(function (m) { if (m.loop) { for (;;) { } } return Promise.resolve('bien'); });");
+        using var host = Host("ciron.runtime.onMessage.addListener(function (m) { if (m.loop) { for (;;) { } } return Promise.resolve('bien'); });", limits: Fast);
         Assert.True(host.Start());
         var ct = TestContext.Current.CancellationToken;
         Assert.Equal("bien", (await host.SendMessageAsync(new JsonObject { ["loop"] = false }, Sender, ct))!.GetValue<string>());

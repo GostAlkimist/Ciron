@@ -166,6 +166,16 @@ seguir redirecciones. Respuesta: `ok`, `status`, `statusText`, `url`, `headers.g
 `json()`; cuerpo de hasta 2 MB. Cada intento rechazado queda registrado y el usuario lo ve en la
 pantalla de extensiones (RF-EXT-08).
 
+## 3.b API interna `ciron.links` (solo extensiones incluidas)
+
+Solo para extensiones que son parte de Ciron y declaran el permiso interno `linkAnalysis` (el
+detector de enlaces y QR, RF-QR-06). No está en el catálogo ni se concede en modo desarrollador.
+
+- `ciron.links.inspect(texto)` → hechos sobre un enlace calculados en el equipo (`id` de cada
+  hallazgo, mensaje y URL ya limpia). Sin salida a la red.
+- `ciron.links.onCheck.addListener(fn)` → Ciron pide el veredicto antes de abrir un enlace o QR; la
+  extensión devuelve el nivel, Ciron pone el texto y la URL. Ver `docs/decisiones/P1.13-api-ciron-links.md`.
+
 ## 4. Lo que una extensión no puede hacer
 
 - Desactivar el Escudo, cambiar el proxy o la red, ni conocer su estado.

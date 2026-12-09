@@ -15,6 +15,7 @@
     <Using Include="Ciron.Tests.Fakes" />
     <Compile Include="..\Shared\Fakes.cs" Link="Shared\Fakes.cs" />
     <Compile Include="..\Shared\CxtBuilder.cs" Link="Shared\CxtBuilder.cs" />
+    <None Include="..\qr-cases.json" Link="qr-cases.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ciron.UI\Ciron.UI.csproj" />

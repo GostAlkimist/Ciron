@@ -66,6 +66,15 @@ public sealed class BackgroundHost : IDisposable
     private List<ContextMenuItem> _menus = [];
     private long _messageSeq;
 
+    /// <summary>
+    /// Functions of Ciron itself offered to extensions that are part of Ciron (RF-QR-06). The
+    /// provider decides, per extension, what exists; for any other extension nothing does.
+    /// </summary>
+    public Func<string, JsonNode?, (bool Found, JsonNode? Value)>? InternalFunctions { get; init; }
+
+    /// <summary>Names of the internal API groups this extension holds (empty for ordinary extensions).</summary>
+    public IReadOnlyList<string> InternalApis { get; init; } = [];
+
     public BackgroundHost(InstalledExtension extension, ExtensionStorageArea storage, ExtensionNetworkGate? network, BackgroundLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(extension);
@@ -162,7 +171,14 @@ public sealed class BackgroundHost : IDisposable
     /// <summary>
     /// Delivers a message to runtime.onMessage and returns the answer (null when nobody answered).
     /// </summary>
-    public async Task<JsonNode?> SendMessageAsync(JsonNode? message, JsonObject sender, CancellationToken cancellationToken = default)
+    public Task<JsonNode?> SendMessageAsync(JsonNode? message, JsonObject sender, CancellationToken cancellationToken = default)
+        => RequestAsync("message", new JsonObject { ["message"] = message?.DeepClone(), ["sender"] = sender }, cancellationToken);
+
+    /// <summary>Fires an internal event (for extensions that are part of Ciron) and returns the listener's answer.</summary>
+    public Task<JsonNode?> RaiseInternalAsync(string eventName, JsonNode? payload, CancellationToken cancellationToken = default)
+        => RequestAsync("internal", new JsonObject { ["name"] = eventName, ["payload"] = payload?.DeepClone() }, cancellationToken);
+
+    private async Task<JsonNode?> RequestAsync(string kind, JsonObject payload, CancellationToken cancellationToken)
     {
         if (!IsRunning)
         {
@@ -174,7 +190,8 @@ public sealed class BackgroundHost : IDisposable
         _responses[id] = completion;
         try
         {
-            Dispatch("message", new JsonObject { ["id"] = id, ["message"] = message?.DeepClone(), ["sender"] = sender });
+            payload["id"] = id;
+            Dispatch(kind, payload);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stopped.Token);
             timeout.CancelAfter(_limits.ResponseTime);
             try
@@ -320,6 +337,7 @@ public sealed class BackgroundHost : IDisposable
                 return new JsonObject
                 {
                     ["id"] = _extension.Id,
+                    ["internal"] = new JsonArray([.. InternalApis.Select(a => (JsonNode)a)]),
                     ["manifest"] = new JsonObject
                     {
                         ["manifest_version"] = 3,
@@ -360,6 +378,15 @@ public sealed class BackgroundHost : IDisposable
             case "fetch":
                 StartFetch(args);
                 return null;
+            case "internal":
+                var name = args?["name"]?.GetValue<string>();
+                if (name is null || InternalFunctions is not { } functions)
+                {
+                    return Error("unknown operation");
+                }
+
+                var (found, result) = functions(name, args?["args"]);
+                return found ? Value(result?.DeepClone()) : Error("unknown operation");
             default:
                 return Error("unknown operation");
         }

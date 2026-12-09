@@ -10,6 +10,7 @@ namespace Ciron.UI.Composition;
 public sealed class DatabaseExtensionRepository(EncryptedDatabase database) : IExtensionRepository
 {
     private const string DeveloperModeKey = "extensions.developer";
+    private const string BuiltInKey = "extensions.builtin.";
 
     private readonly KeyValueStore _settings = new(database);
 
@@ -28,6 +29,15 @@ public sealed class DatabaseExtensionRepository(EncryptedDatabase database) : IE
             }
         }
     }
+
+    public bool? GetBuiltInEnabled(string id) => _settings.Get(BuiltInKey + id) switch
+    {
+        "1" => true,
+        "0" => false,
+        _ => null,
+    };
+
+    public void SetBuiltInEnabled(string id, bool enabled) => _settings.Set(BuiltInKey + id, enabled ? "1" : "0");
 
     public IReadOnlyList<StoredExtension> LoadAll()
         => database.Query(
@@ -71,5 +81,6 @@ public sealed class DatabaseExtensionRepository(EncryptedDatabase database) : IE
             database.Execute("DELETE FROM extension_data");
             database.Execute("DELETE FROM extensions");
             _settings.Delete(DeveloperModeKey);
+            database.Execute("DELETE FROM kv WHERE key LIKE $prefix", ("$prefix", BuiltInKey + "%"));
         });
 }

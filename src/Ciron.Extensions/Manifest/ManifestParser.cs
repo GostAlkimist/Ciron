@@ -76,7 +76,17 @@ public static class ManifestParser
         "host_permissions", "content_scripts", "background", "action", "declarative_net_request",
     };
 
-    public static ManifestResult Parse(string? json)
+    /// <summary>
+    /// Permissions only extensions shipped inside Ciron may hold (RF-QR-06). A package from outside
+    /// that asks for one is rejected like any unknown permission.
+    /// </summary>
+    public static IReadOnlySet<string> InternalPermissions { get; } = new HashSet<string>(StringComparer.Ordinal) { "linkAnalysis" };
+
+    public static ManifestResult Parse(string? json) => Parse(json, builtIn: false);
+
+    /// <param name="json">The manifest text.</param>
+    /// <param name="builtIn">True only for extensions that are part of Ciron itself: allows <see cref="InternalPermissions"/>.</param>
+    public static ManifestResult Parse(string? json, bool builtIn)
     {
         JsonDocument document;
         try
@@ -152,7 +162,7 @@ public static class ManifestParser
             var permissions = new List<string>();
             foreach (var permission in Strings(root, "permissions", Error))
             {
-                if (Level1Permissions.Contains(permission))
+                if (Level1Permissions.Contains(permission) || (builtIn && InternalPermissions.Contains(permission)))
                 {
                     if (!permissions.Contains(permission))
                     {

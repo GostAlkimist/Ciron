@@ -66,7 +66,13 @@ public sealed class BrowserSession
     public LinkAnalyzer Links { get; set; } = new(LinkAnalyzer.LoadBuiltInMaliciousList());
 
     /// <summary>Verdict for a link or QR content, before anything is requested (RF-QR-03).</summary>
-    public LinkVerdict AnalyzeLink(string? content) => Links.Analyze(content);
+    public LinkVerdict AnalyzeLink(string? content) => LinkDetector?.Invoke(content) ?? Links.Analyze(content);
+
+    /// <summary>
+    /// The detector that gives the verdict when it runs as an extension that is part of Ciron
+    /// (RF-QR-06). Null: <see cref="Links"/> answers directly. It works on the device only.
+    /// </summary>
+    public Func<string?, LinkVerdict>? LinkDetector { get; set; }
 
     /// <summary>
     /// Opens an analyzed link in a new tab, once the user decided to (RF-QR-03). Only the clean

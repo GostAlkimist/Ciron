@@ -30,6 +30,9 @@ public enum LinkFinding
     Http,
     UnusualPort,
     TrackingRemoved,
+
+    /// <summary>The link detector is turned off: nothing was checked.</summary>
+    NotAnalyzed,
 }
 
 public sealed record LinkReason(LinkFinding Finding, LinkVerdictLevel Level, string Message);
@@ -49,6 +52,9 @@ public sealed record LinkVerdict(LinkVerdictLevel Level, Uri? CleanUri, IReadOnl
 /// deceptive names (punycode, mixed alphabets, look-alikes of well-known sites). Pure computation:
 /// it has no network access and sends the address nowhere.
 /// </summary>
+/// <summary>What <see cref="LinkAnalyzer.Inspect"/> found. Each finding carries the level the built-in rules give it.</summary>
+public sealed record LinkInspection(string Original, Uri? CleanUri, IReadOnlyList<LinkReason> Findings);
+
 public sealed class LinkAnalyzer
 {
     private const int MaxLength = 2048;
@@ -102,6 +108,17 @@ public sealed class LinkAnalyzer
     }
 
     public LinkVerdict Analyze(string? content)
+    {
+        var inspection = Inspect(content);
+        var level = inspection.Findings.Count == 0 ? LinkVerdictLevel.Safe : inspection.Findings.Max(r => r.Level);
+        return new LinkVerdict(level, level == LinkVerdictLevel.Dangerous ? null : inspection.CleanUri, inspection.Findings, inspection.Original);
+    }
+
+    /// <summary>
+    /// The facts about a link, without the final verdict: what was found and the address without
+    /// tracking parameters (null when it is not a web address at all). Works on the device only.
+    /// </summary>
+    public LinkInspection Inspect(string? content)
     {
         var original = content?.Trim() ?? string.Empty;
         if (original.Length == 0)
@@ -182,15 +199,14 @@ public sealed class LinkAnalyzer
             reasons.Add(new LinkReason(LinkFinding.TrackingRemoved, LinkVerdictLevel.Safe, ShieldStrings.Link_TrackingRemoved));
         }
 
-        var level = reasons.Count == 0 ? LinkVerdictLevel.Safe : reasons.Max(r => r.Level);
-        return new LinkVerdict(level, level == LinkVerdictLevel.Dangerous ? null : clean, reasons, original);
+        return new LinkInspection(original, clean, reasons);
     }
 
     /// <summary>Text shown when there is nothing to warn about.</summary>
     public static string NothingFoundMessage => ShieldStrings.Link_Ok;
 
-    private static LinkVerdict Refuse(string original, LinkFinding finding, string message, LinkVerdictLevel level)
-        => new(level, null, [new LinkReason(finding, level, message)], original);
+    private static LinkInspection Refuse(string original, LinkFinding finding, string message, LinkVerdictLevel level)
+        => new(original, null, [new LinkReason(finding, level, message)]);
 
     // "example.org:8443/x": a host with a port, not a scheme.
     private static bool LooksLikeHostWithPort(string text)

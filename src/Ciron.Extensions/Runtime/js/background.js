@@ -172,12 +172,27 @@
     });
   }
 
-  var api = Object.freeze({
+  var groups = {
     storage: Object.freeze({ local: Object.freeze(local) }),
     runtime: runtime,
     contextMenus: Object.freeze(contextMenus),
     declarativeNetRequest: Object.freeze(declarativeNetRequest)
-  });
+  };
+
+  // ---- internal APIs: only for extensions that are part of Ciron itself (RF-QR-06) ----
+  var internalEvents = {};
+  if (info.internal.indexOf('linkAnalysis') >= 0) {
+    var onCheck = makeEvent();
+    internalEvents['links.onCheck'] = onCheck.listeners;
+    groups.links = Object.freeze({
+      // Facts about a link or QR text, worked out on the device. Nothing is requested from the network.
+      inspect: function (text) { return hostCall('internal', { name: 'links.inspect', args: String(text === undefined || text === null ? '' : text) }); },
+      // The listener receives { text, source } and returns { level, reasons } (or a promise of it).
+      onCheck: onCheck.event
+    });
+  }
+
+  var api = Object.freeze(groups);
 
   var levels = { log: 'log', info: 'info', warn: 'warn', error: 'error', debug: 'debug' };
   var consoleObject = {};
@@ -228,6 +243,26 @@
         }
       }
       if (!done && !later) { done = true; call('respond', { id: p.id, answered: false }); }
+    } else if (kind === 'internal') {
+      var answered = false;
+      var answer = function (value) {
+        if (answered) { return; }
+        answered = true;
+        call('respond', value === undefined ? { id: p.id, answered: false } : { id: p.id, answered: true, value: value });
+      };
+      var handlers = (internalEvents[p.name] || []).slice();
+      var pendingAnswer = false;
+      for (var h = 0; h < handlers.length && !answered && !pendingAnswer; h++) {
+        var out;
+        try { out = handlers[h](p.payload); } catch (e) { report(e); continue; }
+        if (out && typeof out.then === 'function') {
+          pendingAnswer = true;
+          out.then(answer, function (e) { report(e); answer(undefined); });
+        } else if (out !== undefined) {
+          answer(out);
+        }
+      }
+      if (!answered && !pendingAnswer) { answer(undefined); }
     } else if (kind === 'menu') {
       fire(onClicked.listeners.slice(), [p.info, p.tab]);
     } else if (kind === 'installed') {

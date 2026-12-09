@@ -41,6 +41,7 @@ public sealed partial class MainViewModel
             Extensions?.Refresh();
         });
         runtime.Start();
+        LinkDetectorExtension.Connect(extensions, session); // RF-QR-06
     }
 
     private async Task RefreshExtensionActionsAsync()

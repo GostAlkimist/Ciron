@@ -76,7 +76,7 @@ internal sealed class AndroidKeystoreKeyProvider(string directory) : IDatabaseKe
             }
 
             var cipher = Cipher.GetInstance(Transformation)!;
-            cipher.Init(CipherMode.DecryptMode, wrappingKey, new GCMParameterSpec(TagBits, blob, 0, IvLength));
+            cipher.Init(Javax.Crypto.CipherMode.DecryptMode, wrappingKey, new GCMParameterSpec(TagBits, blob, 0, IvLength));
             var key = cipher.DoFinal(blob[IvLength..]);
             return key is { Length: 32 } ? key : null;
         }
@@ -103,7 +103,7 @@ internal sealed class AndroidKeystoreKeyProvider(string directory) : IDatabaseKe
         var wrappingKey = generator.GenerateKey()!;
 
         var cipher = Cipher.GetInstance(Transformation)!;
-        cipher.Init(CipherMode.EncryptMode, wrappingKey);
+        cipher.Init(Javax.Crypto.CipherMode.EncryptMode, wrappingKey);
         var iv = cipher.GetIV() ?? throw new InvalidOperationException("The Keystore cipher gave no IV.");
         var wrapped = cipher.DoFinal(key) ?? throw new InvalidOperationException("The Keystore cipher gave no output.");
 

@@ -98,12 +98,12 @@ public class ExtensionsTests
         Assert.True(vm.CanConfirm);
         Assert.NotEmpty(vm.ReviewPermissions);
         Assert.Contains("Notas", vm.ReviewTitle, StringComparison.Ordinal);
-        Assert.Empty(world.Manager.Installed); // RF-EXT-03: nothing before the user accepts.
+        Assert.DoesNotContain(world.Manager.Installed, e => !e.IsBuiltIn); // RF-EXT-03: nothing before the user accepts.
 
         vm.ConfirmInstallCommand.Execute(null);
         HeadlessUi.Pump();
 
-        var item = Assert.Single(vm.Items);
+        var item = Assert.Single(Installed(vm));
         Assert.Equal("Notas", item.Name);
         Assert.True(item.Enabled);
         Assert.False(vm.IsReviewing);
@@ -117,10 +117,10 @@ public class ExtensionsTests
         Assert.Equal(SiteAccessMode.OnClick, reloaded.SiteAccess);
 
         HeadlessUi.Pump();
-        Assert.Single(vm.Items).UninstallCommand.Execute(null);
+        Assert.Single(Installed(vm)).UninstallCommand.Execute(null);
         HeadlessUi.Pump();
         Assert.True(vm.IsEmpty);
-        Assert.Empty(world.Manager.Installed);
+        Assert.DoesNotContain(world.Manager.Installed, e => !e.IsBuiltIn);
     });
 
     [Fact]
@@ -141,7 +141,7 @@ public class ExtensionsTests
         Assert.NotEqual(string.Empty, vm.ReviewProblem);
 
         vm.ConfirmInstallCommand.Execute(null);
-        Assert.Empty(world.Manager.Installed);
+        Assert.DoesNotContain(world.Manager.Installed, e => !e.IsBuiltIn);
 
         vm.CancelReviewCommand.Execute(null);
         Assert.False(vm.IsReviewing);
@@ -169,13 +169,13 @@ public class ExtensionsTests
         Assert.Equal(Strings.Ext_Developer, vm.ReviewNote);
         vm.ConfirmInstallCommand.Execute(null);
         HeadlessUi.Pump();
-        Assert.True(Assert.Single(vm.Items).HasOrigin);
+        Assert.True(Assert.Single(Installed(vm)).HasOrigin);
 
         vm.DeveloperMode = false;
         HeadlessUi.Pump();
         Assert.False(world.ViewModel.HasDeveloperWarning);
-        Assert.False(Assert.Single(world.Manager.Installed).Enabled);
-        Assert.False(Assert.Single(vm.Items).Enabled);
+        Assert.False(Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Enabled);
+        Assert.False(Assert.Single(Installed(vm)).Enabled);
     });
 
     [Fact]
@@ -187,12 +187,12 @@ public class ExtensionsTests
         vm.Review(new CxtBuilder(Manifest).BuildUnsigned());
         vm.ConfirmInstallCommand.Execute(null);
         HeadlessUi.Pump();
-        Assert.Single(world.Manager.Installed);
+        Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn);
 
         world.Session.EraseEverythingAsync().GetAwaiter().GetResult(); // RF-FAV-03
         HeadlessUi.Pump();
 
-        Assert.Empty(world.Manager.Installed);
+        Assert.DoesNotContain(world.Manager.Installed, e => !e.IsBuiltIn);
         Assert.False(world.Manager.DeveloperMode);
         Assert.True(vm.IsEmpty);
         Assert.False(world.ViewModel.HasDeveloperWarning);
@@ -213,7 +213,7 @@ public class ExtensionsTests
         vm.DeveloperMode = true;
         vm.Review(new CxtBuilder(Manifest).BuildUnsigned());
         vm.ConfirmInstallCommand.Execute(null);
-        var extension = Assert.Single(world.Manager.Installed);
+        var extension = Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn);
         Assert.False(world.Gate.Check(extension, new Uri("https://otro.example.com/x")).Allowed); // RF-EXT-08
         vm.Refresh();
         Assert.True(vm.HasBlocked);
@@ -234,11 +234,11 @@ public class ExtensionsTests
         Assert.True(vm.IsReviewing);
         Assert.True(vm.CanConfirm);
         Assert.NotEmpty(vm.ReviewPermissions);
-        Assert.Empty(world.Manager.Installed); // Nothing before the user accepts.
+        Assert.DoesNotContain(world.Manager.Installed, e => !e.IsBuiltIn); // Nothing before the user accepts.
 
         vm.ConfirmInstallCommand.Execute(null);
         HeadlessUi.Pump();
-        Assert.Equal("Notas", Assert.Single(world.Manager.Installed).Manifest.Name);
+        Assert.Equal("Notas", Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Manifest.Name);
         Assert.Equal(4, vm.SampleItems.Count);
         Assert.DoesNotContain(vm.SampleItems, s => s.Name == "Notas");
     });
@@ -264,7 +264,7 @@ public class ExtensionsTests
 
         // A menu entry reaches the extension, which stores the note (encrypted database).
         world.ViewModel.ExtensionActions.Single(a => a.Text.Contains("selección", StringComparison.Ordinal)).RunCommand.Execute(null);
-        var notas = Assert.Single(world.Manager.Installed);
+        var notas = Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn);
         var data = new DatabaseExtensionDataStore(world.Storage.Database);
         SpinWait.SpinUntil(() => data.Load(notas.Id).ContainsKey("notas"), TimeSpan.FromSeconds(5));
         Assert.Contains("frase elegida", data.Load(notas.Id)["notas"], StringComparison.Ordinal);
@@ -300,7 +300,9 @@ public class ExtensionsTests
 
         Assert.Equal(string.Format(Strings.Ext_Suspended_Time, "Bucle"), Assert.Single(vm.SuspendedItems)); // RF-EXT-06
         Assert.Equal(string.Format(Strings.Ext_Suspended_Time, "Bucle"), world.ViewModel.PageText);
-        Assert.False(Assert.Single(world.Manager.Installed).Enabled);
-        Assert.False(Assert.Single(vm.Items).Enabled);
+        Assert.False(Assert.Single(world.Manager.Installed, e => !e.IsBuiltIn).Enabled);
+        Assert.False(Assert.Single(Installed(vm)).Enabled);
     });
+
+    private static IEnumerable<ExtensionItemViewModel> Installed(ExtensionsViewModel vm) => vm.Items.Where(i => i.CanUninstall);
 }

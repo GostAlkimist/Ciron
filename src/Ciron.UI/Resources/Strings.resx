@@ -243,4 +243,5 @@
   <data name="Ext_Suspended_Recursion" xml:space="preserve"><value>Ciron detuvo la extensión «{0}» porque su código se llamaba a sí mismo sin fin. Quedó desactivada.</value></data>
   <data name="Ext_Actions" xml:space="preserve"><value>Extensiones en esta página</value></data>
   <data name="Ext_Samples" xml:space="preserve"><value>Extensiones de ejemplo (sin firma, solo para probar)</value></data>
+  <data name="Link_NotAnalyzed" xml:space="preserve"><value>El detector de enlaces está desactivado: este enlace no se revisó. Puedes activarlo en Extensiones.</value></data>
 </root>

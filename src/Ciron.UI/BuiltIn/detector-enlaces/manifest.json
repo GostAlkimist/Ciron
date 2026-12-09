@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Detector de enlaces y QR",
+  "version": "1.0.0",
+  "description": "Revisa cada enlace o código QR antes de abrirlo y dice si es seguro, sospechoso o peligroso. Todo ocurre en tu equipo.",
+  "ciron": { "min_version": "0.1" },
+  "permissions": ["linkAnalysis"],
+  "background": { "service_worker": "detector.js" }
+}

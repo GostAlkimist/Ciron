@@ -243,4 +243,5 @@
   <data name="Ext_Suspended_Recursion" xml:space="preserve"><value>Ciron stopped the extension “{0}” because its code kept calling itself. It is now disabled.</value></data>
   <data name="Ext_Actions" xml:space="preserve"><value>Extensions on this page</value></data>
   <data name="Ext_Samples" xml:space="preserve"><value>Sample extensions (unsigned, only for testing)</value></data>
+  <data name="Link_NotAnalyzed" xml:space="preserve"><value>The link detector is turned off: this link was not checked. You can turn it on in Extensions.</value></data>
 </root>

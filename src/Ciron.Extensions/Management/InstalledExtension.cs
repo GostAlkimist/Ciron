@@ -83,6 +83,11 @@ public interface IExtensionRepository
     void DeleteAll();
 
     bool DeveloperMode { get; set; }
+
+    /// <summary>The user's on/off choice for an extension that is part of Ciron; null = never chosen.</summary>
+    bool? GetBuiltInEnabled(string id);
+
+    void SetBuiltInEnabled(string id, bool enabled);
 }
 
 /// <summary>What is persisted for an extension: the original package and the user's choices.</summary>
@@ -97,6 +102,7 @@ public sealed record StoredExtension(
 public sealed class InMemoryExtensionRepository : IExtensionRepository
 {
     private readonly Dictionary<string, StoredExtension> _items = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, bool> _builtIn = new(StringComparer.Ordinal);
 
     public bool DeveloperMode { get; set; }
 
@@ -109,8 +115,13 @@ public sealed class InMemoryExtensionRepository : IExtensionRepository
     public void DeleteAll()
     {
         _items.Clear();
+        _builtIn.Clear();
         DeveloperMode = false;
     }
+
+    public bool? GetBuiltInEnabled(string id) => _builtIn.TryGetValue(id, out var enabled) ? enabled : null;
+
+    public void SetBuiltInEnabled(string id, bool enabled) => _builtIn[id] = enabled;
 }
 
 /// <summary>Result of looking at a package before installing it: what the user must see and decide.</summary>

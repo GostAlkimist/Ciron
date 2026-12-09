@@ -14,15 +14,24 @@ public sealed record SampleExtension(string Name, string Description, byte[] Pac
 /// </summary>
 public static class SampleExtensions
 {
-    private const string Prefix = "ciron.samples/";
-
     public static IReadOnlyList<SampleExtension> Load()
+        => [.. EmbeddedExtensions.Load("ciron.samples/").Select(e => new SampleExtension(e.Name, e.Description, e.Package))];
+}
+
+/// <summary>An extension folder embedded in Ciron.UI, packed (unsigned).</summary>
+public sealed record EmbeddedExtension(string Folder, string Name, string Description, byte[] Package);
+
+public static class EmbeddedExtensions
+{
+    /// <summary>Every extension folder embedded under <paramref name="prefix"/> ("ciron.samples/" or "ciron.builtin/").</summary>
+    public static IReadOnlyList<EmbeddedExtension> Load(string prefix)
     {
-        var assembly = typeof(SampleExtensions).Assembly;
+        ArgumentException.ThrowIfNullOrEmpty(prefix);
+        var assembly = typeof(EmbeddedExtensions).Assembly;
         var folders = new SortedDictionary<string, Dictionary<string, byte[]>>(StringComparer.Ordinal);
-        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.StartsWith(Prefix, StringComparison.Ordinal)))
+        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal)))
         {
-            var path = resource[Prefix.Length..].Replace('\\', '/');
+            var path = resource[prefix.Length..].Replace('\\', '/');
             var slash = path.IndexOf('/', StringComparison.Ordinal);
             if (slash <= 0)
             {
@@ -40,8 +49,8 @@ public static class SampleExtensions
             files[path[(slash + 1)..]] = buffer.ToArray();
         }
 
-        var samples = new List<SampleExtension>();
-        foreach (var files in folders.Values)
+        var extensions = new List<EmbeddedExtension>();
+        foreach (var (folder, files) in folders)
         {
             if (!files.TryGetValue("manifest.json", out var manifest))
             {
@@ -53,14 +62,14 @@ public static class SampleExtensions
                 using var document = JsonDocument.Parse(manifest);
                 var name = document.RootElement.GetProperty("name").GetString() ?? string.Empty;
                 var description = document.RootElement.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty;
-                samples.Add(new SampleExtension(name, description, CxtWriter.Pack(files)));
+                extensions.Add(new EmbeddedExtension(folder, name, description, CxtWriter.Pack(files)));
             }
             catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
             {
-                // A damaged sample is simply not offered.
+                // A damaged folder is simply not offered.
             }
         }
 
-        return samples;
+        return extensions;
     }
 }

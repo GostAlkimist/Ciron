@@ -39,6 +39,7 @@ public sealed class ExtensionRuntime : IDisposable
     private readonly Dictionary<string, PopupTab> _popupTabs = new(StringComparer.Ordinal);
     private readonly HashSet<(string Tab, string Extension, string Host)> _activations = [];
     private readonly List<ExtensionSuspension> _suspensions = [];
+    private readonly Dictionary<string, (string Permission, Func<JsonNode?, JsonNode?> Function)> _internalFunctions = new(StringComparer.Ordinal);
     private bool _started;
     private bool _disposed;
 
@@ -50,6 +51,65 @@ public sealed class ExtensionRuntime : IDisposable
         _data = data;
         _network = network;
         _limits = limits ?? BackgroundLimits.Default;
+    }
+
+    /// <summary>
+    /// Offers a function of Ciron to extensions that are part of Ciron and hold
+    /// <paramref name="permission"/> (one of <see cref="Manifest.ManifestParser.InternalPermissions"/>).
+    /// Extensions installed by the user can never hold such a permission, so they never reach it.
+    /// Register before the built-in extension is added.
+    /// </summary>
+    public void RegisterInternalFunction(string permission, string name, Func<JsonNode?, JsonNode?> function)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(permission);
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(function);
+        if (!Manifest.ManifestParser.InternalPermissions.Contains(permission))
+        {
+            throw new ArgumentException("Not an internal permission.", nameof(permission));
+        }
+
+        lock (_gate)
+        {
+            _internalFunctions[name] = (permission, function);
+        }
+    }
+
+    /// <summary>Fires an internal event in a built-in extension and returns its answer (null: none, or not running).</summary>
+    public Task<JsonNode?> RaiseInternalAsync(string extensionId, string eventName, JsonNode? payload, CancellationToken cancellationToken = default)
+    {
+        Running? running;
+        lock (_gate)
+        {
+            _running.TryGetValue(extensionId, out running);
+        }
+
+        return running is { Extension.IsBuiltIn: true, Host: { IsRunning: true } host }
+            ? host.RaiseInternalAsync(eventName, payload, cancellationToken)
+            : Task.FromResult<JsonNode?>(null);
+    }
+
+    /// <summary>True while that extension is active (installed, enabled and not suspended).</summary>
+    public bool IsRunning(string extensionId)
+    {
+        lock (_gate)
+        {
+            return _running.TryGetValue(extensionId, out var running) && running.Host is null or { IsRunning: true };
+        }
+    }
+
+    private (bool Found, JsonNode? Value) CallInternal(InstalledExtension extension, string name, JsonNode? args)
+    {
+        Func<JsonNode?, JsonNode?>? function = null;
+        lock (_gate)
+        {
+            if (extension.IsBuiltIn && _internalFunctions.TryGetValue(name, out var entry) && extension.Manifest.Has(entry.Permission))
+            {
+                function = entry.Function;
+            }
+        }
+
+        return function is null ? (false, null) : (true, function(args));
     }
 
     /// <summary>What pages get injected, the menus or the rules changed: the browser should refresh.</summary>
@@ -531,7 +591,13 @@ public sealed class ExtensionRuntime : IDisposable
                 var running = new Running(extension, storage, DeclarativeRuleSet.Load(extension), RandomToken(24));
                 if (extension.Manifest.BackgroundScript is not null)
                 {
-                    running.Host = new BackgroundHost(extension, storage, _network, _limits);
+                    running.Host = new BackgroundHost(extension, storage, _network, _limits)
+                    {
+                        InternalFunctions = extension.IsBuiltIn ? (name, args) => CallInternal(extension, name, args) : null,
+                        InternalApis = extension.IsBuiltIn
+                            ? [.. extension.Manifest.Permissions.Where(Manifest.ManifestParser.InternalPermissions.Contains)]
+                            : [],
+                    };
                     running.Host.Suspended += (_, reason) => OnSuspended(extension, reason);
                     running.Host.MenusChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
                 }

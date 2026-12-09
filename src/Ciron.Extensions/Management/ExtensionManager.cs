@@ -144,7 +144,7 @@ public sealed class ExtensionManager
     /// <summary>Registers an extension that ships inside Ciron (RF-QR-06). It is not stored and cannot be removed.</summary>
     public InstalledExtension AddBuiltIn(string id, byte[] packageBytes, bool enabled = true)
     {
-        var package = CxtPackage.Read(packageBytes, _trusted);
+        var package = CxtPackage.Read(packageBytes, _trusted, builtIn: true);
         if (package.Manifest is null || package.Status is PackageStatus.Invalid or PackageStatus.BadSignature)
         {
             throw new InvalidOperationException("Built-in extension is not valid: " + package.Error);
@@ -157,7 +157,7 @@ public sealed class ExtensionManager
             Files = package.Files,
             ContentHash = package.ContentHash,
             IsBuiltIn = true,
-            Enabled = enabled,
+            Enabled = _repository.GetBuiltInEnabled(id) ?? enabled, // The user's earlier choice wins.
         };
         lock (_gate)
         {
@@ -218,6 +218,12 @@ public sealed class ExtensionManager
             {
                 _installed.Remove(id);
             }
+
+            // What is part of Ciron stays, as on a fresh install: turned on.
+            foreach (var builtIn in _installed.Values.Where(e => e.IsBuiltIn && !e.Enabled).ToList())
+            {
+                _installed[builtIn.Id] = builtIn with { Enabled = true };
+            }
         }
 
         _repository.DeleteAll();
@@ -244,7 +250,11 @@ public sealed class ExtensionManager
             _installed[extension.Id] = extension;
         }
 
-        if (!extension.IsBuiltIn && _repository.LoadAll().FirstOrDefault(s => s.Id == extension.Id) is { } stored)
+        if (extension.IsBuiltIn)
+        {
+            _repository.SetBuiltInEnabled(extension.Id, extension.Enabled);
+        }
+        else if (_repository.LoadAll().FirstOrDefault(s => s.Id == extension.Id) is { } stored)
         {
             _repository.Save(stored with { Enabled = extension.Enabled, SiteAccess = extension.SiteAccess, SelectedSites = extension.SelectedSites });
         }

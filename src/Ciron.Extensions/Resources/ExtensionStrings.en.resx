@@ -45,4 +45,5 @@
   <data name="Net_Disabled" xml:space="preserve"><value>The extension is disabled.</value></data>
   <data name="Pkg_BadScript" xml:space="preserve"><value>The file “{0}” of the extension has an error and cannot be loaded.</value></data>
   <data name="Pkg_BadRules" xml:space="preserve"><value>The rules file “{0}” of the extension is not valid.</value></data>
+  <data name="Perm_linkAnalysis" xml:space="preserve"><value>Check links and QR codes before they are opened. It does not see your pages.</value></data>
 </root>

@@ -33,5 +33,7 @@
   <ItemGroup>
     <!-- Sample extensions (samples/extensions), offered in developer mode. See Composition/SampleExtensions.cs. -->
     <EmbeddedResource Include="..\..\samples\extensions\**\*" LogicalName="ciron.samples/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    <!-- Extensions that are part of Ciron (RF-QR-06). See Composition/LinkDetectorExtension.cs. -->
+    <EmbeddedResource Include="BuiltIn\**\*" LogicalName="ciron.builtin/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -98,7 +98,10 @@ public sealed class CxtPackage
     public string? Text(string path) => Files.TryGetValue(path, out var bytes) ? Encoding.UTF8.GetString(bytes) : null;
 
     /// <summary>Reads and checks a package. Never throws for bad input.</summary>
-    public static CxtPackage Read(byte[]? bytes, TrustedKeyStore trusted)
+    public static CxtPackage Read(byte[]? bytes, TrustedKeyStore trusted) => Read(bytes, trusted, builtIn: false);
+
+    /// <summary>Reads a package; <paramref name="builtIn"/> is true only for extensions that are part of Ciron.</summary>
+    public static CxtPackage Read(byte[]? bytes, TrustedKeyStore trusted, bool builtIn)
     {
         ArgumentNullException.ThrowIfNull(trusted);
         if (bytes is null || bytes.Length < 22)
@@ -171,7 +174,7 @@ public sealed class CxtPackage
             return new CxtPackage(status, error) { ContentHash = hash, KeyId = keyId };
         }
 
-        var parsed = ManifestParser.Parse(Encoding.UTF8.GetString(manifestBytes));
+        var parsed = ManifestParser.Parse(Encoding.UTF8.GetString(manifestBytes), builtIn);
         if (parsed.Manifest is null)
         {
             return new CxtPackage(PackageStatus.Invalid, parsed.Errors[0].Message) { ManifestErrors = parsed.Errors, ContentHash = hash };

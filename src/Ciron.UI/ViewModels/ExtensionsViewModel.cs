@@ -197,7 +197,7 @@ public sealed partial class ExtensionsViewModel : ViewModelBase
 
     public bool HasSamples => SampleItems.Count > 0;
 
-    public bool IsEmpty => Items.Count == 0;
+    public bool IsEmpty => !Items.Any(i => i.CanUninstall); // What is part of Ciron does not count as installed by the user.
 
     public bool HasBlocked => BlockedItems.Count > 0;
 

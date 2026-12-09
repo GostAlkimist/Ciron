@@ -55,6 +55,22 @@ jobs:
       - name: Pruebas
         run: dotnet test --solution Ciron.NoAndroid.slnf --no-build
 
+      # APK de prueba firmado con la clave de depuración (no es una versión publicable).
+      - name: Generar APK de prueba
+        run: >
+          dotnet publish src/Ciron.Android/Ciron.Android.csproj
+          -c Release -f net10.0-android
+          -p:AndroidPackageFormat=apk
+          -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT"
+
+      - name: Publicar APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciron-apk-prueba
+          path: src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 14
+
   windows:
     name: Escritorio Windows y pruebas
     runs-on: windows-latest

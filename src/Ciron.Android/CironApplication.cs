@@ -9,6 +9,7 @@ using Ciron.Core.Navigation;
 using Ciron.Engine;
 using Ciron.Shield;
 using Ciron.Shield.Fingerprint;
+using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
 using Ciron.Shield.Trackers;
 using Ciron.UI;
@@ -101,7 +102,9 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             sp.GetRequiredService<IBrowserEngineFactory>(),
             sp.GetRequiredService<ShieldController>(),
             sp.GetRequiredService<AddressBarInterpreter>(),
-            sp.GetService<IShieldNetworkConfigurator>()));
+            sp.GetService<IShieldNetworkConfigurator>(),
+            sp.GetRequiredService<TrackerShield>(),
+            new TorCheckIpSource(() => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null)));
         App.ServicesReady = sp => sp.GetRequiredService<TrackerListUpdater>();
         services.AddSingleton<IBrowserSurface>(sp => new AndroidBrowserSurface(sp.GetRequiredService<BrowserSession>().Tabs));
     }

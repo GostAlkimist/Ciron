@@ -65,9 +65,26 @@ public partial class MainViewModel : ViewModelBase
             {
                 _editingAddress = false;
                 RefreshTabs();
+                if (_session.Shield.Status != ShieldStatus.Connecting)
+                {
+                    UpdateShieldText(); // The indicator also reflects the site of the active tab.
+                }
             });
             _session.NavigationCompleted += (_, e) => Dispatcher.UIThread.Post(() =>
                 PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host));
+        }
+
+        if (_session is not null)
+        {
+            ShieldPanel = new ShieldPanelViewModel(_session);
+            _session.TrackerBlocked += (_, _) => Dispatcher.UIThread.Post(() =>
+            {
+                if (IsShieldPanelOpen)
+                {
+                    ShieldPanel.RefreshTrackers();
+                }
+            });
+            _session.SiteShield.Changed += (_, _) => Dispatcher.UIThread.Post(UpdateShieldText);
         }
 
         if (_session?.NetworkSettings is { } network)
@@ -92,6 +109,22 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial bool IsMenuOpen { get; set; }
+
+    /// <summary>The Shield summary (CU-03), or null without a session.</summary>
+    public ShieldPanelViewModel? ShieldPanel { get; }
+
+    [ObservableProperty]
+    public partial bool IsShieldPanelOpen { get; set; }
+
+    /// <summary>Icon of the indicator: a different shape per state, not only a colour (RI-UI-03).</summary>
+    [ObservableProperty]
+    public partial string ShieldGlyph { get; set; } = "○";
+
+    /// <summary>Spoken name of the indicator for screen readers.</summary>
+    [ObservableProperty]
+    public partial string ShieldIndicatorName { get; set; } = string.Empty;
+
+    public string PanelCloseName => Strings.Panel_Close;
 
     public string MenuOpenName => Strings.Menu_Open;
 
@@ -152,7 +185,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -231,6 +264,12 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Android back button or gesture: closes the tab list, or goes back in the page.</summary>
     public bool HandleBack()
     {
+        if (IsShieldPanelOpen)
+        {
+            IsShieldPanelOpen = false;
+            return true;
+        }
+
         if (IsMenuOpen)
         {
             IsMenuOpen = false;
@@ -265,6 +304,8 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsNetworkOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
 
     partial void OnIsMenuOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    partial void OnIsShieldPanelOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
 
     partial void OnIsLoadingChanged(bool value)
     {
@@ -306,8 +347,27 @@ public partial class MainViewModel : ViewModelBase
         => _session is null ? Task.CompletedTask : IsLoading ? _session.StopAsync() : _session.ReloadAsync();
 
     [RelayCommand]
+    private void ToggleShieldPanel()
+    {
+        if (ShieldPanel is null)
+        {
+            return;
+        }
+
+        IsNetworkOpen = false;
+        IsTabListOpen = false;
+        IsMenuOpen = false;
+        IsShieldPanelOpen = !IsShieldPanelOpen;
+        if (IsShieldPanelOpen)
+        {
+            ShieldPanel.Refresh();
+        }
+    }
+
+    [RelayCommand]
     private void ToggleMenu()
     {
+        IsShieldPanelOpen = false;
         IsNetworkOpen = false;
         IsTabListOpen = false;
         IsMenuOpen = !IsMenuOpen;
@@ -330,6 +390,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleTabList()
     {
+        IsShieldPanelOpen = false;
         IsMenuOpen = false;
         IsNetworkOpen = false;
         IsTabListOpen = !IsTabListOpen;
@@ -345,6 +406,7 @@ public partial class MainViewModel : ViewModelBase
 
         IsTabListOpen = false;
         IsMenuOpen = false;
+        IsShieldPanelOpen = false;
         IsNetworkOpen = !IsNetworkOpen;
         if (IsNetworkOpen)
         {
@@ -461,12 +523,27 @@ public partial class MainViewModel : ViewModelBase
         CanBrowse = shield?.Status == ShieldStatus.Active;
         CanRetryShield = shield?.Status == ShieldStatus.Blocked;
         CanReopenTab = CanBrowse && (_session?.Tabs.CanReopenClosed ?? false);
+        var level = _session?.NetworkSettings?.Level ?? ShieldLevel.Maximum;
+        var siteRelaxed = _session?.SiteShield.IsRelaxed(_session.Tabs.Active?.Uri?.IdnHost) == true;
+        var reduced = shield?.Status == ShieldStatus.Active && (level == ShieldLevel.Reduced || siteRelaxed);
+
+        // Three shapes plus "blocked": never colour alone (RI-UI-03).
+        ShieldGlyph = shield?.Status switch
+        {
+            ShieldStatus.Connecting => "◌",
+            ShieldStatus.Active => reduced ? "◐" : "●",
+            ShieldStatus.Blocked => "✕",
+            _ => "○",
+        };
         ShieldText = shield?.Status switch
         {
             ShieldStatus.Connecting => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Connecting, shield.NetworkName, seconds),
+            ShieldStatus.Active when level == ShieldLevel.Reduced => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Reduced, shield.NetworkName),
+            ShieldStatus.Active when siteRelaxed => Strings.Shield_Reduced_Site,
             ShieldStatus.Active => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Active, shield.NetworkName, shield.TimeToActive?.TotalSeconds ?? 0),
             ShieldStatus.Blocked => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Blocked, shield.BlockReason),
             _ => Strings.Shield_Inactive,
         };
+        ShieldIndicatorName = string.Format(CultureInfo.CurrentCulture, Strings.Shield_Indicator_Name, ShieldText);
     }
 }

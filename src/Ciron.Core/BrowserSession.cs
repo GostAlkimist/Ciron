@@ -3,6 +3,7 @@ using Ciron.Core.Sites;
 using Ciron.Core.Tabs;
 using Ciron.Engine;
 using Ciron.Shield;
+using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
 using Ciron.Shield.Trackers;
 
@@ -21,14 +22,26 @@ public sealed class BrowserSession
     private bool _oldDataDeleted;
 
     private readonly IShieldNetworkConfigurator? _network;
+    private readonly TrackerShield? _trackers;
+    private readonly IVisibleIpSource? _visibleIp;
 
     public BrowserSession(
         IBrowserEngineFactory factory,
         ShieldController shield,
         AddressBarInterpreter interpreter,
-        IShieldNetworkConfigurator? network = null)
+        IShieldNetworkConfigurator? network = null,
+        TrackerShield? trackers = null,
+        IVisibleIpSource? visibleIp = null)
     {
         _network = network;
+        _trackers = trackers;
+        _visibleIp = visibleIp;
+        if (trackers is not null)
+        {
+            trackers.IsSiteRelaxed = SiteShield.IsRelaxed;
+            trackers.Blocked += (_, _) => TrackerBlocked?.Invoke(this, EventArgs.Empty);
+        }
+
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(shield);
         ArgumentNullException.ThrowIfNull(interpreter);
@@ -43,6 +56,25 @@ public sealed class BrowserSession
     public ShieldController Shield { get; }
 
     public TabService Tabs { get; }
+
+    /// <summary>Per-site Shield choice (RF-ESC-19): sites where the user reduced protection.</summary>
+    public SiteShieldStore SiteShield { get; } = new();
+
+    /// <summary>Trackers blocked in the page of the active tab (RF-ESC-18).</summary>
+    public int TrackersBlockedInActiveTab
+        => _trackers is not null && Tabs.Active is { } tab ? _trackers.BlockedCount(tab.Engine) : 0;
+
+    /// <summary>Raised (on an engine thread) when a tracker was blocked in some tab.</summary>
+    public event EventHandler? TrackerBlocked;
+
+    /// <summary>
+    /// Asks which address sites see, through the tunnel in use (RF-ESC-18). Only on the user's
+    /// request. Null when unknown or while the Shield is not Active.
+    /// </summary>
+    public Task<VisibleIpInfo?> CheckVisibleIpAsync(CancellationToken cancellationToken = default)
+        => _visibleIp is not null && Shield.Status == ShieldStatus.Active
+            ? _visibleIp.GetAsync(cancellationToken)
+            : Task.FromResult<VisibleIpInfo?>(null);
 
     /// <summary>Per-site permissions; empty means everything is denied (RF-ESC-14).</summary>
     public SitePermissionStore Permissions { get; } = new();

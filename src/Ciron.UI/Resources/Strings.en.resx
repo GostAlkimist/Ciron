@@ -57,4 +57,30 @@
   <data name="Menu_Share" xml:space="preserve"><value>Share page</value></data>
   <data name="Menu_Close" xml:space="preserve"><value>Close menu</value></data>
   <data name="Share_Nothing" xml:space="preserve"><value>There is no page to share.</value></data>
+  <data name="Shield_Reduced" xml:space="preserve"><value>Shield reduced: {0}</value></data>
+  <data name="Shield_Reduced_Site" xml:space="preserve"><value>Shield reduced on this site</value></data>
+  <data name="Shield_Indicator_Name" xml:space="preserve"><value>Shield status: {0}. Tap to see the summary.</value></data>
+  <data name="Panel_Title" xml:space="preserve"><value>Shield summary</value></data>
+  <data name="Panel_Level" xml:space="preserve"><value>Level: {0}</value></data>
+  <data name="Panel_Level_Maximum" xml:space="preserve"><value>Maximum (Tor network)</value></data>
+  <data name="Panel_Level_Standard" xml:space="preserve"><value>Standard (your proxy)</value></data>
+  <data name="Panel_Level_Reduced" xml:space="preserve"><value>Reduced (direct connection)</value></data>
+  <data name="Panel_Trackers" xml:space="preserve"><value>Trackers blocked on this page: {0}</value></data>
+  <data name="Panel_Ip_Check" xml:space="preserve"><value>See which address sites see</value></data>
+  <data name="Panel_Ip_Checking" xml:space="preserve"><value>Asking through the Shield…</value></data>
+  <data name="Panel_Ip_Result" xml:space="preserve"><value>Sites see the address {0}.</value></data>
+  <data name="Panel_Ip_Tor" xml:space="preserve"><value>It is a Tor network exit.</value></data>
+  <data name="Panel_Ip_NotTor" xml:space="preserve"><value>It is not a Tor network exit.</value></data>
+  <data name="Panel_Ip_Country" xml:space="preserve"><value>Country: {0}.</value></data>
+  <data name="Panel_Ip_Country_Unknown" xml:space="preserve"><value>Country: not available in this version.</value></data>
+  <data name="Panel_Ip_Failed" xml:space="preserve"><value>Could not ask. Try again when the Shield is active.</value></data>
+  <data name="Panel_Site" xml:space="preserve"><value>This site: {0}</value></data>
+  <data name="Panel_NoSite" xml:space="preserve"><value>Open a page to see the site settings.</value></data>
+  <data name="Panel_Site_BlockTrackers" xml:space="preserve"><value>Block trackers on this site</value></data>
+  <data name="Panel_Site_BlockTrackers_Help" xml:space="preserve"><value>Turn it off only if the site does not work. Other sites do not change, and neither does the network.</value></data>
+  <data name="Panel_Site_Location" xml:space="preserve"><value>Allow location</value></data>
+  <data name="Panel_Site_Camera" xml:space="preserve"><value>Allow camera</value></data>
+  <data name="Panel_Site_Microphone" xml:space="preserve"><value>Allow microphone</value></data>
+  <data name="Panel_Site_Permissions_Help" xml:space="preserve"><value>Everything is blocked by default. What you allow applies to this site only.</value></data>
+  <data name="Panel_Close" xml:space="preserve"><value>Close</value></data>
 </root>

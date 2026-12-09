@@ -30,6 +30,12 @@ public sealed class TrackerShield
     /// <summary>When false nothing is blocked (per-user choice in a later prompt); default true.</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>
+    /// Says whether the user relaxed protection for the site of a page host (RF-ESC-19). Pages of
+    /// such a site load their trackers; every other site keeps full blocking.
+    /// </summary>
+    public Func<string?, bool>? IsSiteRelaxed { get; set; }
+
     /// <summary>Raised (on the engine's thread) after a request was blocked in that engine.</summary>
     public event EventHandler<IBrowserEngine>? Blocked;
 
@@ -60,7 +66,7 @@ public sealed class TrackerShield
     /// </summary>
     public bool ShouldBlock(string? requestHost, string? pageHost)
     {
-        if (!Enabled || _list.Match(requestHost) is not { } listed)
+        if (!Enabled || _list.Match(requestHost) is not { } listed || IsSiteRelaxed?.Invoke(pageHost) == true)
         {
             return false;
         }

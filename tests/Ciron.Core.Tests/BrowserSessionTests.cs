@@ -1,7 +1,9 @@
 using Ciron.Core.Navigation;
 using Ciron.Engine;
 using Ciron.Shield;
+using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
+using Ciron.Shield.Trackers;
 
 namespace Ciron.Core.Tests;
 
@@ -16,6 +18,8 @@ public class BrowserSessionTests
     private readonly FakeEngineFactory _factory = new();
     private readonly FakeShieldNetwork _network = new();
     private readonly FakeNetworkConfigurator _configurator = new();
+    private readonly TrackerShield _trackers = new(TrackerList.Parse("rastreador.example"));
+    private readonly FakeVisibleIp _visibleIp = new();
     private readonly BrowserSession _session;
 
     public BrowserSessionTests()
@@ -24,7 +28,9 @@ public class BrowserSessionTests
             _factory,
             new ShieldController(_network),
             new AddressBarInterpreter(new SearchEngine("Prueba", "https://buscar.example/?q=%s")),
-            _configurator);
+            _configurator,
+            _trackers,
+            _visibleIp);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -397,6 +403,74 @@ public class BrowserSessionTests
     public void GetShareableUri_WithoutPage_IsNull()
     {
         Assert.Null(_session.GetShareableUri());
+    }
+
+    [Fact]
+    public async Task TrackersBlockedInActiveTab_CountsOnlyTheActiveTab_AndRaisesEvent()
+    {
+        await StartActiveAsync();
+        var first = _factory.Created[0];
+        _trackers.Protect(first); // In the app ShieldedEngineFactory does this for every engine.
+        var events = 0;
+        _session.TrackerBlocked += (_, _) => events++;
+
+        first.FireRequest("https://px.rastreador.example/p.gif", isMainFrame: false);
+
+        Assert.Equal(1, _session.TrackersBlockedInActiveTab);
+        Assert.Equal(1, events);
+        await _session.OpenTabAsync(new Uri("https://dos.example/"), Token);
+        Assert.Equal(0, _session.TrackersBlockedInActiveTab);
+    }
+
+    [Fact]
+    public async Task SiteShield_RelaxingOneSite_OnlyAffectsThatSite_RF_ESC_19()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+        _trackers.Protect(engine);
+        _session.SiteShield.SetRelaxed(new Uri("https://roto.example/pagina"), relaxed: true);
+
+        engine.CurrentUri = new Uri("https://roto.example/");
+        Assert.False(engine.FireRequest("https://px.rastreador.example/p.gif", isMainFrame: false));
+
+        engine.CurrentUri = new Uri("https://otro.example/");
+        Assert.True(engine.FireRequest("https://px.rastreador.example/p.gif", isMainFrame: false));
+
+        _session.SiteShield.SetRelaxed(new Uri("https://roto.example/"), relaxed: false);
+        engine.CurrentUri = new Uri("https://roto.example/");
+        Assert.True(engine.FireRequest("https://px.rastreador.example/p.gif", isMainFrame: false));
+    }
+
+    [Fact]
+    public void SiteShield_NothingIsRelaxedByDefault_AndOnlyHttpsSitesCanBe()
+    {
+        Assert.False(_session.SiteShield.IsRelaxed("cualquiera.example"));
+        Assert.False(_session.SiteShield.SetRelaxed(new Uri("http://inseguro.example/"), relaxed: true));
+        Assert.False(_session.SiteShield.SetRelaxed(null, relaxed: true));
+        Assert.Empty(_session.SiteShield.Snapshot());
+    }
+
+    [Fact]
+    public async Task CheckVisibleIpAsync_OnlyAsksWhileTheShieldIsActive()
+    {
+        Assert.Null(await _session.CheckVisibleIpAsync(Token));
+        Assert.Equal(0, _visibleIp.Calls);
+
+        await StartActiveAsync();
+
+        Assert.NotNull(await _session.CheckVisibleIpAsync(Token));
+        Assert.Equal(1, _visibleIp.Calls);
+    }
+
+    private sealed class FakeVisibleIp : IVisibleIpSource
+    {
+        public int Calls { get; private set; }
+
+        public Task<VisibleIpInfo?> GetAsync(CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            return Task.FromResult<VisibleIpInfo?>(new VisibleIpInfo(System.Net.IPAddress.Parse("203.0.113.7"), true, null));
+        }
     }
 
     private sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator

@@ -101,4 +101,16 @@ public class TrackerShieldTests
 
         Assert.True(engine.FireRequest("https://px.nuevo-rastreador.example/p.gif", isMainFrame: false));
     }
+
+    [Fact]
+    public void SiteWithReducedProtection_LoadsItsTrackers_OtherSitesDoNot()
+    {
+        var (shield, engine) = Create("https://roto.example/");
+        var other = new FakeBrowserEngine { CurrentUri = new Uri("https://noticias.example/") };
+        shield.Protect(other);
+        shield.IsSiteRelaxed = host => host == "roto.example";
+
+        Assert.False(engine.FireRequest("https://www.google-analytics.com/a.js", isMainFrame: false));
+        Assert.True(other.FireRequest("https://www.google-analytics.com/a.js", isMainFrame: false));
+    }
 }

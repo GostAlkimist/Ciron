@@ -57,4 +57,30 @@
   <data name="Menu_Share" xml:space="preserve"><value>Compartir página</value></data>
   <data name="Menu_Close" xml:space="preserve"><value>Cerrar menú</value></data>
   <data name="Share_Nothing" xml:space="preserve"><value>No hay una página para compartir.</value></data>
+  <data name="Shield_Reduced" xml:space="preserve"><value>Escudo reducido: {0}</value></data>
+  <data name="Shield_Reduced_Site" xml:space="preserve"><value>Escudo reducido en este sitio</value></data>
+  <data name="Shield_Indicator_Name" xml:space="preserve"><value>Estado del Escudo: {0}. Toca para ver el resumen.</value></data>
+  <data name="Panel_Title" xml:space="preserve"><value>Resumen del Escudo</value></data>
+  <data name="Panel_Level" xml:space="preserve"><value>Nivel: {0}</value></data>
+  <data name="Panel_Level_Maximum" xml:space="preserve"><value>Máximo (red Tor)</value></data>
+  <data name="Panel_Level_Standard" xml:space="preserve"><value>Estándar (tu proxy)</value></data>
+  <data name="Panel_Level_Reduced" xml:space="preserve"><value>Reducido (conexión directa)</value></data>
+  <data name="Panel_Trackers" xml:space="preserve"><value>Rastreadores bloqueados en esta página: {0}</value></data>
+  <data name="Panel_Ip_Check" xml:space="preserve"><value>Ver qué dirección ven los sitios</value></data>
+  <data name="Panel_Ip_Checking" xml:space="preserve"><value>Consultando a través del Escudo…</value></data>
+  <data name="Panel_Ip_Result" xml:space="preserve"><value>Los sitios ven la dirección {0}.</value></data>
+  <data name="Panel_Ip_Tor" xml:space="preserve"><value>Es una salida de la red Tor.</value></data>
+  <data name="Panel_Ip_NotTor" xml:space="preserve"><value>No es una salida de la red Tor.</value></data>
+  <data name="Panel_Ip_Country" xml:space="preserve"><value>País: {0}.</value></data>
+  <data name="Panel_Ip_Country_Unknown" xml:space="preserve"><value>País: no disponible en esta versión.</value></data>
+  <data name="Panel_Ip_Failed" xml:space="preserve"><value>No se pudo consultar. Inténtalo de nuevo cuando el Escudo esté activo.</value></data>
+  <data name="Panel_Site" xml:space="preserve"><value>Este sitio: {0}</value></data>
+  <data name="Panel_NoSite" xml:space="preserve"><value>Abre una página para ver los ajustes del sitio.</value></data>
+  <data name="Panel_Site_BlockTrackers" xml:space="preserve"><value>Bloquear rastreadores en este sitio</value></data>
+  <data name="Panel_Site_BlockTrackers_Help" xml:space="preserve"><value>Desactívalo solo si el sitio no funciona. Los demás sitios no cambian y la red tampoco.</value></data>
+  <data name="Panel_Site_Location" xml:space="preserve"><value>Permitir ubicación</value></data>
+  <data name="Panel_Site_Camera" xml:space="preserve"><value>Permitir cámara</value></data>
+  <data name="Panel_Site_Microphone" xml:space="preserve"><value>Permitir micrófono</value></data>
+  <data name="Panel_Site_Permissions_Help" xml:space="preserve"><value>Por defecto todo está bloqueado. Lo que permitas vale solo para este sitio.</value></data>
+  <data name="Panel_Close" xml:space="preserve"><value>Cerrar</value></data>
 </root>

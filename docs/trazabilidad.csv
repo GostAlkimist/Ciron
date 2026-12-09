@@ -1,7 +1,7 @@
 id,estado,prueba,commit
 RI-UI-01,pendiente,,
 RI-UI-02,pendiente,,
-RI-UI-03,pendiente,,
+RI-UI-03,en curso,MainViewModel.UpdateShieldText (icono y texto por estado); revisión manual en teléfono,P1.7
 RI-UI-04,pendiente,,
 RI-UI-05,pendiente,,
 RI-HW-01,pendiente,,
@@ -40,8 +40,8 @@ RF-ESC-14,en curso,SitePermissionTests; BrowserSessionTests.PermissionRequest_Is
 RF-ESC-15,en curso,TrackerListTests; TrackerShieldTests.PV10_TenKnownTrackers_AtLeastNineAreBlocked; manual: "rastreadores" en teléfono,P1.6
 RF-ESC-16,en curso,TrackingParameterCleanerTests; BrowserSessionTests.*_PV11,P1.6
 RF-ESC-17,en curso,SignedListTests (activación pendiente de clave pública y dirección: CA-04),P1.6
-RF-ESC-18,pendiente,,
-RF-ESC-19,pendiente,,
+RF-ESC-18,en curso,VisibleIpTests; BrowserSessionTests.TrackersBlockedInActiveTab_*; CheckVisibleIpAsync_*; falta la tabla de países (docs/decisiones/P1.7),P1.7
+RF-ESC-19,en curso,BrowserSessionTests.SiteShield_*; TrackerShieldTests.SiteWithReducedProtection_*; opción B de CA-01 (a confirmar),P1.7
 RF-ESC-20,pendiente,,
 RF-QR-01,pendiente,,
 RF-QR-02,pendiente,,

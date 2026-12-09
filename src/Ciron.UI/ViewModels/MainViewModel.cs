@@ -17,6 +17,11 @@ public partial class MainViewModel : ViewModelBase
 {
     public const string HomeAddress = "https://check.torproject.org/";
 
+    /// <summary>Shortcut for the bundled fingerprint test page (P0.4, PV-06/PV-07).</summary>
+    public const string FingerprintShortcut = "huella";
+
+    public const string FingerprintAddress = "https://appassets.androidplatform.net/assets/leak-pages/fingerprint.html";
+
     private readonly BrowserSession? _session;
     private bool _started;
 
@@ -101,7 +106,10 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        if (!await _session.NavigateAsync(AddressText))
+        var address = string.Equals(AddressText.Trim(), FingerprintShortcut, StringComparison.OrdinalIgnoreCase)
+            ? FingerprintAddress
+            : AddressText;
+        if (!await _session.NavigateAsync(address))
         {
             PageText = Strings.Address_Invalid;
         }

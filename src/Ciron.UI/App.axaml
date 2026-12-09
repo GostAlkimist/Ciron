@@ -5,20 +5,61 @@
     <!-- "Default" follows the system light/dark variant. -->
     <Application.Resources>
         <ResourceDictionary>
+            <!-- Shared shape tokens for an elegant, consistent feel across the app. -->
+            <CornerRadius x:Key="CironControlRadius">12</CornerRadius>
+            <CornerRadius x:Key="CironBarRadius">20</CornerRadius>
+            <CornerRadius x:Key="CironPillRadius">24</CornerRadius>
+            <x:Double x:Key="CironTouch">48</x:Double>
             <ResourceDictionary.ThemeDictionaries>
                 <!-- High contrast colours (RF-PER-04): 21:1 in both themes. -->
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#000000" />
+                    <!-- Soft neutral surface for the floating toolbar and overlays. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#F6F4F6" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#E2DCE4" />
+                    <SolidColorBrush x:Key="CironSurface" Color="#FBFAFB" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#FFFFFF" />
+                    <!-- Matches the brand near-black (#0E0A10) of the start page, a touch lifted. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#1A141C" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#2C2430" />
+                    <SolidColorBrush x:Key="CironSurface" Color="#120D14" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />
+
+        <!-- Ciron look: rounded, roomy controls with a clear touch size. Colours still come from the
+             user's theme and accent (RF-PER-01/04); this only refines shape, spacing and weight. -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
+        </Style>
+        <!-- Border with the "card" class: the look of the floating bar and the overlay sheets. -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CironBarBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CironBarRadius}" />
+            <Setter Property="BoxShadow" Value="0 2 12 0 #22000000" />
+        </Style>
     </Application.Styles>
 </Application>

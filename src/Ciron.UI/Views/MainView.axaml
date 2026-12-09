@@ -41,7 +41,8 @@
     <DockPanel>
         <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04). -->
         <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}">
-        <StackPanel Margin="8" Spacing="4">
+        <Border Classes="card" Margin="8" Padding="10">
+        <StackPanel Spacing="6">
             <!-- Shield indicator (RI-UI-03): icon + text; opens the summary (CU-03). -->
             <Button Command="{Binding ToggleShieldPanelCommand}" HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Left" MinHeight="48"
@@ -77,6 +78,7 @@
                         AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}"
                         MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="4" Content="{Binding GoText}" Command="{Binding NavigateCommand}"
+                        Classes="accent"
                         AutomationProperties.Name="{Binding GoName}"
                         MinHeight="48" MinWidth="56" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="5" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
@@ -88,6 +90,7 @@
                         MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
             </Grid>
         </StackPanel>
+        </Border>
         </LayoutTransformControl>
 
         <Panel>

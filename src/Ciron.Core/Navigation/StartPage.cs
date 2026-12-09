@@ -38,7 +38,7 @@ public static class StartPage
             // Only https addresses become links (RI-COM-02); anything else is left out.
             if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
             {
-                items.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{Encode(uri.AbsoluteUri)}\">{Encode(title)}</a><span>{Encode(uri.IdnHost)}</span></li>");
+                items.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{Encode(uri.AbsoluteUri)}\">{Encode(title)}<span>{Encode(uri.IdnHost)}</span></a></li>");
             }
         }
 
@@ -65,18 +65,46 @@ public static class StartPage
             <meta name="referrer" content="no-referrer">
             <title>{{Encode(CoreStrings.Start_Title)}}</title>
             <style>
-              body { font-family: sans-serif; margin: 0; padding: 32px 24px; background: #0E0A10; color: #f2f2f2; line-height: 1.5; }
-              h1 { font-size: 1.6rem; color: #FF1E50; margin: 0 0 4px; }
-              h2 { font-size: 1.1rem; margin-top: 28px; }
-              .dim { color: #c9c9c9; }
-              ul { list-style: none; padding: 0; margin: 0; }
-              li { margin: 8px 0; }
-              a { display: block; min-height: 48px; padding: 12px 16px 0; box-sizing: border-box; border: 1px solid #5a4a55; border-radius: 8px; color: #f2f2f2; text-decoration: none; font-size: 1.05rem; }
-              li span { display: block; color: #c9c9c9; font-size: .8rem; padding: 2px 16px 0; word-break: break-all; }
+              :root { color-scheme: dark; }
+              * { box-sizing: border-box; }
+              body {
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                margin: 0; padding: 48px 20px 40px; min-height: 100vh;
+                background: radial-gradient(120% 80% at 50% 0%, #1b1020 0%, #0E0A10 60%);
+                color: #f2f2f2; line-height: 1.5;
+                -webkit-text-size-adjust: 100%;
+              }
+              main { max-width: 620px; margin: 0 auto; }
+              h1 {
+                font-size: 2rem; font-weight: 700; letter-spacing: -0.02em;
+                color: #FF1E50; margin: 0 0 6px; display: flex; align-items: center; gap: 12px;
+              }
+              h1::before {
+                content: ""; width: 24px; height: 24px; border-radius: 50%;
+                background: #FF1E50; box-shadow: inset 7px -3px 0 0 #0E0A10; flex: 0 0 auto;
+              }
+              h2 { font-size: .85rem; font-weight: 600; text-transform: uppercase;
+                   letter-spacing: .08em; color: #b9aec0; margin: 32px 0 12px; }
+              p { margin: 0 0 4px; color: #d7cfdd; }
+              .dim { color: #9f94a8; }
+              ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+              li { margin: 0; }
+              a {
+                display: flex; flex-direction: column; justify-content: center;
+                min-height: 60px; padding: 10px 18px; border-radius: 14px;
+                background: #171020; border: 1px solid #2c2033; color: #f6f2f8;
+                text-decoration: none; font-size: 1.05rem; font-weight: 500;
+                transition: border-color .12s ease, background .12s ease;
+              }
+              a:hover, a:focus { background: #201628; border-color: #FF1E50; outline: none; }
+              a:active { background: #2a1b33; }
+              a span { color: #9f94a8; font-size: .78rem; font-weight: 400; word-break: break-all; margin-top: 2px; }
             </style>
             </head>
             <body>
+            <main>
             {{body}}
+            </main>
             </body>
             </html>
             """;

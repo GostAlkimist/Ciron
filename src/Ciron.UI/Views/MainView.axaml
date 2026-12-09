@@ -109,11 +109,49 @@
             <StackPanel IsVisible="{Binding IsMenuOpen}" Margin="8" Spacing="8" VerticalAlignment="Bottom">
                 <Button Content="{Binding ShareName}" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding ScanQrName}" Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding CheckLinkName}" Command="{Binding CheckTypedLinkCommand}" IsVisible="{Binding CanCheckLink}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <CheckBox IsChecked="{Binding ExternalLinksEnabled}" Content="{Binding ExternalLinksName}"
+                          IsVisible="{Binding HasExternalLinks}" MinHeight="48" />
                 <Button Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
                         IsVisible="{Binding HasNetworkSettings}" MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding MenuCloseName}" Command="{Binding ToggleMenuCommand}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
             </StackPanel>
+
+            <!-- Link and QR verdict (RF-QR-03): shown before anything is requested. -->
+            <DockPanel IsVisible="{Binding IsLinkCheckOpen}" Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+                    <Button Content="{Binding LinkCheck.OpenText}" Command="{Binding OpenCheckedLinkCommand}"
+                            IsVisible="{Binding LinkCheck.CanOpen}" MinHeight="48" HorizontalAlignment="Stretch" />
+                    <Button Content="{Binding LinkCheck.CancelText}" Command="{Binding CancelLinkCheckCommand}"
+                            MinHeight="48" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <ScrollViewer>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding LinkCheck.TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding LinkCheck.LevelGlyph}" FontSize="24" />
+                            <TextBlock Text="{Binding LinkCheck.LevelText}" FontSize="24" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding LinkCheck.Reasons}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding LinkCheck.CleanLabel}" FontSize="12" Margin="0,8,0,0" />
+                        <SelectableTextBlock Text="{Binding LinkCheck.CleanText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LinkCheck.OriginalLabel}" FontSize="12" Margin="0,8,0,0" />
+                        <SelectableTextBlock Text="{Binding LinkCheck.OriginalText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LinkCheck.LocalNote}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding PageText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
 
             <!-- Network level and own proxy (CU-07, RF-ESC-04). Shown instead of the page. -->
             <DockPanel IsVisible="{Binding IsNetworkOpen}" Margin="8">

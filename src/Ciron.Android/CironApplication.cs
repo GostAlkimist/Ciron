@@ -97,6 +97,8 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             return updater;
         });
         services.AddSingleton<IShareService>(_ => new AndroidShareService(this));
+        services.AddSingleton<IQrScanner>(_ => new Qr.AndroidQrScanner(this));
+        services.AddSingleton<IExternalLinks>(_ => new Qr.AndroidExternalLinks(this));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
         services.AddSingleton(sp => new BrowserSession(
             sp.GetRequiredService<IBrowserEngineFactory>(),

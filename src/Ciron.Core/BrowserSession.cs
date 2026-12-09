@@ -5,6 +5,7 @@ using Ciron.Engine;
 using Ciron.Shield;
 using Ciron.Shield.Identity;
 using Ciron.Shield.Network;
+using Ciron.Shield.Qr;
 using Ciron.Shield.Trackers;
 
 namespace Ciron.Core;
@@ -54,6 +55,27 @@ public sealed class BrowserSession
     }
 
     public ShieldController Shield { get; }
+
+    /// <summary>Local link and QR analyzer (RF-QR-02). It never touches the network (RF-QR-04).</summary>
+    public LinkAnalyzer Links { get; set; } = new(LinkAnalyzer.LoadBuiltInMaliciousList());
+
+    /// <summary>Verdict for a link or QR content, before anything is requested (RF-QR-03).</summary>
+    public LinkVerdict AnalyzeLink(string? content) => Links.Analyze(content);
+
+    /// <summary>
+    /// Opens an analyzed link in a new tab, once the user decided to (RF-QR-03). Only the clean
+    /// address is used; a dangerous verdict is never opened.
+    /// </summary>
+    public async Task<bool> OpenLinkAsync(LinkVerdict verdict, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(verdict);
+        if (!verdict.CanOpen || verdict.CleanUri is null)
+        {
+            return false;
+        }
+
+        return await OpenTabAsync(verdict.CleanUri, cancellationToken) is not null;
+    }
 
     public TabService Tabs { get; }
 

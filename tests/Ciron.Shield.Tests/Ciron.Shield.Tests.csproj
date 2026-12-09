@@ -15,4 +15,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ciron.Shield\Ciron.Shield.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\qr-cases.json" Link="qr-cases.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="ZXing.Net" />
+  </ItemGroup>
 </Project>

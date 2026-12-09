@@ -42,6 +42,8 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly BrowserSession? _session;
     private readonly IShareService? _share;
+    private readonly IQrScanner? _scanner;
+    private readonly IExternalLinks? _externalLinks;
     private bool _started;
     private bool _startFailed;
     private bool _editingAddress;
@@ -51,10 +53,21 @@ public partial class MainViewModel : ViewModelBase
     {
     }
 
-    public MainViewModel(BrowserSession? session, IBrowserSurface? surface, IShareService? share = null)
+    public MainViewModel(
+        BrowserSession? session,
+        IBrowserSurface? surface,
+        IShareService? share = null,
+        IQrScanner? scanner = null,
+        IExternalLinks? externalLinks = null)
     {
         _session = session;
         _share = share;
+        _scanner = scanner;
+        _externalLinks = externalLinks;
+        if (_externalLinks is not null)
+        {
+            _externalLinks.LinkReceived += (_, _) => Dispatcher.UIThread.Post(CheckPendingExternalLink);
+        }
         Surface = surface;
 
         if (_session is not null)
@@ -134,6 +147,111 @@ public partial class MainViewModel : ViewModelBase
 
     public bool CanShare => _share is not null;
 
+    public string ScanQrName => Strings.Menu_ScanQr;
+
+    public bool CanScanQr => _scanner is not null && _session is not null;
+
+    public string CheckLinkName => Strings.Menu_CheckLink;
+
+    public bool CanCheckLink => _session is not null;
+
+    public string ExternalLinksName => Strings.Menu_ExternalLinks;
+
+    public bool HasExternalLinks => _externalLinks is not null;
+
+    /// <summary>Whether links opened from other apps come to Ciron's detector (RF-QR-05). Off by default.</summary>
+    public bool ExternalLinksEnabled
+    {
+        get => _externalLinks?.IsEnabled ?? false;
+        set
+        {
+            if (_externalLinks is not null && _externalLinks.IsEnabled != value)
+            {
+                _externalLinks.IsEnabled = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>The verdict being shown, or null (RF-QR-03).</summary>
+    [ObservableProperty]
+    public partial LinkCheckViewModel? LinkCheck { get; set; }
+
+    public bool IsLinkCheckOpen => LinkCheck is not null;
+
+    partial void OnLinkCheckChanged(LinkCheckViewModel? value)
+    {
+        OnPropertyChanged(nameof(IsLinkCheckOpen));
+        OnPropertyChanged(nameof(IsPageVisible));
+    }
+
+    /// <summary>Analyzes a link or QR content locally and shows the verdict; nothing is requested (RF-QR-02, RF-QR-03).</summary>
+    public void ShowLinkVerdict(string? content)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        IsMenuOpen = false;
+        IsTabListOpen = false;
+        IsNetworkOpen = false;
+        IsShieldPanelOpen = false;
+        LinkCheck = new LinkCheckViewModel(_session.AnalyzeLink(content));
+    }
+
+    /// <summary>Takes the link another app handed over, if any, to the detector (RF-QR-05).</summary>
+    public void CheckPendingExternalLink()
+    {
+        if (_externalLinks?.TakePending() is { } link)
+        {
+            ShowLinkVerdict(link);
+        }
+    }
+
+    /// <summary>Opens the camera scanner; the permission is asked for there, on first use (RF-QR-01, CU-02).</summary>
+    [RelayCommand]
+    private async Task ScanQrAsync()
+    {
+        IsMenuOpen = false;
+        if (_scanner is null)
+        {
+            return;
+        }
+
+        var content = await _scanner.ScanAsync();
+        if (content is not null)
+        {
+            ShowLinkVerdict(content);
+        }
+    }
+
+    [RelayCommand]
+    private void CheckTypedLink() => ShowLinkVerdict(AddressText);
+
+    /// <summary>The user decided to open the analyzed link (RF-QR-03).</summary>
+    [RelayCommand]
+    private async Task OpenCheckedLinkAsync()
+    {
+        if (_session is null || LinkCheck is not { CanOpen: true } check)
+        {
+            return;
+        }
+
+        if (_session.Shield.Status != ShieldStatus.Active)
+        {
+            PageText = Strings.Link_ShieldNotReady;
+            return;
+        }
+
+        LinkCheck = null;
+        PageText = string.Empty;
+        await _session.OpenLinkAsync(check.Verdict);
+    }
+
+    [RelayCommand]
+    private void CancelLinkCheck() => LinkCheck = null;
+
     public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
 
     [ObservableProperty]
@@ -185,7 +303,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -220,6 +338,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         _started = true;
+        CheckPendingExternalLink(); // A link that launched Ciron is analyzed while the Shield connects.
         var connecting = TickWhileConnectingAsync();
         try
         {
@@ -264,6 +383,12 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Android back button or gesture: closes the tab list, or goes back in the page.</summary>
     public bool HandleBack()
     {
+        if (IsLinkCheckOpen)
+        {
+            LinkCheck = null;
+            return true;
+        }
+
         if (IsShieldPanelOpen)
         {
             IsShieldPanelOpen = false;

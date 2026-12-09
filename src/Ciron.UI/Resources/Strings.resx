@@ -83,4 +83,23 @@
   <data name="Panel_Site_Microphone" xml:space="preserve"><value>Permitir micrófono</value></data>
   <data name="Panel_Site_Permissions_Help" xml:space="preserve"><value>Por defecto todo está bloqueado. Lo que permitas vale solo para este sitio.</value></data>
   <data name="Panel_Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Menu_ScanQr" xml:space="preserve"><value>Escanear código QR</value></data>
+  <data name="Menu_CheckLink" xml:space="preserve"><value>Analizar la dirección escrita</value></data>
+  <data name="Menu_ExternalLinks" xml:space="preserve"><value>Analizar enlaces abiertos desde otras apps</value></data>
+  <data name="Link_Title" xml:space="preserve"><value>Análisis del enlace</value></data>
+  <data name="Link_Safe" xml:space="preserve"><value>Seguro</value></data>
+  <data name="Link_Suspicious" xml:space="preserve"><value>Sospechoso</value></data>
+  <data name="Link_Dangerous" xml:space="preserve"><value>Peligroso</value></data>
+  <data name="Link_Open" xml:space="preserve"><value>Abrir en pestaña nueva</value></data>
+  <data name="Link_OpenAnyway" xml:space="preserve"><value>Abrir de todos modos</value></data>
+  <data name="Link_Cancel" xml:space="preserve"><value>No abrir</value></data>
+  <data name="Link_CleanLabel" xml:space="preserve"><value>Dirección que se abriría</value></data>
+  <data name="Link_OriginalLabel" xml:space="preserve"><value>Contenido recibido</value></data>
+  <data name="Link_NothingFound" xml:space="preserve"><value>No se encontró nada sospechoso en la dirección.</value></data>
+  <data name="Link_Blocked" xml:space="preserve"><value>Ciron no abre este enlace.</value></data>
+  <data name="Link_LocalNote" xml:space="preserve"><value>El análisis se hizo en tu equipo: la dirección no se envió a ningún servidor.</value></data>
+  <data name="Link_ShieldNotReady" xml:space="preserve"><value>El Escudo no está activo todavía. Espera a que conecte para abrir el enlace.</value></data>
+  <data name="Qr_Hint" xml:space="preserve"><value>Apunta la cámara al código QR</value></data>
+  <data name="Qr_NoCamera" xml:space="preserve"><value>Sin permiso de cámara no se puede escanear.</value></data>
+  <data name="Qr_Close" xml:space="preserve"><value>Cerrar escáner</value></data>
 </root>

@@ -43,11 +43,11 @@ RF-ESC-17,en curso,SignedListTests (activación pendiente de clave pública y di
 RF-ESC-18,en curso,VisibleIpTests; BrowserSessionTests.TrackersBlockedInActiveTab_*; CheckVisibleIpAsync_*; falta la tabla de países (docs/decisiones/P1.7),P1.7
 RF-ESC-19,en curso,BrowserSessionTests.SiteShield_*; TrackerShieldTests.SiteWithReducedProtection_*; opción B de CA-01 (a confirmar),P1.7
 RF-ESC-20,pendiente,,
-RF-QR-01,pendiente,,
-RF-QR-02,pendiente,,
-RF-QR-03,pendiente,,
-RF-QR-04,pendiente,,
-RF-QR-05,pendiente,,
+RF-QR-01,hecho (falta comprobar en teléfono),"Decodificación: LinkAnalyzerTests.PV12_cases_survive_a_real_qr_round_trip; cámara y permiso al abrir el escáner: comprobación manual",P1.8
+RF-QR-02,hecho,"PV-12: LinkAnalyzerTests.PV12_all_twenty_cases_get_the_expected_verdict (tests/qr-cases.json, 20/20)",P1.8
+RF-QR-03,hecho,"LinkCheckSessionTests (veredicto sin peticiones; peligroso nunca se abre; se abre la URL limpia)",P1.8
+RF-QR-04,hecho,"LinkCheckSessionTests.Analysis_makes_no_request_and_creates_no_engine; LinkAnalyzerTests.Analyzer_has_no_network_dependencies",P1.8
+RF-QR-05,hecho (falta comprobar en teléfono),"Opción en el menú, apagada por defecto; LinkReceiverActivity: comprobación manual desde otra app",P1.8
 RF-QR-06,pendiente,,
 RF-PER-01,pendiente,,
 RF-PER-02,pendiente,,

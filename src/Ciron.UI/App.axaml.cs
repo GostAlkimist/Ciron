@@ -67,7 +67,9 @@ public partial class App : Application
         services.AddSingleton<MainViewModel>(sp => new MainViewModel(
             sp.GetService<BrowserSession>(),
             sp.GetService<IBrowserSurface>(),
-            sp.GetService<IShareService>()));
+            sp.GetService<IShareService>(),
+            sp.GetService<IQrScanner>(),
+            sp.GetService<IExternalLinks>()));
         return services.BuildServiceProvider();
     }
 }

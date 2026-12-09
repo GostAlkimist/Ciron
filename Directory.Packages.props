@@ -23,6 +23,10 @@
          Managed code, MIT licence, makes no network calls. -->
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
+  <ItemGroup Label="QR">
+    <!-- QR decoding on the device, offline (RF-QR-01, RF-QR-04). Managed code, Apache-2.0, no network calls. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

@@ -1,0 +1,4 @@
+! Title: Ciron sitios peligrosos (base)
+! Version: 2026.12.09
+! Description: Lista base de dominios peligrosos incluida en Ciron. Empieza vacía: los dominios
+!   llegan con las listas firmadas que publique el proyecto (RF-QR-02, CA-04).

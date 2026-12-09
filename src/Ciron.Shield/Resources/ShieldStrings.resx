@@ -15,4 +15,18 @@
   <data name="Proxy_Test_Timeout" xml:space="preserve"><value>El proxy no respondió a tiempo.</value></data>
   <data name="Engine_Proxy_Unavailable" xml:space="preserve"><value>Actualiza Android System WebView desde Google Play: esta versión no permite proteger la conexión.</value></data>
   <data name="Relay_Stopped" xml:space="preserve"><value>El enlace local de la conexión protegida se detuvo.</value></data>
+  <data name="Link_NotALink" xml:space="preserve"><value>El contenido no es una dirección web. Ciron no lo abre.</value></data>
+  <data name="Link_DangerousScheme" xml:space="preserve"><value>Este tipo de enlace puede ejecutar acciones en tu equipo. Ciron no lo abre.</value></data>
+  <data name="Link_Malicious" xml:space="preserve"><value>Este sitio está en la lista de sitios peligrosos.</value></data>
+  <data name="Link_UserInfo" xml:space="preserve"><value>La dirección esconde el sitio real detrás de un nombre parecido a otro.</value></data>
+  <data name="Link_Lookalike" xml:space="preserve"><value>El nombre se parece a «{0}», pero no es ese sitio.</value></data>
+  <data name="Link_Punycode" xml:space="preserve"><value>El nombre usa letras de otro alfabeto que pueden imitar a un sitio conocido.</value></data>
+  <data name="Link_MixedScript" xml:space="preserve"><value>El nombre mezcla letras de alfabetos distintos, algo habitual en sitios falsos.</value></data>
+  <data name="Link_Shortener" xml:space="preserve"><value>Es un enlace acortado: no se puede ver a dónde lleva antes de abrirlo.</value></data>
+  <data name="Link_IpAddress" xml:space="preserve"><value>La dirección es un número en vez de un nombre; los sitios legítimos casi nunca lo hacen.</value></data>
+  <data name="Link_Http" xml:space="preserve"><value>El enlace no usa conexión segura. Ciron intentará abrirlo con conexión segura.</value></data>
+  <data name="Link_Port" xml:space="preserve"><value>La dirección usa un puerto poco habitual.</value></data>
+  <data name="Link_TrackingRemoved" xml:space="preserve"><value>Se quitaron de la dirección los parámetros que sirven para rastrearte.</value></data>
+  <data name="Link_Ok" xml:space="preserve"><value>No se encontró nada sospechoso en la dirección.</value></data>
+  <data name="Link_TooLong" xml:space="preserve"><value>El contenido es demasiado largo para ser una dirección normal.</value></data>
 </root>

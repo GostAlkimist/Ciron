@@ -83,4 +83,23 @@
   <data name="Panel_Site_Microphone" xml:space="preserve"><value>Allow microphone</value></data>
   <data name="Panel_Site_Permissions_Help" xml:space="preserve"><value>Everything is blocked by default. What you allow applies to this site only.</value></data>
   <data name="Panel_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Menu_ScanQr" xml:space="preserve"><value>Scan QR code</value></data>
+  <data name="Menu_CheckLink" xml:space="preserve"><value>Check the typed address</value></data>
+  <data name="Menu_ExternalLinks" xml:space="preserve"><value>Check links opened from other apps</value></data>
+  <data name="Link_Title" xml:space="preserve"><value>Link check</value></data>
+  <data name="Link_Safe" xml:space="preserve"><value>Safe</value></data>
+  <data name="Link_Suspicious" xml:space="preserve"><value>Suspicious</value></data>
+  <data name="Link_Dangerous" xml:space="preserve"><value>Dangerous</value></data>
+  <data name="Link_Open" xml:space="preserve"><value>Open in a new tab</value></data>
+  <data name="Link_OpenAnyway" xml:space="preserve"><value>Open anyway</value></data>
+  <data name="Link_Cancel" xml:space="preserve"><value>Do not open</value></data>
+  <data name="Link_CleanLabel" xml:space="preserve"><value>Address that would open</value></data>
+  <data name="Link_OriginalLabel" xml:space="preserve"><value>Content received</value></data>
+  <data name="Link_NothingFound" xml:space="preserve"><value>Nothing suspicious was found in the address.</value></data>
+  <data name="Link_Blocked" xml:space="preserve"><value>Ciron does not open this link.</value></data>
+  <data name="Link_LocalNote" xml:space="preserve"><value>The check ran on your device: the address was not sent to any server.</value></data>
+  <data name="Link_ShieldNotReady" xml:space="preserve"><value>The Shield is not active yet. Wait until it connects to open the link.</value></data>
+  <data name="Qr_Hint" xml:space="preserve"><value>Point the camera at the QR code</value></data>
+  <data name="Qr_NoCamera" xml:space="preserve"><value>Scanning needs the camera permission.</value></data>
+  <data name="Qr_Close" xml:space="preserve"><value>Close scanner</value></data>
 </root>

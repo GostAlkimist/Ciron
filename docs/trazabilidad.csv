@@ -79,10 +79,10 @@ RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,
 RF-ACT-01,"hecho (clave de Arcasoft pendiente)","UpdateVerifierTests.An_altered_installer_is_rejected; UpdateVerifierTests.An_installer_signed_by_another_key_is_rejected",P1.14
 RF-ACT-02,hecho (falta comprobar en teléfono),"UpdateVerifierTests.The_webview_advice_points_to_an_update_and_never_names_android; DownloadsUiTests.The_webview_update_warning_opens_the_update_link; CironApplication usa WebViewAdvice con enlace",P1.14
-RNF-REN-01,pendiente,,
+RNF-REN-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
 RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
-RNF-REN-03,pendiente,,
-RNF-REN-04,en curso,TrackerListTests.Match_MedianIsFarBelowOneMillisecond_With200kDomains_RNF_REN_04,P1.6
+RNF-REN-03,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
+RNF-REN-04,hecho,TrackerListTests.Match_MedianIsFarBelowOneMillisecond_With200kDomains_RNF_REN_04; docs/rendimiento-fase1.md,P1.6
 RNF-REN-05,hecho,"CI: 24,4 MB arm64-v8a / 25,7 MB x86_64 (run 48199695114)",fa985e9
 RNF-SEG-01,hecho (Keystore: falta comprobar en teléfono),"StorageTests.RNF_SEG_01_* (archivo ilegible sin clave, sin texto legible); AndroidKeystoreKeyProvider: revisión de código",P1.10
 RNF-SEG-02,pendiente,,
@@ -95,7 +95,7 @@ RNF-PRI-03,pendiente,,
 RNF-PRI-04,pendiente,,
 RNF-USA-01,pendiente,,
 RNF-USA-02,pendiente,,
-RNF-USA-03,pendiente,,
+RNF-USA-03,en curso (auditoría en teléfono),docs/rendimiento-fase1.md; nombres/foco/tamaños en las vistas,P1.15
 RNF-USA-04,pendiente,,
 RNF-FIA-01,pendiente,,
 RNF-FIA-02,pendiente,,
@@ -104,8 +104,8 @@ RNF-POR-01,pendiente,,
 RNF-MAN-01,pendiente,,
 RNF-MAN-02,pendiente,,
 RNF-MAN-03,pendiente,,
-RNF-ENE-01,pendiente,,
-RNF-ENE-02,pendiente,,
+RNF-ENE-01,pendiente (medición en teléfono),docs/rendimiento-fase1.md,P1.15
+RNF-ENE-02,en curso (comprobación en teléfono),"docs/rendimiento-fase1.md; diseño por eventos, sin sondeos",P1.15
 RNF-LEG-01,pendiente,,
 RNF-LEG-02,pendiente,,
 RNF-LEG-03,pendiente,,

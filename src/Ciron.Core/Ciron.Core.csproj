@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tabs, navigation, downloads. Allowed deps: Ciron.Engine (IBrowserEngine), Ciron.Shield. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />
+    <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
+  </ItemGroup>
+</Project>

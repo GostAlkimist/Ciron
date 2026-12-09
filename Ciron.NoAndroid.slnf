@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "Ciron.sln",
+    "projects": [
+      "src\\Ciron.Core\\Ciron.Core.csproj",
+      "src\\Ciron.Engine\\Ciron.Engine.csproj",
+      "src\\Ciron.Shield\\Ciron.Shield.csproj",
+      "src\\Ciron.Personalization\\Ciron.Personalization.csproj",
+      "src\\Ciron.Extensions\\Ciron.Extensions.csproj",
+      "src\\Ciron.UI\\Ciron.UI.csproj",
+      "src\\Ciron.Desktop\\Ciron.Desktop.csproj",
+      "tests\\Ciron.Shield.Tests\\Ciron.Shield.Tests.csproj",
+      "tests\\Ciron.LeakTests\\Ciron.LeakTests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+	<!-- Allowed permissions: INTERNET, CAMERA (QR scanner only), POST_NOTIFICATIONS (downloads).
+	     Any other permission needs a justification with an SRS ID (RI-HW-02). -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<application android:label="Ciron" android:icon="@mipmap/ic_launcher" android:allowBackup="false" />
+</manifest>

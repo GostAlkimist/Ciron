@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Privacy leak battery PV-01..PV-16 (skill ciron-pruebas-fugas). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ciron.Core\Ciron.Core.csproj" />
+    <ProjectReference Include="..\..\src\Ciron.Engine\Ciron.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Ciron.Shield\Ciron.Shield.csproj" />
+    <ProjectReference Include="..\..\src\Ciron.Personalization\Ciron.Personalization.csproj" />
+    <ProjectReference Include="..\..\src\Ciron.Extensions\Ciron.Extensions.csproj" />
+    <ProjectReference Include="..\..\src\Ciron.UI\Ciron.UI.csproj" />
+  </ItemGroup>
+</Project>

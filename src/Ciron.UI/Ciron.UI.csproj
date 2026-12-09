@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Avalonia views and ViewModels (MVVM). Never references the web control directly (RES-02). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ciron.Core\Ciron.Core.csproj" />
+    <ProjectReference Include="..\Ciron.Personalization\Ciron.Personalization.csproj" />
+    <ProjectReference Include="..\Ciron.Extensions\Ciron.Extensions.csproj" />
+    <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
+  </ItemGroup>
+</Project>

@@ -351,6 +351,54 @@ public class BrowserSessionTests
         Assert.Equal(2, _factory.DeleteAllCalls.Count); // At start and at close.
     }
 
+    [Fact]
+    public async Task NavigateAsync_RemovesTrackingParametersBeforeLoading_PV11()
+    {
+        await StartActiveAsync();
+
+        await _session.NavigateAsync("https://tienda.example/p?id=5&utm_source=x&fbclid=y", Token);
+
+        Assert.Equal(new Uri("https://tienda.example/p?id=5"), _factory.Created[0].Navigations[^1]);
+    }
+
+    [Fact]
+    public async Task LinkWithTrackingParameters_IsBlockedAndLoadedClean_PV11()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        var blocked = engine.FireRequest("https://tienda.example/p?id=5&gclid=abc");
+
+        Assert.True(blocked);
+        Assert.Equal(new Uri("https://tienda.example/p?id=5"), engine.Navigations[^1]);
+        Assert.False(engine.FireRequest("https://tienda.example/p?id=5"));
+    }
+
+    [Fact]
+    public async Task ResourceWithTrackingParameters_IsLeftAlone()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        Assert.False(engine.FireRequest("https://cdn.example/a.js?utm_source=x", isMainFrame: false));
+        Assert.Single(engine.Navigations);
+    }
+
+    [Fact]
+    public async Task GetShareableUri_HasNoTrackingParameters_PV11()
+    {
+        await StartActiveAsync();
+        _factory.Created[0].CurrentUri = new Uri("https://tienda.example/p?id=5&utm_source=x");
+
+        Assert.Equal(new Uri("https://tienda.example/p?id=5"), _session.GetShareableUri());
+    }
+
+    [Fact]
+    public void GetShareableUri_WithoutPage_IsNull()
+    {
+        Assert.Null(_session.GetShareableUri());
+    }
+
     private sealed class FakeNetworkConfigurator : IShieldNetworkConfigurator
     {
         public ShieldNetworkSettings Settings { get; private set; } = ShieldNetworkSettings.Default;

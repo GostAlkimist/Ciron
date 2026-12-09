@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciron: prueba de rastreadores (PV-10)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; line-height: 1.5; }
+  .ok { color: #0a7a2f; font-weight: bold; }
+  .bad { color: #b00020; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Prueba de rastreadores (PV-10, RF-ESC-15)</h1>
+<p>Esta página intenta cargar 10 rastreadores conocidos. En Ciron deben bloquearse al menos 9.</p>
+<p id="verdict">Probando…</p>
+<ul id="details"></ul>
+<script>
+(function () {
+  const trackers = [
+    'https://www.google-analytics.com/analytics.js',
+    'https://www.googletagmanager.com/gtm.js?id=GTM-CIRON',
+    'https://stats.g.doubleclick.net/dc.js',
+    'https://connect.facebook.net/en_US/fbevents.js',
+    'https://static.hotjar.com/c/hotjar-1.js',
+    'https://sb.scorecardresearch.com/beacon.js',
+    'https://bat.bing.com/bat.js',
+    'https://static.criteo.net/js/ld/ld.js',
+    'https://cdn.taboola.com/libtrc/loader.js',
+    'https://c.amazon-adsystem.com/aax2/apstag.js',
+  ];
+  const details = document.getElementById('details');
+  let pending = trackers.length;
+  let blocked = 0;
+  const done = (url, wasBlocked) => {
+    const li = document.createElement('li');
+    li.textContent = new URL(url).hostname + ': ' + (wasBlocked ? 'bloqueado' : 'CARGADO');
+    li.className = wasBlocked ? 'ok' : 'bad';
+    details.appendChild(li);
+    if (wasBlocked) { blocked++; }
+    if (--pending === 0) {
+      const verdict = document.getElementById('verdict');
+      verdict.textContent = blocked + ' de ' + trackers.length + ' bloqueados';
+      verdict.className = blocked >= 9 ? 'ok' : 'bad';
+      window.__cironTrackers = blocked;
+    }
+  };
+  trackers.forEach((url) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => done(url, false);
+    s.onerror = () => done(url, true);
+    document.head.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

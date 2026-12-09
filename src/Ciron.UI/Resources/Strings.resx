@@ -53,4 +53,8 @@
   <data name="Net_Status_Confirm_Needed" xml:space="preserve"><value>Marca la casilla para confirmar el nivel Reducido.</value></data>
   <data name="Net_Change_Warning" xml:space="preserve"><value>Al cambiar la red se cierran todas las pestañas y se borran sus datos.</value></data>
   <data name="Net_Not_Saved" xml:space="preserve"><value>Por ahora esta elección dura hasta cerrar Ciron.</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Menú</value></data>
+  <data name="Menu_Share" xml:space="preserve"><value>Compartir página</value></data>
+  <data name="Menu_Close" xml:space="preserve"><value>Cerrar menú</value></data>
+  <data name="Share_Nothing" xml:space="preserve"><value>No hay una página para compartir.</value></data>
 </root>

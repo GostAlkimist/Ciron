@@ -10,6 +10,7 @@ using Ciron.Engine;
 using Ciron.Shield;
 using Ciron.Shield.Fingerprint;
 using Ciron.Shield.Network;
+using Ciron.Shield.Trackers;
 using Ciron.UI;
 using Ciron.UI.Platform;
 using AndroidX.WebKit;
@@ -50,6 +51,7 @@ public class CironApplication : AvaloniaAndroidApplication<App>
             var network = new LeveledShieldNetwork(new ArtiNetwork(nativeLibraryDir, artiDir, engineProxy), engineProxy);
             services.AddSingleton<IShieldNetwork>(network);
             services.AddSingleton<IShieldNetworkConfigurator>(network);
+            services.AddSingleton<ITunnelConnectorProvider>(network);
         }
         else
         {
@@ -68,13 +70,39 @@ public class CironApplication : AvaloniaAndroidApplication<App>
         services.AddSingleton<IBrowserEngineFactory>(sp => new ShieldedEngineFactory(
             platformFactory,
             sp.GetRequiredService<ShieldController>(),
-            fingerprint));
+            fingerprint,
+            sp.GetRequiredService<TrackerShield>()));
+        // Layer 5: tracker blocking with the built-in list, plus signed weekly updates through the
+        // tunnel once the project publishes an address and its Ed25519 key (RF-ESC-15, RF-ESC-17).
+        var builtInList = TrackerShield.LoadBuiltInList();
+        services.AddSingleton(_ => new TrackerShield(builtInList));
+        services.AddSingleton(sp =>
+        {
+            var updater = new TrackerListUpdater(
+                sp.GetRequiredService<TrackerShield>(),
+                builtInList,
+                ListUpdateOptions.NotConfigured,
+                Path.Combine(FilesDir?.AbsolutePath ?? System.IO.Path.GetTempPath(), "lists"),
+                () => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null);
+            updater.LoadStored();
+            var shield = sp.GetRequiredService<ShieldController>();
+            shield.StatusChanged += (_, _) =>
+            {
+                if (shield.Status == ShieldStatus.Active)
+                {
+                    _ = updater.UpdateIfDueAsync();
+                }
+            };
+            return updater;
+        });
+        services.AddSingleton<IShareService>(_ => new AndroidShareService(this));
         services.AddSingleton(_ => new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
         services.AddSingleton(sp => new BrowserSession(
             sp.GetRequiredService<IBrowserEngineFactory>(),
             sp.GetRequiredService<ShieldController>(),
             sp.GetRequiredService<AddressBarInterpreter>(),
             sp.GetService<IShieldNetworkConfigurator>()));
+        App.ServicesReady = sp => sp.GetRequiredService<TrackerListUpdater>();
         services.AddSingleton<IBrowserSurface>(sp => new AndroidBrowserSurface(sp.GetRequiredService<BrowserSession>().Tabs));
     }
 

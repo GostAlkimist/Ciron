@@ -33,6 +33,23 @@ public enum ProxyTestFailure
 }
 
 /// <summary>Result of a proxy test, with a user-facing message when it failed.</summary>
+/// <summary>A protected network that exposes a SOCKS5 proxy on 127.0.0.1 (Arti).</summary>
+public interface ILocalSocksNetwork
+{
+    /// <summary>The port while the network is running; null otherwise.</summary>
+    int? SocksPort { get; }
+}
+
+/// <summary>
+/// Gives Ciron's own requests (list and extension updates) the same route as the pages
+/// (RI-COM-01): the tunnel of the level in use, never a direct connection of their own.
+/// </summary>
+public interface ITunnelConnectorProvider
+{
+    /// <summary>The route of the running network, or null when no network is running.</summary>
+    IUpstreamConnector? TunnelConnector { get; }
+}
+
 public sealed record ProxyTestResult(bool Succeeded, string? Message = null, ProxyTestFailure Failure = ProxyTestFailure.None);
 
 /// <summary>What the settings screen needs from the network layer (CU-07).</summary>
@@ -54,7 +71,7 @@ public interface IShieldNetworkConfigurator
 /// DNS over HTTPS. The level only changes through <see cref="Configure"/> (a user action): there
 /// is no automatic step down (RF-ESC-03, RF-ESC-19).
 /// </summary>
-public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigurator, IAsyncDisposable
+public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigurator, ITunnelConnectorProvider, IAsyncDisposable
 {
     private static readonly TimeSpan ProxyTimeout = TimeSpan.FromSeconds(20);
 
@@ -66,6 +83,7 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
     private ShieldLevel? _running;
     private LocalRelayProxy? _relay;
     private IDisposable? _resolver;
+    private IUpstreamConnector? _connector;
 
     public LeveledShieldNetwork(IShieldNetwork maximum, IEngineProxy engineProxy, Func<IDohResolver>? dohFactory = null)
     {
@@ -103,6 +121,15 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
     };
 
     public event EventHandler<string>? Failed;
+
+    public IUpstreamConnector? TunnelConnector => _running switch
+    {
+        ShieldLevel.Maximum => _maximum is ILocalSocksNetwork { SocksPort: { } port }
+            ? new Socks5Connector(new ProxySettings(ProxyKind.Socks5, "127.0.0.1", port))
+            : null,
+        null => null,
+        _ => _connector,
+    };
 
     public void Configure(ShieldNetworkSettings settings)
     {
@@ -175,6 +202,7 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
         {
             relay.Start();
             _relay = relay;
+            _connector = connector;
             await _engineProxy.ApplyAsync(EngineProxyScheme.Http, relay.Port, cancellationToken).ConfigureAwait(false);
             _running = settings.Level;
         }
@@ -189,6 +217,7 @@ public sealed class LeveledShieldNetwork : IShieldNetwork, IShieldNetworkConfigu
     {
         var was = _running;
         _running = null;
+        _connector = null;
         var relay = Interlocked.Exchange(ref _relay, null);
         if (relay is not null)
         {

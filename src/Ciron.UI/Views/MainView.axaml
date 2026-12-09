@@ -16,13 +16,8 @@
          The Shield indicator uses text, not only colour. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBlock Grid.Column="0" Text="{Binding ShieldText}" TextWrapping="Wrap" VerticalAlignment="Center"
-                           AutomationProperties.LiveSetting="Polite" />
-                <Button Grid.Column="1" Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
-                        IsVisible="{Binding HasNetworkSettings}" MinHeight="48" MinWidth="48"
-                        AutomationProperties.Name="{Binding NetworkOpenName}" />
-            </Grid>
+            <TextBlock Text="{Binding ShieldText}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
             <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
                     IsVisible="{Binding CanRetryShield}" MinHeight="48" MinWidth="48"
                     AutomationProperties.Name="{Binding RetryShieldName}" />
@@ -37,7 +32,7 @@
                     <KeyBinding Gesture="Enter" Command="{Binding NavigateCommand}" />
                 </TextBox.KeyBindings>
             </TextBox>
-            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
                 <Button Grid.Column="0" Content="←" Command="{Binding GoBackCommand}"
                         AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}"
                         MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
@@ -54,6 +49,9 @@
                         AutomationProperties.Name="{Binding TabCountName}" ToolTip.Tip="{Binding TabCountName}"
                         MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center"
                         BorderThickness="2" BorderBrush="{DynamicResource TextControlForeground}" />
+                <Button Grid.Column="6" Content="⋮" Command="{Binding ToggleMenuCommand}"
+                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}"
+                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
             </Grid>
         </StackPanel>
 
@@ -62,6 +60,16 @@
             <TextBlock Text="{Binding NoEngineText}" IsVisible="{Binding !HasEngine}"
                        TextWrapping="Wrap" TextAlignment="Center" Margin="24"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- Menu (RI-UI-01). Shown instead of the page. -->
+            <StackPanel IsVisible="{Binding IsMenuOpen}" Margin="8" Spacing="8" VerticalAlignment="Bottom">
+                <Button Content="{Binding ShareName}" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
+                        IsVisible="{Binding HasNetworkSettings}" MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding MenuCloseName}" Command="{Binding ToggleMenuCommand}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
+            </StackPanel>
 
             <!-- Network level and own proxy (CU-07, RF-ESC-04). Shown instead of the page. -->
             <DockPanel IsVisible="{Binding IsNetworkOpen}" Margin="8">

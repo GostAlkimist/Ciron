@@ -14,7 +14,7 @@ namespace Ciron.Android.Shield;
 /// and routes every WebView of the app through it with AndroidX ProxyController (RES-05).
 /// There is no direct rule: if Arti is not reachable, pages fail instead of leaking (RF-ESC-03).
 /// </summary>
-public sealed class ArtiNetwork : IShieldNetwork, IDisposable
+public sealed class ArtiNetwork : IShieldNetwork, ILocalSocksNetwork, IDisposable
 {
     /// <summary>Arti is shipped as lib/&lt;abi&gt;/libarti.so so Android installs it executable.</summary>
     public const string BinaryName = "libarti.so";
@@ -36,6 +36,9 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
     }
 
     public string DisplayName => "Tor (Arti)";
+
+    /// <summary>Arti's SOCKS5 port once it is bootstrapped; Ciron's own requests use it too (RI-COM-01).</summary>
+    public int? SocksPort { get; private set; }
 
     public event EventHandler<string>? Failed;
 
@@ -67,6 +70,7 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         try
         {
             await bootstrapped.Task.WaitAsync(timeout.Token).ConfigureAwait(false);
+            SocksPort = port;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -186,6 +190,7 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
 
     private void Stop()
     {
+        SocksPort = null;
         var process = Interlocked.Exchange(ref _process, null);
         try
         {

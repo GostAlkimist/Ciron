@@ -20,6 +20,9 @@ public partial class App : Application
     /// </summary>
     public static Action<IServiceCollection>? RegisterPlatformServices { get; set; }
 
+    /// <summary>Called once the services exist, so a platform can start its background services.</summary>
+    public static Action<IServiceProvider>? ServicesReady { get; set; }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -28,6 +31,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         Services = ConfigureServices();
+        ServicesReady?.Invoke(Services);
         var mainViewModel = Services.GetRequiredService<MainViewModel>();
 
         switch (ApplicationLifetime)
@@ -62,7 +66,8 @@ public partial class App : Application
         RegisterPlatformServices?.Invoke(services);
         services.AddSingleton<MainViewModel>(sp => new MainViewModel(
             sp.GetService<BrowserSession>(),
-            sp.GetService<IBrowserSurface>()));
+            sp.GetService<IBrowserSurface>(),
+            sp.GetService<IShareService>()));
         return services.BuildServiceProvider();
     }
 }

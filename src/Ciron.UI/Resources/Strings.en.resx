@@ -53,4 +53,8 @@
   <data name="Net_Status_Confirm_Needed" xml:space="preserve"><value>Tick the box to confirm the Reduced level.</value></data>
   <data name="Net_Change_Warning" xml:space="preserve"><value>Changing the network closes every tab and deletes their data.</value></data>
   <data name="Net_Not_Saved" xml:space="preserve"><value>For now this choice lasts until Ciron is closed.</value></data>
+  <data name="Menu_Open" xml:space="preserve"><value>Menu</value></data>
+  <data name="Menu_Share" xml:space="preserve"><value>Share page</value></data>
+  <data name="Menu_Close" xml:space="preserve"><value>Close menu</value></data>
+  <data name="Share_Nothing" xml:space="preserve"><value>There is no page to share.</value></data>
 </root>

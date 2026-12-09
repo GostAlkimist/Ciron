@@ -11,8 +11,13 @@
                       StronglyTypedNamespace="Ciron.Shield.Resources"
                       StronglyTypedClassName="ShieldStrings"
                       StronglyTypedFileName="$(IntermediateOutputPath)ShieldStrings.Designer.cs" />
+    <!-- Built-in tracker list shipped inside the app (RF-ESC-15). -->
+    <EmbeddedResource Include="Trackers\lists\*.txt" LogicalName="Ciron.Shield.Trackers.lists.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fingerprint\uniform.js" LogicalName="Ciron.Shield.Fingerprint.uniform.js" />
     <EmbeddedResource Include="Fingerprint\profiles\*.json" LogicalName="Ciron.Shield.Fingerprint.profiles.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ciron.Engine\Ciron.Engine.csproj" />

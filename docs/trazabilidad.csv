@@ -8,14 +8,14 @@ RI-HW-01,pendiente,,
 RI-HW-02,pendiente,,
 RI-COM-01,en curso,ArtiNetwork + WebViewEngineProxy (sin regla directa); manual PV-01 en teléfono,P1.3
 RI-COM-02,pendiente,,
-RI-COM-03,pendiente,,
+RI-COM-03,en curso,SignedListTests; Ed25519Verifier,P1.6
 RI-COM-04,pendiente,,
 RF-NAV-01,en curso,AddressBarInterpreterTests; BrowserSessionTests.NavigateAsync_*,P1.1
 RF-NAV-02,en curso,BrowserSessionTests.BackForwardStopReload_GoToActiveTabOnly; manual en teléfono (gesto adelante pendiente),P1.1
 RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps; BrowserSessionTests.Http*,P1.1
 RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCironErrorPage; manual: badssl en teléfono,P1.1
 RF-NAV-05,pendiente,,
-RF-NAV-06,pendiente,,
+RF-NAV-06,en curso,BrowserSessionTests.GetShareableUri_HasNoTrackingParameters_PV11; menú Compartir página,P1.6
 RF-NAV-07,pendiente,,
 RF-NAV-08,pendiente,,
 RF-PES-01,en curso,TabServiceTests (30 pestañas); manual en equipo de referencia,P1.1
@@ -37,9 +37,9 @@ RF-ESC-11,en curso,PV08_HeaderTests; AndroidWebViewEngine.ApplyClientHints; manu
 RF-ESC-12,en curso,PV08_HeaderTests (Sec-GPC); docs/fase1/P1.4-informe.md (limitaciones del motor),P1.4
 RF-ESC-13,en curso,AndroidWebViewEngine (SetAcceptThirdPartyCookies false por perfil); manual: prueba de cookies de terceros en teléfono,P1.5
 RF-ESC-14,en curso,SitePermissionTests; BrowserSessionTests.PermissionRequest_IsDeniedUnlessTheUserGrantedItToThatSite; uniform.js (sensores y batería),P1.5
-RF-ESC-15,pendiente,,
-RF-ESC-16,pendiente,,
-RF-ESC-17,pendiente,,
+RF-ESC-15,en curso,TrackerListTests; TrackerShieldTests.PV10_TenKnownTrackers_AtLeastNineAreBlocked; manual: "rastreadores" en teléfono,P1.6
+RF-ESC-16,en curso,TrackingParameterCleanerTests; BrowserSessionTests.*_PV11,P1.6
+RF-ESC-17,en curso,SignedListTests (activación pendiente de clave pública y dirección: CA-04),P1.6
 RF-ESC-18,pendiente,,
 RF-ESC-19,pendiente,,
 RF-ESC-20,pendiente,,
@@ -82,7 +82,7 @@ RF-ACT-02,en curso,Manual: WebView sin PROXY_OVERRIDE,fa985e9
 RNF-REN-01,pendiente,,
 RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
 RNF-REN-03,pendiente,,
-RNF-REN-04,pendiente,,
+RNF-REN-04,en curso,TrackerListTests.Match_MedianIsFarBelowOneMillisecond_With200kDomains_RNF_REN_04,P1.6
 RNF-REN-05,hecho,"CI: 24,4 MB arm64-v8a / 25,7 MB x86_64 (run 48199695114)",fa985e9
 RNF-SEG-01,pendiente,,
 RNF-SEG-02,pendiente,,

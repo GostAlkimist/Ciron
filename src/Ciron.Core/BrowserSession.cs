@@ -4,6 +4,7 @@ using Ciron.Core.Tabs;
 using Ciron.Engine;
 using Ciron.Shield;
 using Ciron.Shield.Network;
+using Ciron.Shield.Trackers;
 
 namespace Ciron.Core;
 
@@ -194,6 +195,15 @@ public sealed class BrowserSession
         return await NavigateAsync(tab, result.Uri, cancellationToken) ? result.Kind : AddressKind.Invalid;
     }
 
+    /// <summary>
+    /// The address of the active page ready to share: without tracking parameters (RF-NAV-06).
+    /// Null when there is no page to share.
+    /// </summary>
+    public Uri? GetShareableUri()
+        => Tabs.Active is { ShowsShieldPage: false, Engine.CurrentUri: { } uri } && uri.Scheme == Uri.UriSchemeHttps
+            ? TrackingParameterCleaner.Clean(uri)
+            : null;
+
     public Task GoBackAsync() => Tabs.Active?.Engine.GoBackAsync() ?? Task.CompletedTask;
 
     public Task GoForwardAsync() => Tabs.Active?.Engine.GoForwardAsync() ?? Task.CompletedTask;
@@ -212,6 +222,7 @@ public sealed class BrowserSession
             return false;
         }
 
+        uri = TrackingParameterCleaner.Clean(uri); // RF-ESC-16
         tab.PendingUri = uri;
         await tab.Engine.InitializeAsync(cancellationToken);
         await tab.Engine.NavigateAsync(uri, cancellationToken);
@@ -234,6 +245,13 @@ public sealed class BrowserSession
 
         if (e.Uri.Scheme != Uri.UriSchemeHttp)
         {
+            // RF-ESC-16: a link or redirect to a page with tracking parameters is loaded without them.
+            if (e.IsMainFrame && !e.Block && e.Method == "GET" && TrackingParameterCleaner.NeedsCleaning(e.Uri))
+            {
+                e.Block = true;
+                _ = tab.Engine.NavigateAsync(TrackingParameterCleaner.Clean(e.Uri));
+            }
+
             return;
         }
 
@@ -241,7 +259,7 @@ public sealed class BrowserSession
         e.Block = true;
         if (e.IsMainFrame && !wasAlreadyBlocked)
         {
-            _ = tab.Engine.NavigateAsync(AddressBarInterpreter.UpgradeToHttps(e.Uri));
+            _ = tab.Engine.NavigateAsync(TrackingParameterCleaner.Clean(AddressBarInterpreter.UpgradeToHttps(e.Uri)));
         }
     }
 

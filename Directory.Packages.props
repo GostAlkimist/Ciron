@@ -18,6 +18,11 @@
          1.15.0.2 shares Xamarin.AndroidX.Core 1.17.0.2 with Avalonia.Android 12.2.1; newer versions pull Lifecycle 2.11 and break restore (NU1608). -->
     <PackageVersion Include="Xamarin.AndroidX.WebKit" Version="1.15.0.2" />
   </ItemGroup>
+  <ItemGroup Label="Crypto">
+    <!-- Ed25519 signature verification for lists, extensions and updates (RF-ESC-17, RI-COM-03).
+         Managed code, MIT licence, makes no network calls. -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

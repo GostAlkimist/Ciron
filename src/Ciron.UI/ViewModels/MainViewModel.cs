@@ -35,7 +35,13 @@ public partial class MainViewModel : ViewModelBase
 
     public const string PersistenceAddress = "https://appassets.androidplatform.net/assets/leak-pages/persistencia.html";
 
+    /// <summary>Shortcut for the bundled tracker page (PV-10).</summary>
+    public const string TrackersShortcut = "rastreadores";
+
+    public const string TrackersAddress = "https://appassets.androidplatform.net/assets/leak-pages/rastreadores.html";
+
     private readonly BrowserSession? _session;
+    private readonly IShareService? _share;
     private bool _started;
     private bool _startFailed;
     private bool _editingAddress;
@@ -45,9 +51,10 @@ public partial class MainViewModel : ViewModelBase
     {
     }
 
-    public MainViewModel(BrowserSession? session, IBrowserSurface? surface)
+    public MainViewModel(BrowserSession? session, IBrowserSurface? surface, IShareService? share = null)
     {
         _session = session;
+        _share = share;
         Surface = surface;
 
         if (_session is not null)
@@ -82,6 +89,17 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial bool IsNetworkOpen { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsMenuOpen { get; set; }
+
+    public string MenuOpenName => Strings.Menu_Open;
+
+    public string MenuCloseName => Strings.Menu_Close;
+
+    public string ShareName => Strings.Menu_Share;
+
+    public bool CanShare => _share is not null;
 
     public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
 
@@ -134,7 +152,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -213,6 +231,12 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Android back button or gesture: closes the tab list, or goes back in the page.</summary>
     public bool HandleBack()
     {
+        if (IsMenuOpen)
+        {
+            IsMenuOpen = false;
+            return true;
+        }
+
         if (IsNetworkOpen)
         {
             IsNetworkOpen = false;
@@ -240,6 +264,8 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnIsNetworkOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
 
+    partial void OnIsMenuOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
     partial void OnIsLoadingChanged(bool value)
     {
         OnPropertyChanged(nameof(ReloadOrStopName));
@@ -258,6 +284,7 @@ public partial class MainViewModel : ViewModelBase
         var text = string.Equals(typed, FingerprintShortcut, StringComparison.OrdinalIgnoreCase) ? FingerprintAddress
             : string.Equals(typed, WebRtcShortcut, StringComparison.OrdinalIgnoreCase) ? WebRtcAddress
             : string.Equals(typed, PersistenceShortcut, StringComparison.OrdinalIgnoreCase) ? PersistenceAddress
+            : string.Equals(typed, TrackersShortcut, StringComparison.OrdinalIgnoreCase) ? TrackersAddress
             : AddressText;
         if (_session.Tabs.Active is null)
         {
@@ -279,8 +306,31 @@ public partial class MainViewModel : ViewModelBase
         => _session is null ? Task.CompletedTask : IsLoading ? _session.StopAsync() : _session.ReloadAsync();
 
     [RelayCommand]
+    private void ToggleMenu()
+    {
+        IsNetworkOpen = false;
+        IsTabListOpen = false;
+        IsMenuOpen = !IsMenuOpen;
+    }
+
+    /// <summary>Shares the address of the page without tracking parameters (RF-NAV-06).</summary>
+    [RelayCommand]
+    private async Task ShareAsync()
+    {
+        IsMenuOpen = false;
+        if (_share is null || _session?.GetShareableUri() is not { } uri)
+        {
+            PageText = Strings.Share_Nothing;
+            return;
+        }
+
+        await _share.ShareTextAsync(uri.AbsoluteUri);
+    }
+
+    [RelayCommand]
     private void ToggleTabList()
     {
+        IsMenuOpen = false;
         IsNetworkOpen = false;
         IsTabListOpen = !IsTabListOpen;
     }
@@ -294,6 +344,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         IsTabListOpen = false;
+        IsMenuOpen = false;
         IsNetworkOpen = !IsNetworkOpen;
         if (IsNetworkOpen)
         {

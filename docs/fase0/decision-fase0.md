@@ -13,7 +13,7 @@ Fuentes: `P0.2-informe.md`, `P0.3-informe.md`, `P0.4-informe.md`, `revision-priv
 | Control web en Android (SUP-01) | **Plan B**: motor propio `AndroidWebViewEngine` sobre `android.webkit.WebView` + AndroidX WebKit, detrás de `IBrowserEngine`. | El paquete NuGet de NativeWebView no incluye el motor Android, y su backend Android no inyecta scripts al inicio del documento, no aplica proxy ni intercepta peticiones (P0.2 §1). |
 | Control web en Debian y Windows | NativeWebView sigue como candidato; se reevalúa al inicio de la Fase 2. | Ahí sí implementa scripts al inicio del documento y proxy por instancia. |
 | Arti: proceso o FFI (CA-07) | **Proceso** (`arti proxy` con SOCKS5 en 127.0.0.1). | Es la vía que recomienda el proyecto Arti para otros lenguajes; aísla un posible `exit(1)` de Arti (P0.3 §1). |
-| Nivel Máximo: Fase 1 o 1.5 (SUP-02) | **Fase 1 si** el teléfono de referencia confirma check.torproject.org, mediana ≤ 15 s y APK ≤ 40 MB por arquitectura. Si no, Fase 1.5 (contingencia de SUP-02). | Mediciones **pendientes** (P0.3 §4). |
+| Nivel Máximo: Fase 1 o 1.5 (SUP-02) | **Fase 1 si** el teléfono de referencia confirma check.torproject.org y mediana ≤ 15 s (el tamaño ya cumple: ≈ 25 MB por arquitectura). Si no, Fase 1.5 (contingencia de SUP-02). | Mediciones **pendientes** (P0.3 §4). |
 
 ## 2. Perfil uniforme de Android (CA-06)
 
@@ -40,7 +40,7 @@ Dos puntos que necesitan tu decisión:
 | RNF-REN-02 | Escudo Máximo activo, mediana ≤ 15 s en 4G | **Pendiente** (10 repeticiones; la app muestra "listo en X s") | Mantener; medir aparte el primer arranque (descarga del consenso) |
 | RNF-REN-03 | ≤ 350 MB con 5 pestañas | **Pendiente**; aún no hay pestañas (P1.1) | Mantener y medir en P1.1 incluyendo el proceso de Arti |
 | RNF-REN-04 | ≤ 1 ms por consulta de lista | No aplica todavía (sin filtro de rastreadores) | Mantener |
-| RNF-REN-05 | APK ≤ 40 MB por arquitectura | Ver resumen del CI de la PR (tamaño de `libarti.so` y del APK) | Mantener; si se pasa, publicar un APK por arquitectura |
+| RNF-REN-05 | APK ≤ 40 MB por arquitectura | arm64-v8a ≈ 24,4 MB, x86_64 ≈ 25,7 MB con Arti incluido (Arti: 8,1 y 9,0 MB). APK universal: 46,9 MB. | **Confirmada.** Publicar un APK por arquitectura (el universal pasa de 40 MB) |
 
 ## 4. Cambios propuestos al SRS
 

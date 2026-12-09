@@ -83,7 +83,7 @@ RNF-REN-01,pendiente,,
 RNF-REN-02,en curso,Manual: 10 mediciones en 4G (P0.3),fa985e9
 RNF-REN-03,pendiente,,
 RNF-REN-04,pendiente,,
-RNF-REN-05,en curso,Resumen de CI (tamaño del APK),fa985e9
+RNF-REN-05,hecho,"CI: 24,4 MB arm64-v8a / 25,7 MB x86_64 (run 48199695114)",fa985e9
 RNF-SEG-01,pendiente,,
 RNF-SEG-02,pendiente,,
 RNF-SEG-03,pendiente,,

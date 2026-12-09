@@ -26,7 +26,7 @@ public sealed class AndroidEngineFactory : IBrowserEngineFactory
             // Containers left by a session that Android killed.
             if (WebViewFeature.IsFeatureSupported(WebViewFeature.MultiProfile) && IProfileStore.Instance is { } store)
             {
-                foreach (var name in store.AllProfileNames.ToList())
+                foreach (var name in (store.AllProfileNames ?? []).ToList())
                 {
                     if (name == "Default")
                     {

@@ -19,6 +19,15 @@
                     <SolidColorBrush x:Key="CironBarBackground" Color="#F6F4F6" />
                     <SolidColorBrush x:Key="CironBarBorder" Color="#E2DCE4" />
                     <SolidColorBrush x:Key="CironSurface" Color="#FBFAFB" />
+                    <!-- Shield badge tints. Each state also has its own glyph and text (RI-UI-03),
+                         so these colours only reinforce the state for sighted users. Contrast of
+                         each foreground on its background is >= 4.5:1 (RNF-USA-03, WCAG AA). -->
+                    <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#E3F6EC" />
+                    <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#1B7F4B" />
+                    <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#0B5A33" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBackground" Color="#FCE8E8" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBorder" Color="#C62828" />
+                    <SolidColorBrush x:Key="CironShieldBlockedForeground" Color="#8E1B1B" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
@@ -27,6 +36,12 @@
                     <SolidColorBrush x:Key="CironBarBackground" Color="#1A141C" />
                     <SolidColorBrush x:Key="CironBarBorder" Color="#2C2430" />
                     <SolidColorBrush x:Key="CironSurface" Color="#120D14" />
+                    <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#10261B" />
+                    <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#3FAE74" />
+                    <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#8FE6B4" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBackground" Color="#2A1414" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBorder" Color="#E57373" />
+                    <SolidColorBrush x:Key="CironShieldBlockedForeground" Color="#F3B4B4" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -76,6 +91,43 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="{DynamicResource CironBarRadius}" />
             <Setter Property="BoxShadow" Value="0 2 12 0 #22000000" />
+        </Style>
+
+        <!-- Round icon buttons for the toolbar (back, forward, reload, tabs, menu). Vivaldi-style
+             flat round controls; the glyph still carries the meaning and each keeps a 48 dp target. -->
+        <Style Selector="Button.icon">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
+            <Setter Property="MinWidth" Value="{DynamicResource CironTouch}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- Shield badge: Ciron's signature control. A prominent pill whose tint reinforces the
+             state. The glyph and text always state the status too, so colour is never the only
+             signal (RI-UI-03, RNF-USA-03). -->
+        <Style Selector="Button.shield">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+        </Style>
+        <!-- Active (protected): calm green, distinct from the crimson brand accent. -->
+        <Style Selector="Button.shield.shieldActive /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CironShieldActiveBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironShieldActiveBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource CironShieldActiveForeground}" />
+        </Style>
+        <!-- Blocked: no navigation, shown as a clear alert in red. -->
+        <Style Selector="Button.shield.shieldBlocked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CironShieldBlockedBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironShieldBlockedBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource CironShieldBlockedForeground}" />
         </Style>
     </Application.Styles>
 </Application>

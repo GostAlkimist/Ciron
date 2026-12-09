@@ -484,6 +484,18 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ShieldIndicatorName { get; set; } = string.Empty;
 
+    /// <summary>Shield is Active (protected). Tints the badge; never the only signal (RI-UI-03).</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsActive { get; set; }
+
+    /// <summary>Shield is connecting or inactive. Shows the badge as "working".</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsBusy { get; set; } = true;
+
+    /// <summary>Shield is Blocked (no navigation). Shows the badge as an alert.</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsBlocked { get; set; }
+
     public string PanelCloseName => Strings.Panel_Close;
 
     public string MenuOpenName => Strings.Menu_Open;
@@ -1012,6 +1024,12 @@ public partial class MainViewModel : ViewModelBase
         var level = _session?.NetworkSettings?.Level ?? ShieldLevel.Maximum;
         var siteRelaxed = _session?.SiteShield.IsRelaxed(_session.Tabs.Active?.Uri?.IdnHost) == true;
         var reduced = shield?.Status == ShieldStatus.Active && (level == ShieldLevel.Reduced || siteRelaxed);
+
+        // State flags for the badge tint. The glyph and text still carry the state (RI-UI-03);
+        // the colour only reinforces it, never replaces it.
+        ShieldIsActive = shield?.Status == ShieldStatus.Active;
+        ShieldIsBlocked = shield?.Status == ShieldStatus.Blocked;
+        ShieldIsBusy = shield?.Status is ShieldStatus.Inactive or ShieldStatus.Connecting or null;
 
         // Three shapes plus "blocked": never colour alone (RI-UI-03).
         ShieldGlyph = shield?.Status switch

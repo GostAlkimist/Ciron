@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
@@ -22,5 +23,6 @@
   <ItemGroup>
     <Using Include="Ciron.Tests.Fakes" />
     <Compile Include="..\Shared\Fakes.cs" Link="Shared\Fakes.cs" />
+    <Compile Include="..\Shared\CxtBuilder.cs" Link="Shared\CxtBuilder.cs" />
   </ItemGroup>
 </Project>

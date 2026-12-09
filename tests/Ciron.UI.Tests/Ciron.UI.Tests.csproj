@@ -8,11 +8,13 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Ciron.Tests.Fakes" />
     <Compile Include="..\Shared\Fakes.cs" Link="Shared\Fakes.cs" />
+    <Compile Include="..\Shared\CxtBuilder.cs" Link="Shared\CxtBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ciron.UI\Ciron.UI.csproj" />

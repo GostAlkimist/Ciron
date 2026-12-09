@@ -71,7 +71,8 @@ public partial class App : Application
             sp.GetService<IQrScanner>(),
             sp.GetService<IExternalLinks>(),
             sp.GetService<Ciron.Personalization.PreferencesService>(),
-            sp.GetService<Ciron.Core.Storage.CironStorage>()));
+            sp.GetService<Ciron.Core.Storage.CironStorage>(),
+            sp.GetService<ExtensionServices>()));
         return services.BuildServiceProvider();
     }
 }

@@ -109,6 +109,9 @@ public class CironApplication : AvaloniaAndroidApplication<App>
 
         services.AddSingleton(_ => new Ciron.Personalization.PreferencesService(
             storage is null ? null : new Ciron.UI.Appearance.KeyValuePreferencesStore(storage.Settings)));
+        services.AddSingleton(sp => Ciron.UI.Composition.ExtensionComposition.Create(
+            storage,
+            () => sp.GetService<ITunnelConnectorProvider>() is { } tunnel ? TunnelHttp.Create(tunnel) : null));
         services.AddSingleton<IShareService>(_ => new AndroidShareService(this));
         services.AddSingleton<IQrScanner>(_ => new Qr.AndroidQrScanner(this));
         services.AddSingleton<IExternalLinks>(_ => new Qr.AndroidExternalLinks(this));

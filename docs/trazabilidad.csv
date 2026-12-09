@@ -59,21 +59,21 @@ RF-PER-07,hecho,"MainViewTests.Interface_language_changes_without_restart; PV-13
 RF-PER-08,pendiente,,
 RF-PER-09,pendiente,,
 RF-PER-10,pendiente,,
-RF-EXT-01,pendiente,,
-RF-EXT-02,pendiente,,
-RF-EXT-03,pendiente,,
-RF-EXT-04,pendiente,,
+RF-EXT-01,hecho (catálogo sin clave ni dirección: ver P1.11-informe),"CatalogTests.*; ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm",P1.11
+RF-EXT-02,hecho,"PV14_16_ExtensionTests.PV16_AnAlteredPackageIsRejected; PackageAndManagerTests.*",P1.11
+RF-EXT-03,hecho,"ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm; PackageAndManagerTests.*",P1.11
+RF-EXT-04,hecho,"ExtensionsTests.*; PackageAndManagerTests.*",P1.11
 RF-EXT-05,pendiente,,
 RF-EXT-06,pendiente,,
 RF-EXT-07,pendiente,,
-RF-EXT-08,pendiente,,
-RF-EXT-09,pendiente,,
-RF-EXT-10,pendiente,,
+RF-EXT-08,hecho,"PV14_16_ExtensionTests.PV14_*",P1.11
+RF-EXT-09,parcial (cargador; el motor en P1.12),"PV14_16_ExtensionTests.PV15_*; ManifestTests.*",P1.11
+RF-EXT-10,hecho,"ExtensionsTests.Developer_mode_shows_a_permanent_warning_and_allows_unsigned_packages",P1.11
 RF-EXT-11,pendiente,,
 RF-EXT-12,pendiente,,
 RF-FAV-01,hecho,"StorageTests.RF_FAV_01_*; RNF_SEG_01_*; LibraryTests.Favorites_save_the_page_organize_in_folders_and_open",P1.10
 RF-FAV-02,hecho,"StorageTests.RF_FAV_02_history_is_off_by_default_and_records_nothing; History_when_enabled_*; LibraryTests.History_is_off_until_enabled_in_its_screen",P1.10
-RF-FAV-03,hecho (extensiones se suman en P1.11),"SessionPersistenceTests.RF_FAV_03_*; LibraryTests.RF_FAV_03_erase_everything_asks_first_and_leaves_a_fresh_install",P1.10
+RF-FAV-03,hecho,"ExtensionsTests.Erase_everything_removes_extensions_and_developer_mode; SessionPersistenceTests.RF_FAV_03_*; LibraryTests.RF_FAV_03_erase_everything_asks_first_and_leaves_a_fresh_install",P1.10
 RF-SIN-01,pendiente,,
 RF-SIN-02,pendiente,,
 RF-SIN-03,pendiente,,

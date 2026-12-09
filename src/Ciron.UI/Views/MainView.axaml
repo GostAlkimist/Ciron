@@ -142,6 +142,8 @@
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding HistoryName}" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Content="{Binding ExtensionsName}" Command="{Binding ToggleExtensionsCommand}" IsVisible="{Binding HasExtensions}"
+                        MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding ReaderName}" Command="{Binding ReaderCommand}" IsVisible="{Binding CanCheckLink}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding SettingsName}" Command="{Binding ToggleSettingsCommand}" IsVisible="{Binding HasSettings}"
@@ -472,6 +474,107 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <Button Content="{Binding ClearText}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" MinHeight="48" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+            <!-- Extensions (CU-04, RF-EXT-01..04, RF-EXT-10). Shown instead of the page. -->
+            <DockPanel IsVisible="{Binding IsExtensionsOpen}" Margin="8">
+                <Button DockPanel.Dock="Bottom" Content="{Binding Extensions.CloseText}" Command="{Binding ToggleExtensionsCommand}"
+                        MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+                <ScrollViewer>
+                    <StackPanel DataContext="{Binding Extensions}" x:DataType="vm:ExtensionsViewModel" Spacing="8">
+                        <TextBlock Text="{Binding TitleText}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                        <!-- What the package asks for, before anything is installed (RF-EXT-03). -->
+                        <Border IsVisible="{Binding IsReviewing}" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                CornerRadius="6" Padding="8">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding ReviewTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ReviewProblem}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ReviewProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock Text="{Binding ReviewNote}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ReviewNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock Text="{Binding ReviewAsksText}" IsVisible="{Binding CanConfirm}" />
+                                <ItemsControl ItemsSource="{Binding ReviewPermissions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmInstallCommand}" IsVisible="{Binding CanConfirm}"
+                                        MinHeight="48" HorizontalAlignment="Stretch" />
+                                <Button Content="{Binding CancelText}" Command="{Binding CancelReviewCommand}"
+                                        MinHeight="48" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding NoneText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ExtensionItemViewModel">
+                                    <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}" Padding="0,6">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding VersionText}" FontSize="12" />
+                                            <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" TextWrapping="Wrap" FontSize="12" />
+                                            <TextBlock Text="{Binding OriginText}" IsVisible="{Binding HasOrigin}" TextWrapping="Wrap" FontSize="12" />
+                                            <CheckBox IsChecked="{Binding Enabled}" Content="{Binding EnabledText}" MinHeight="48"
+                                                      AutomationProperties.Name="{Binding EnabledName}" />
+                                            <TextBlock Text="{Binding PermissionsLabel}" FontSize="12" FontWeight="SemiBold" />
+                                            <ItemsControl ItemsSource="{Binding Permissions}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="12" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel IsVisible="{Binding HasSiteAccess}" Spacing="4">
+                                                <TextBlock Text="{Binding AccessLabel}" FontSize="12" FontWeight="SemiBold" />
+                                                <ComboBox ItemsSource="{Binding AccessOptions}" SelectedIndex="{Binding AccessIndex}" MinHeight="48"
+                                                          HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding AccessLabel}" />
+                                                <TextBox Text="{Binding Sites}" PlaceholderText="{Binding SitesLabel}" IsVisible="{Binding IsSelectedSites}"
+                                                         AutomationProperties.Name="{Binding SitesLabel}" MinHeight="48" />
+                                                <Button Content="{Binding SitesSaveText}" Command="{Binding SaveSitesCommand}" IsVisible="{Binding IsSelectedSites}"
+                                                        MinHeight="48" />
+                                            </StackPanel>
+                                            <Button Content="{Binding UninstallText}" Command="{Binding UninstallCommand}" IsVisible="{Binding CanUninstall}"
+                                                    MinHeight="48" AutomationProperties.Name="{Binding UninstallName}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button Content="{Binding CatalogText}" Command="{Binding OpenCatalogCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+                        <ItemsControl ItemsSource="{Binding CatalogItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CatalogItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding InstallText}" Command="{Binding InstallCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding InstallName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding InstallFileText}" Command="{Binding InstallFromFileCommand}" MinHeight="48" HorizontalAlignment="Stretch" />
+
+                        <CheckBox IsChecked="{Binding DeveloperMode}" Content="{Binding DeveloperModeText}" MinHeight="48" />
+                        <TextBlock Text="{Binding DeveloperHelp}" TextWrapping="Wrap" FontSize="12" />
+
+                        <TextBlock Text="{Binding BlockedTitle}" IsVisible="{Binding HasBlocked}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding BlockedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

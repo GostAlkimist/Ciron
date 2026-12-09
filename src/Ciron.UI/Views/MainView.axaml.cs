@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using System.ComponentModel;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Ciron.UI.ViewModels;
 
 namespace Ciron.UI.Views;
@@ -33,6 +34,10 @@ public partial class MainView : UserControl
         {
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
             ApplyLook(_viewModel);
+            if (_viewModel.Extensions is not null)
+            {
+                _viewModel.Extensions.PickPackage = PickPackageAsync;
+            }
         }
     }
 
@@ -53,6 +58,44 @@ public partial class MainView : UserControl
         ToolbarScale.LayoutTransform = transform;
         OverlayScale.LayoutTransform = transform;
         Classes.Set("highContrast", viewModel.HighContrast);
+    }
+
+    // Platform file picker for a .cxt package (RF-EXT-01). The bytes go to the view model, which
+    // only shows what the package asks for; nothing is installed here.
+    private async Task<byte[]?> PickPackageAsync()
+    {
+        var provider = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (provider is null || !provider.CanOpen)
+        {
+            return null;
+        }
+
+        var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("Ciron (.cxt)") { Patterns = ["*.cxt"], MimeTypes = ["application/zip", "application/octet-stream"] }],
+        });
+        if (files.Count == 0)
+        {
+            return null;
+        }
+
+        const int MaxPackageBytes = Ciron.Extensions.Packaging.CxtPackage.MaxPackageBytes;
+        await using var stream = await files[0].OpenReadAsync();
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(chunk)) > 0)
+        {
+            if (buffer.Length + read > MaxPackageBytes)
+            {
+                return [];
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
+        return buffer.ToArray();
     }
 
     // Purely visual wiring: the Android back button/gesture goes back in the page (RF-NAV-02).

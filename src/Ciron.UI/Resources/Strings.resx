@@ -199,4 +199,40 @@
   <data name="Erase_Question" xml:space="preserve"><value>¿Seguro? Esto no se puede deshacer.</value></data>
   <data name="Erase_Done" xml:space="preserve"><value>Todo borrado. Ciron está como recién instalado.</value></data>
   <data name="Set_Data" xml:space="preserve"><value>Tus datos</value></data>
+  <data name="Menu_Extensions" xml:space="preserve"><value>Extensiones</value></data>
+  <data name="Ext_Title" xml:space="preserve"><value>Extensiones</value></data>
+  <data name="Ext_Close" xml:space="preserve"><value>Cerrar extensiones</value></data>
+  <data name="Ext_None" xml:space="preserve"><value>No hay extensiones instaladas.</value></data>
+  <data name="Ext_InstallFile" xml:space="preserve"><value>Instalar desde un archivo .cxt</value></data>
+  <data name="Ext_Catalog" xml:space="preserve"><value>Ver el catálogo oficial</value></data>
+  <data name="Ext_CatalogNone" xml:space="preserve"><value>El catálogo oficial aún no está disponible en esta versión.</value></data>
+  <data name="Ext_CatalogEmpty" xml:space="preserve"><value>El catálogo no tiene extensiones por ahora.</value></data>
+  <data name="Ext_CatalogFail" xml:space="preserve"><value>No se pudo abrir el catálogo por la conexión protegida. Inténtalo de nuevo.</value></data>
+  <data name="Ext_CatalogBad" xml:space="preserve"><value>El catálogo recibido no es auténtico. No se muestra.</value></data>
+  <data name="Ext_PackageBad" xml:space="preserve"><value>El paquete descargado no coincide con el del catálogo. No se instala.</value></data>
+  <data name="Ext_Review" xml:space="preserve"><value>Antes de instalar «{0}» {1}</value></data>
+  <data name="Ext_ReviewAsks" xml:space="preserve"><value>Esta extensión podrá:</value></data>
+  <data name="Ext_Install" xml:space="preserve"><value>Instalar</value></data>
+  <data name="Ext_Update" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Ext_Cancel" xml:space="preserve"><value>No instalar</value></data>
+  <data name="Ext_Installed" xml:space="preserve"><value>«{0}» quedó instalada.</value></data>
+  <data name="Ext_PermsChanged" xml:space="preserve"><value>Esta actualización cambia los permisos. Revísalos antes de aceptar.</value></data>
+  <data name="Ext_Enabled" xml:space="preserve"><value>Activada</value></data>
+  <data name="Ext_Uninstall" xml:space="preserve"><value>Desinstalar</value></data>
+  <data name="Ext_Access" xml:space="preserve"><value>Dónde puede actuar</value></data>
+  <data name="Ext_Access_Requested" xml:space="preserve"><value>En los sitios que pidió</value></data>
+  <data name="Ext_Access_Selected" xml:space="preserve"><value>Solo en estos sitios</value></data>
+  <data name="Ext_Access_OnClick" xml:space="preserve"><value>Solo cuando yo la active</value></data>
+  <data name="Ext_Sites" xml:space="preserve"><value>Sitios, separados por comas</value></data>
+  <data name="Ext_SitesSave" xml:space="preserve"><value>Guardar sitios</value></data>
+  <data name="Ext_Developer" xml:space="preserve"><value>Extensión de desarrollo (sin firma del catálogo)</value></data>
+  <data name="Ext_BuiltIn" xml:space="preserve"><value>Incluida en Ciron</value></data>
+  <data name="Ext_DevMode" xml:space="preserve"><value>Modo desarrollador</value></data>
+  <data name="Ext_DevHelp" xml:space="preserve"><value>Permite cargar extensiones sin la firma del catálogo. Úsalo solo si estás creando una extensión: nadie la ha revisado.</value></data>
+  <data name="Ext_DevWarning" xml:space="preserve"><value>Modo desarrollador activo: puede haber extensiones sin revisar.</value></data>
+  <data name="Ext_Blocked" xml:space="preserve"><value>Conexiones de extensiones que Ciron bloqueó</value></data>
+  <data name="Ext_BlockedItem" xml:space="preserve"><value>{0} intentó conectarse a {1}</value></data>
+  <data name="Ext_Version" xml:space="preserve"><value>Versión {0}</value></data>
+  <data name="Ext_Details" xml:space="preserve"><value>Permisos</value></data>
+  <data name="Ext_Activate" xml:space="preserve"><value>Activar en esta página</value></data>
 </root>

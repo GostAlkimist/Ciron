@@ -26,7 +26,7 @@ public sealed class DatabaseKeyException(string message, Exception inner) : Exce
 /// </summary>
 public sealed class EncryptedDatabase : IDisposable
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
 
     private readonly Lock _gate = new();
     private readonly string _path;
@@ -237,7 +237,9 @@ public sealed class EncryptedDatabase : IDisposable
             return;
         }
 
-        Run(connection, """
+        if (version < 1)
+        {
+            Run(connection, """
             BEGIN;
             CREATE TABLE IF NOT EXISTS kv (
                 key TEXT PRIMARY KEY NOT NULL,
@@ -260,6 +262,28 @@ public sealed class EncryptedDatabase : IDisposable
             );
             CREATE INDEX IF NOT EXISTS history_visited ON history(visited DESC);
             PRAGMA user_version = 1;
+            COMMIT;
+            """);
+        }
+
+        // v2 (P1.11): installed extensions (the verified package as it arrived) and their own data.
+        Run(connection, """
+            BEGIN;
+            CREATE TABLE IF NOT EXISTS extensions (
+                id TEXT PRIMARY KEY NOT NULL,
+                package BLOB NOT NULL,
+                developer INTEGER NOT NULL,
+                enabled INTEGER NOT NULL,
+                site_access INTEGER NOT NULL,
+                sites TEXT NOT NULL
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS extension_data (
+                extension TEXT NOT NULL,
+                key TEXT NOT NULL,
+                value TEXT NOT NULL,
+                PRIMARY KEY (extension, key)
+            ) WITHOUT ROWID;
+            PRAGMA user_version = 2;
             COMMIT;
             """);
     }

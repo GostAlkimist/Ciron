@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Perm_storage" xml:space="preserve"><value>Keep its own data on your device (encrypted).</value></data>
+  <data name="Perm_declarativeNetRequest" xml:space="preserve"><value>Block or redirect page content according to its rules.</value></data>
+  <data name="Perm_contextMenus" xml:space="preserve"><value>Add options to the page menu.</value></data>
+  <data name="Perm_activeTab" xml:space="preserve"><value>Act on the page you have open only when you activate it.</value></data>
+  <data name="Perm_network" xml:space="preserve"><value>Connect to the internet, only to these sites and always through the protected connection: {0}</value></data>
+  <data name="Perm_network_none" xml:space="preserve"><value>Connect to the internet through the protected connection (no sites declared: it will not be able to reach any).</value></data>
+  <data name="Perm_hosts" xml:space="preserve"><value>Read and change the pages of these sites: {0}</value></data>
+  <data name="Perm_all_urls" xml:space="preserve"><value>Read and change the pages of every site you visit. Reason given by the extension: {0}</value></data>
+  <data name="Perm_none" xml:space="preserve"><value>It asks for no special permission.</value></data>
+  <data name="Err_Json" xml:space="preserve"><value>The manifest is not valid JSON.</value></data>
+  <data name="Err_ManifestVersion" xml:space="preserve"><value>The manifest must declare "manifest_version": 3.</value></data>
+  <data name="Err_Name" xml:space="preserve"><value>The extension name ("name") is missing.</value></data>
+  <data name="Err_Version" xml:space="preserve"><value>The version is missing or not valid ("version", for example 1.2.0).</value></data>
+  <data name="Err_MinVersion" xml:space="preserve"><value>"ciron.min_version" is missing or not valid.</value></data>
+  <data name="Err_NeedsNewerCiron" xml:space="preserve"><value>The extension needs Ciron {0} or later.</value></data>
+  <data name="Err_UnknownKey" xml:space="preserve"><value>The manifest uses "{0}", which Ciron does not support.</value></data>
+  <data name="Err_UnknownPermission" xml:space="preserve"><value>The extension asks for the permission "{0}", which Ciron does not know or allow.</value></data>
+  <data name="Err_Level2Permission" xml:space="preserve"><value>The extension asks for "{0}", which will only be available in API level 2.</value></data>
+  <data name="Err_ForbiddenPermission" xml:space="preserve"><value>The extension asks for "{0}". No extension may touch the Shield, the network or the device values.</value></data>
+  <data name="Err_AllUrlsReason" xml:space="preserve"><value>The extension asks for access to every site without giving a reason ("ciron.all_urls_reason").</value></data>
+  <data name="Err_BadPattern" xml:space="preserve"><value>The site pattern "{0}" is not valid.</value></data>
+  <data name="Err_HostsRequired" xml:space="preserve"><value>The extension has content scripts but does not declare which sites it may act on ("host_permissions").</value></data>
+  <data name="Err_ContentScript" xml:space="preserve"><value>A content script is declared incorrectly: {0}</value></data>
+  <data name="Err_MatchOutsideHosts" xml:space="preserve"><value>The content script wants to act on "{0}", which is not among the permitted sites.</value></data>
+  <data name="Err_BadPath" xml:space="preserve"><value>The path "{0}" is not valid inside the package.</value></data>
+  <data name="Err_MissingFile" xml:space="preserve"><value>The manifest names "{0}", but the file is not in the package.</value></data>
+  <data name="Err_Field" xml:space="preserve"><value>The field "{0}" does not have the expected format.</value></data>
+  <data name="Pkg_NotZip" xml:space="preserve"><value>The file is not a valid extension package.</value></data>
+  <data name="Pkg_TooLarge" xml:space="preserve"><value>The package is too large.</value></data>
+  <data name="Pkg_NoManifest" xml:space="preserve"><value>The package does not contain manifest.json.</value></data>
+  <data name="Pkg_Unsigned" xml:space="preserve"><value>The package is not signed. It can only be loaded in developer mode.</value></data>
+  <data name="Pkg_BadSignature" xml:space="preserve"><value>The package was altered or its signature is not valid. It is not installed.</value></data>
+  <data name="Pkg_UnknownKey" xml:space="preserve"><value>The package is signed with a key Ciron does not recognize. It can only be loaded in developer mode.</value></data>
+  <data name="Pkg_NoCatalogKey" xml:space="preserve"><value>This version of Ciron does not have the official catalog key yet. Extensions can only be loaded in developer mode.</value></data>
+  <data name="Net_NoPermission" xml:space="preserve"><value>The extension has no permission to connect to the internet.</value></data>
+  <data name="Net_HostNotAllowed" xml:space="preserve"><value>The extension has no permission to connect to that site.</value></data>
+  <data name="Net_NotHttps" xml:space="preserve"><value>Extensions can only use secure connections (https).</value></data>
+  <data name="Net_NoTunnel" xml:space="preserve"><value>The protected connection is not ready.</value></data>
+  <data name="Net_Disabled" xml:space="preserve"><value>The extension is disabled.</value></data>
+</root>

@@ -199,4 +199,40 @@
   <data name="Erase_Question" xml:space="preserve"><value>Are you sure? This cannot be undone.</value></data>
   <data name="Erase_Done" xml:space="preserve"><value>Everything erased. Ciron is as freshly installed.</value></data>
   <data name="Set_Data" xml:space="preserve"><value>Your data</value></data>
+  <data name="Menu_Extensions" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Ext_Title" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Ext_Close" xml:space="preserve"><value>Close extensions</value></data>
+  <data name="Ext_None" xml:space="preserve"><value>No extensions installed.</value></data>
+  <data name="Ext_InstallFile" xml:space="preserve"><value>Install from a .cxt file</value></data>
+  <data name="Ext_Catalog" xml:space="preserve"><value>See the official catalog</value></data>
+  <data name="Ext_CatalogNone" xml:space="preserve"><value>The official catalog is not available in this version yet.</value></data>
+  <data name="Ext_CatalogEmpty" xml:space="preserve"><value>The catalog has no extensions for now.</value></data>
+  <data name="Ext_CatalogFail" xml:space="preserve"><value>The catalog could not be opened through the protected connection. Try again.</value></data>
+  <data name="Ext_CatalogBad" xml:space="preserve"><value>The catalog received is not authentic. It is not shown.</value></data>
+  <data name="Ext_PackageBad" xml:space="preserve"><value>The downloaded package does not match the catalog. It is not installed.</value></data>
+  <data name="Ext_Review" xml:space="preserve"><value>Before installing “{0}” {1}</value></data>
+  <data name="Ext_ReviewAsks" xml:space="preserve"><value>This extension will be able to:</value></data>
+  <data name="Ext_Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Ext_Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Ext_Cancel" xml:space="preserve"><value>Do not install</value></data>
+  <data name="Ext_Installed" xml:space="preserve"><value>“{0}” is installed.</value></data>
+  <data name="Ext_PermsChanged" xml:space="preserve"><value>This update changes the permissions. Review them before accepting.</value></data>
+  <data name="Ext_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Ext_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Ext_Access" xml:space="preserve"><value>Where it may act</value></data>
+  <data name="Ext_Access_Requested" xml:space="preserve"><value>On the sites it asked for</value></data>
+  <data name="Ext_Access_Selected" xml:space="preserve"><value>Only on these sites</value></data>
+  <data name="Ext_Access_OnClick" xml:space="preserve"><value>Only when I activate it</value></data>
+  <data name="Ext_Sites" xml:space="preserve"><value>Sites, separated by commas</value></data>
+  <data name="Ext_SitesSave" xml:space="preserve"><value>Save sites</value></data>
+  <data name="Ext_Developer" xml:space="preserve"><value>Development extension (no catalog signature)</value></data>
+  <data name="Ext_BuiltIn" xml:space="preserve"><value>Included in Ciron</value></data>
+  <data name="Ext_DevMode" xml:space="preserve"><value>Developer mode</value></data>
+  <data name="Ext_DevHelp" xml:space="preserve"><value>Allows loading extensions without the catalog signature. Use it only if you are creating an extension: nobody has reviewed it.</value></data>
+  <data name="Ext_DevWarning" xml:space="preserve"><value>Developer mode is on: there may be unreviewed extensions.</value></data>
+  <data name="Ext_Blocked" xml:space="preserve"><value>Extension connections Ciron blocked</value></data>
+  <data name="Ext_BlockedItem" xml:space="preserve"><value>{0} tried to connect to {1}</value></data>
+  <data name="Ext_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Ext_Details" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Ext_Activate" xml:space="preserve"><value>Activate on this page</value></data>
 </root>

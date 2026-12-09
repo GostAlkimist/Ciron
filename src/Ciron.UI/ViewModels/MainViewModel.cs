@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Ciron.Core;
 using Ciron.Core.Navigation;
 using Ciron.Core.Storage;
+using Ciron.Extensions.Management;
 using Ciron.Personalization;
 using Ciron.Shield;
 using Ciron.Shield.Network;
@@ -48,6 +49,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IQrScanner? _scanner;
     private readonly IExternalLinks? _externalLinks;
     private readonly PreferencesService? _preferences;
+    private readonly ExtensionManager? _extensionManager;
     private bool _started;
     private bool _startFailed;
     private bool _editingAddress;
@@ -64,8 +66,24 @@ public partial class MainViewModel : ViewModelBase
         IQrScanner? scanner = null,
         IExternalLinks? externalLinks = null,
         PreferencesService? preferences = null,
-        CironStorage? storage = null)
+        CironStorage? storage = null,
+        ExtensionServices? extensions = null)
     {
+        if (extensions is not null)
+        {
+            _extensionManager = extensions.Manager;
+            Extensions = new ExtensionsViewModel(extensions);
+            extensions.Manager.Changed += (_, _) => Dispatcher.UIThread.Post(() =>
+            {
+                Extensions.Refresh();
+                UpdateShieldText(); // Developer mode shows in the indicator (RF-EXT-10).
+            });
+            if (session is not null)
+            {
+                session.Erasing += (_, _) => extensions.Manager.RemoveAll(); // RF-FAV-03
+            }
+        }
+
         _preferences = preferences;
         if (storage is not null && session is not null)
         {
@@ -130,6 +148,35 @@ public partial class MainViewModel : ViewModelBase
         }
 
         UpdateShieldText();
+    }
+
+    /// <summary>Extensions screen (CU-04), or null where extensions are not available.</summary>
+    public ExtensionsViewModel? Extensions { get; }
+
+    public bool HasExtensions => Extensions is not null;
+
+    public string ExtensionsName => Strings.Menu_Extensions;
+
+    /// <summary>Permanent warning while developer mode is on (RF-EXT-10); empty otherwise.</summary>
+    public string DeveloperWarning => _extensionManager is { DeveloperMode: true } ? Strings.Ext_DevWarning : string.Empty;
+
+    public bool HasDeveloperWarning => DeveloperWarning.Length > 0;
+
+    [ObservableProperty]
+    public partial bool IsExtensionsOpen { get; set; }
+
+    partial void OnIsExtensionsOpenChanged(bool value) => OnPropertyChanged(nameof(IsPageVisible));
+
+    [RelayCommand]
+    private void ToggleExtensions()
+    {
+        var open = !IsExtensionsOpen;
+        CloseOverlays();
+        IsExtensionsOpen = open;
+        if (open)
+        {
+            Extensions?.Refresh();
+        }
     }
 
     /// <summary>Favorites (RF-FAV-01), or null where there is no encrypted store.</summary>
@@ -289,6 +336,7 @@ public partial class MainViewModel : ViewModelBase
             Settings?.RefreshTexts();
             Favorites?.RefreshTexts();
             History?.RefreshTexts();
+            Extensions?.RefreshTexts();
             ShieldPanel?.RefreshTexts();
             Network?.RefreshTexts();
             UpdateShieldText();
@@ -347,6 +395,7 @@ public partial class MainViewModel : ViewModelBase
         IsSettingsOpen = false;
         IsFavoritesOpen = false;
         IsHistoryOpen = false;
+        IsExtensionsOpen = false;
         IsEraseConfirmOpen = false;
         LinkCheck = null;
     }
@@ -546,7 +595,7 @@ public partial class MainViewModel : ViewModelBase
     public bool HasEngine => _session is not null && Surface is not null;
 
     /// <summary>The page is hidden while the tab list is open (a native view would cover it).</summary>
-    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen && !IsFavoritesOpen && !IsHistoryOpen;
+    public bool IsPageVisible => HasEngine && !IsTabListOpen && !IsNetworkOpen && !IsMenuOpen && !IsShieldPanelOpen && !IsLinkCheckOpen && !IsSettingsOpen && !IsFavoritesOpen && !IsHistoryOpen && !IsExtensionsOpen;
 
     public string NoEngineText => Strings.Desktop_NoEngine;
 
@@ -632,8 +681,9 @@ public partial class MainViewModel : ViewModelBase
             return true;
         }
 
-        if (IsSettingsOpen || IsFavoritesOpen || IsHistoryOpen)
+        if (IsSettingsOpen || IsFavoritesOpen || IsHistoryOpen || IsExtensionsOpen)
         {
+            IsExtensionsOpen = false;
             IsSettingsOpen = false;
             IsFavoritesOpen = false;
             IsHistoryOpen = false;
@@ -921,6 +971,13 @@ public partial class MainViewModel : ViewModelBase
             ShieldStatus.Blocked => string.Format(CultureInfo.CurrentCulture, Strings.Shield_Blocked, shield.BlockReason),
             _ => Strings.Shield_Inactive,
         };
+        if (HasDeveloperWarning)
+        {
+            ShieldText = $"{ShieldText} · {DeveloperWarning}"; // RF-EXT-10: permanent while it is on.
+        }
+
         ShieldIndicatorName = string.Format(CultureInfo.CurrentCulture, Strings.Shield_Indicator_Name, ShieldText);
+        OnPropertyChanged(nameof(DeveloperWarning));
+        OnPropertyChanged(nameof(HasDeveloperWarning));
     }
 }

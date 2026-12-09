@@ -1,5 +1,7 @@
 using Android.App;
 using Android.Content.PM;
+using Android.OS;
+using Android.Views;
 using Avalonia.Android;
 using Ciron.Core;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +16,17 @@ namespace Ciron.Android;
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public class MainActivity : AvaloniaMainActivity
 {
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+
+        // Privacy screen: FLAG_SECURE hides the browsing content when Ciron is not in the
+        // foreground (the app-switcher/Recents preview is blanked) and blocks screenshots and
+        // screen recording. Consistent with Ciron's always-private design; no page is exposed
+        // when the user leaves the app.
+        Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+    }
+
     protected override void OnDestroy()
     {
         // Closing Ciron (not a rotation): delete every tab container now (RF-PES-03). If Android

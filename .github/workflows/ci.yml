@@ -169,7 +169,7 @@ jobs:
       # "release" de prueba (prerelease) con un nombre de archivo estable: ciron.apk. El enlace fijo
       # es https://github.com/<owner>/<repo>/releases/download/android-beta/ciron.apk
       - name: Publicar APK beta como descarga directa (.apk)
-        if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/android-anr-fix-1796832968' }}
+        if: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'claude/android-anr-fix-1796832968' || github.ref_name == 'claude/android-anr-fix-1796832968' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

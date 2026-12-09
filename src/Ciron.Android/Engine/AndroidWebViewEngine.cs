@@ -84,8 +84,16 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         var cookiesCleared = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            CookieManager.Instance?.RemoveAllCookies(new BoolCallback(_ => cookiesCleared.TrySetResult()));
-            CookieManager.Instance?.Flush();
+            if (CookieManager.Instance is { } cookies)
+            {
+                cookies.RemoveAllCookies(new BoolCallback(_ => cookiesCleared.TrySetResult()));
+                cookies.Flush();
+            }
+            else
+            {
+                cookiesCleared.TrySetResult();
+            }
+
             WebStorage.Instance?.DeleteAllData();
             _webView?.ClearCache(true);
             _webView?.ClearHistory();
@@ -101,6 +109,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
 
         // The WebView lives in a throw-away container: Avalonia disposes the container when it
         // destroys the handle, while the WebView (and its page) survives re-attachment.
+        (webView.Parent as ViewGroup)?.RemoveView(webView); // A second Attach can arrive before Detach.
         _container = new FrameLayout(context);
         _container.AddView(webView, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
         _ready.TrySetResult();
@@ -109,12 +118,22 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
 
     public void Detach(IPlatformHandle handle)
     {
-        if (_webView?.Parent is ViewGroup parent)
+        // Only the container that is being destroyed releases the WebView (a late Detach must not
+        // pull it out of a newer container).
+        if (handle is not AndroidViewControlHandle { View: ViewGroup container })
         {
-            parent.RemoveView(_webView);
+            return;
         }
 
-        _container = null;
+        if (_webView?.Parent is ViewGroup parent && JNIEnv.IsSameObject(parent.Handle, container.Handle))
+        {
+            container.RemoveView(_webView);
+        }
+
+        if (_container is not null && JNIEnv.IsSameObject(_container.Handle, container.Handle))
+        {
+            _container = null;
+        }
     }
 
     private AWebView CreateWebView(Context context)
@@ -134,6 +153,15 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
         }
 
         CookieManager.Instance?.SetAcceptThirdPartyCookies(webView, false); // RF-ESC-13
+
+        // RF-ESC-11: never send the app package in X-Requested-With.
+        if (WebViewFeature.IsFeatureSupported(WebViewFeature.RequestedWithHeaderAllowList))
+        {
+            WebSettingsCompat.SetRequestedWithHeaderOriginAllowList(settings, new List<string>());
+        }
+
+        // Page fields are not handed to the system autofill service (RES-03).
+        webView.ImportantForAutofill = ImportantForAutofill.NoExcludeDescendants;
 
         _assetLoader = new WebViewAssetLoader.Builder()
             .AddPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(context))!
@@ -182,7 +210,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
 
         // Bundled test pages never touch the network.
         return url.StartsWith(AppAssetsOrigin + "/", StringComparison.Ordinal)
-            ? _assetLoader?.ShouldInterceptRequest(request.Url!)
+            ? _assetLoader?.ShouldInterceptRequest(request.Url!) ?? Blocked()
             : null;
     }
 
@@ -197,8 +225,8 @@ public sealed class AndroidWebViewEngine : IBrowserEngine, IBrowserSurface
 
     private void OnConsole(string message)
     {
-        // Only Ciron's own fixed markers reach logcat; page messages never do (no page data in logs).
-        if (message.StartsWith("ciron-", StringComparison.Ordinal) && message.Length <= 64)
+        // Only Ciron's own fixed marker reaches logcat; page messages never do (no page data in logs).
+        if (message == DiagnosticScripts.ProbeMarker)
         {
             Log.Info(LogTag, message);
         }

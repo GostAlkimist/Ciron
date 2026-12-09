@@ -17,4 +17,5 @@
   <data name="Nav_Loaded" xml:space="preserve"><value>Página cargada</value></data>
   <data name="Nav_Failed" xml:space="preserve"><value>No se pudo cargar la página: {0}</value></data>
   <data name="Desktop_NoEngine" xml:space="preserve"><value>El motor web de escritorio llega en la Fase 2. Esta versión de prueba navega solo en Android.</value></data>
+  <data name="Start_Failed" xml:space="preserve"><value>Ciron no pudo iniciar la conexión protegida. No se navega.</value></data>
 </root>

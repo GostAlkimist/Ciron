@@ -1,10 +1,11 @@
 # Decisiones de cierre de la Fase 0
 
-Estado: **BORRADOR, pendiente de aprobación del responsable** · Fecha: 2026-12-09 ·
+Estado: **Aprobado por el responsable el 2026-12-08** (plan B y Arti como proceso) · Fecha: 2026-12-09 ·
 Fuentes: `P0.2-informe.md`, `P0.3-informe.md`, `P0.4-informe.md`, `revision-privacidad.md`
 
-> Varias mediciones dependen de pruebas en teléfono que aún no se han hecho (marcadas
-> **Pendiente**). Las decisiones que dependen de ellas están escritas como condicionales.
+> El responsable probó el APK en su teléfono y confirmó que funciona (Escudo activo con Tor,
+> check.torproject.org, script de inicio y página de huella). No se registraron las cifras de
+> tiempo y memoria: siguen marcadas **Pendiente** y se miden en P1.3.
 
 ## 1. Control web y Arti
 
@@ -13,7 +14,7 @@ Fuentes: `P0.2-informe.md`, `P0.3-informe.md`, `P0.4-informe.md`, `revision-priv
 | Control web en Android (SUP-01) | **Plan B**: motor propio `AndroidWebViewEngine` sobre `android.webkit.WebView` + AndroidX WebKit, detrás de `IBrowserEngine`. | El paquete NuGet de NativeWebView no incluye el motor Android, y su backend Android no inyecta scripts al inicio del documento, no aplica proxy ni intercepta peticiones (P0.2 §1). |
 | Control web en Debian y Windows | NativeWebView sigue como candidato; se reevalúa al inicio de la Fase 2. | Ahí sí implementa scripts al inicio del documento y proxy por instancia. |
 | Arti: proceso o FFI (CA-07) | **Proceso** (`arti proxy` con SOCKS5 en 127.0.0.1). | Es la vía que recomienda el proyecto Arti para otros lenguajes; aísla un posible `exit(1)` de Arti (P0.3 §1). |
-| Nivel Máximo: Fase 1 o 1.5 (SUP-02) | **Fase 1 si** el teléfono de referencia confirma check.torproject.org y mediana ≤ 15 s (el tamaño ya cumple: ≈ 25 MB por arquitectura). Si no, Fase 1.5 (contingencia de SUP-02). | Mediciones **pendientes** (P0.3 §4). |
+| Nivel Máximo: Fase 1 o 1.5 (SUP-02) | **Fase 1.** Tor funciona en el teléfono del responsable y el tamaño cumple (≈ 25 MB por arquitectura). Queda medir la mediana (≤ 15 s) y pasar PV-02 y PV-03 en teléfono durante P1.3; si no se cumplen, pasa a la 1.5. Si no, Fase 1.5 (contingencia de SUP-02). | Mediciones **pendientes** (P0.3 §4). |
 
 ## 2. Perfil uniforme de Android (CA-06)
 
@@ -25,7 +26,7 @@ Valores propuestos (`src/Ciron.Shield/Fingerprint/profiles/android-v1.json`):
 - 4 núcleos, 4 GB, zona horaria UTC, idioma `es`.
 - WebGL: `WebKit` / `WebKit WebGL`, sin modelo de GPU.
 
-Dos puntos que necesitan tu decisión:
+Dos puntos abiertos; mientras no se decida otra cosa se aplica la recomendación:
 
 1. **Marca en Client Hints** (`brands`): mostrar "Google Chrome" (se confunde con Chrome, que es la
    multitud más grande) o solo "Chromium" (más honesto, multitud menor). Recomendación: Chrome.
@@ -67,6 +68,15 @@ Dos puntos que necesitan tu decisión:
 | Contenedores por pestaña (RF-PES-02): `CookieManager` es global | Pestañas no aisladas | Evaluar en P1.1 la API de perfiles múltiples de AndroidX WebKit (`MULTI_PROFILE`); si no basta, proponer alternativas antes de implementar. |
 | `ShouldInterceptRequest` no permite cambiar encabezados de peticiones de red | RF-ESC-12 (Referer) más difícil | Evaluar en P1.3 políticas de Referer por `<meta>` inyectado y ajustes de WebView. |
 
+| WebRTC solo se elimina desde JavaScript; el WebView no tiene un interruptor a nivel de motor | Un marco sin parche podría revelar la IP real por UDP (RF-ESC-06) | El script parchea cada marco al insertarlo (`check-frames.mjs`); PV-03 en teléfono es obligatoria antes de publicar. |
+| Zona horaria e idioma solo se fijan en JavaScript | `Temporal`, el constructor de `Date`, `Intl.NumberFormat` y los *workers* aún muestran valores reales | P1.3: fijar zona e idioma a nivel de la app y envolver lo que falte. |
+| El ruido de canvas es el mismo en todos los sitios durante una sesión | Sirve para enlazar visitas dentro de la sesión | Decidir en P1.3 si la semilla se deriva también del sitio (hoy la skill ciron-escudo pide una por sesión). |
+| Todos los sitios comparten el mismo circuito de Tor (Chromium no envía credenciales SOCKS) | Un nodo de salida ve todos los sitios de la sesión | Evaluar la función `rpc` de Arti para "Nueva identidad" (RF-ESC-07). |
+| El puerto SOCKS se elige antes de que Arti lo abra | Otra app local podría ocuparlo | P1.3: comprobar que quien escucha es Arti. |
+| Datos del WebView (cookies, caché) sin cifrar en disco | Choca con la regla 7 | Ya se borran al iniciar cada sesión; P1.1 define los contenedores y el borrado al cerrar. |
+
 ## Aprobación
 
-- [ ] Aprobado por el responsable (fecha y comentarios).
+- [x] Aprobado por el responsable el 2026-12-08: confirmó las pruebas en su teléfono y pidió continuar
+  con el proyecto. Los dos puntos abiertos de la sección 2 y la excepción de cifrado de la sección 4
+  siguen la recomendación hasta que el responsable diga otra cosa.

@@ -47,3 +47,21 @@ Fecha: 2026-12-09 · Skill: ciron-revision-privacidad · Alcance: diff de la PR 
 2. Log de Arti en `warn` en versiones de publicación.
 3. Antes de publicar la Fase 1: cubrir los *workers* con el perfil uniforme (hallazgo 1 de P0.4),
    porque hoy revelan el User-Agent y la zona horaria reales.
+
+## Segunda revisión (2026-12-08)
+
+Una revisión posterior del diff encontró puntos que la primera pasó por alto. Corregidos en esta PR:
+
+- Las cookies, la caché y el almacenamiento web del WebView persistían entre sesiones: ahora se
+  borran al iniciar cada sesión, antes de la primera navegación (PV-09).
+- `X-Requested-With` vacío (RF-ESC-11) y autocompletado del sistema desactivado.
+- Marcos creados con `appendChild`, `innerHTML`, por el analizador HTML o con `sandbox` ya no
+  exponen WebRTC ni valores reales (`tests/leak-pages/check-frames.mjs`).
+- `Intl.DateTimeFormat.prototype.constructor` ya no revela la zona real; se elimina
+  `navigator.connection`; el marcador interno del script ya no es visible para las páginas.
+- Si el WebView no admite scripts al inicio del documento, el motivo del bloqueo se muestra en
+  lugar de dejar el indicador girando.
+- Arti: un reintento ya no deja procesos viejos ni silencia la caída del proceso nuevo.
+
+Quedan para P1.3 (registrados como riesgos en `decision-fase0.md`): zona horaria e idioma a nivel
+de app, *workers*, semilla de ruido por sitio, circuito compartido y puerto SOCKS.

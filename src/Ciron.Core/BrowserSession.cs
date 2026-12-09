@@ -44,7 +44,17 @@ public sealed class BrowserSession
     /// </summary>
     public async Task<bool> StartAsync(Uri home, CancellationToken cancellationToken = default)
     {
-        _engine.AddDocumentStartScript(DiagnosticScripts.DocumentStartProbe);
+        try
+        {
+            _engine.AddDocumentStartScript(DiagnosticScripts.DocumentStartProbe);
+        }
+        catch (NotSupportedException)
+        {
+            // The engine cannot inject at document start: the Shield is already unable to become
+            // Active (no uniform profile), so it reports the reason itself. Never navigate.
+            await Shield.StartAsync(cancellationToken);
+            return false;
+        }
 
         if (!await Shield.StartAsync(cancellationToken))
         {
@@ -52,6 +62,9 @@ public sealed class BrowserSession
         }
 
         await _engine.InitializeAsync(cancellationToken);
+
+        // Nothing of a previous session survives, even after a forced close (PV-09, RF-PES-02).
+        await _engine.ClearAllDataAsync(cancellationToken);
         return await NavigateAsync(home, cancellationToken);
     }
 

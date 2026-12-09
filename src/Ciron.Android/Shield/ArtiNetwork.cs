@@ -29,7 +29,6 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
     private readonly string _nativeLibraryDir;
     private readonly string _dataDir;
     private Process? _process;
-    private bool _stopping;
 
     public ArtiNetwork(string nativeLibraryDir, string dataDir)
     {
@@ -59,6 +58,7 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         var port = GetFreeLoopbackPort();
         await ApplyProxyAsync(port, cancellationToken).ConfigureAwait(false);
 
+        Stop(); // A retry never leaves an older Arti behind.
         var bootstrapped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _process = StartArti(binary, port, bootstrapped);
 
@@ -72,6 +72,11 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         {
             Stop();
             throw new ShieldNetworkException("Tor no terminó de conectarse en 2 minutos. Revisa tu conexión a internet.");
+        }
+        catch
+        {
+            Stop();
+            throw;
         }
     }
 
@@ -115,7 +120,9 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
         {
             var reason = "Tor (Arti) se detuvo.";
             bootstrapped.TrySetException(new ShieldNetworkException(reason));
-            if (!_stopping)
+
+            // Only the current process reports a failure; one that Stop() replaced stays silent.
+            if (ReferenceEquals(_process, process))
             {
                 Failed?.Invoke(this, reason);
             }
@@ -197,12 +204,12 @@ public sealed class ArtiNetwork : IShieldNetwork, IDisposable
 
     private void Stop()
     {
-        _stopping = true;
+        var process = Interlocked.Exchange(ref _process, null);
         try
         {
-            if (_process is { HasExited: false })
+            if (process is { HasExited: false })
             {
-                _process.Kill();
+                process.Kill();
             }
         }
         catch (InvalidOperationException)

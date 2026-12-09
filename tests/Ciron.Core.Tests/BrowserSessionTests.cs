@@ -75,4 +75,33 @@ public class BrowserSessionTests
 
         Assert.Equal(1, received);
     }
+
+    [Fact]
+    public async Task StartAsync_ClearsPreviousSessionDataBeforeFirstNavigation()
+    {
+        var engine = new FakeBrowserEngine();
+        var network = new FakeShieldNetwork();
+        var session = new BrowserSession(engine, new ShieldController(network, engine));
+        network.CompleteStart();
+
+        await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+
+        Assert.Equal([0], engine.ClearCalls);
+        Assert.Single(engine.Navigations);
+    }
+
+    [Fact]
+    public async Task StartAsync_EngineWithoutDocumentStart_NeverNavigates()
+    {
+        var engine = new FakeBrowserEngine { SupportsDocumentStart = false };
+        var network = new FakeShieldNetwork();
+        var session = new BrowserSession(engine, new ShieldController(network, engine));
+        network.FailStart(new Shield.Network.ShieldNetworkException("sin perfil uniforme"));
+
+        var started = await session.StartAsync(new Uri("https://example.org/"), TestContext.Current.CancellationToken);
+
+        Assert.False(started);
+        Assert.Empty(engine.Navigations);
+        Assert.Equal(ShieldStatus.Blocked, session.Shield.Status);
+    }
 }

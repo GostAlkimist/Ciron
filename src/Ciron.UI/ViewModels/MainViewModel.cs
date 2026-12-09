@@ -24,6 +24,7 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly BrowserSession? _session;
     private bool _started;
+    private bool _startFailed;
 
     public MainViewModel()
         : this(null, null)
@@ -94,7 +95,17 @@ public partial class MainViewModel : ViewModelBase
 
         _started = true;
         var connecting = TickWhileConnectingAsync();
-        await _session.StartAsync(new Uri(HomeAddress));
+        try
+        {
+            await _session.StartAsync(new Uri(HomeAddress));
+        }
+        catch (Exception)
+        {
+            // Never leave the indicator spinning: an unexpected start-up error is shown as a failure.
+            _startFailed = true;
+            PageText = Strings.Start_Failed;
+        }
+
         await connecting;
     }
 
@@ -119,7 +130,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task TickWhileConnectingAsync()
     {
         var seconds = 0;
-        while (_session?.Shield.Status is ShieldStatus.Inactive or ShieldStatus.Connecting)
+        while (!_startFailed && _session?.Shield.Status is ShieldStatus.Inactive or ShieldStatus.Connecting)
         {
             UpdateShieldText(seconds);
             await Task.Delay(TimeSpan.FromSeconds(1));

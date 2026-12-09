@@ -11,7 +11,7 @@
   const SEED = /*__CIRON_SEED__*/0;
   if (!PROFILE) { return; }
 
-  const MARK = Symbol.for('ciron.uniform');
+  const patched = new WeakSet(); // Private: pages cannot test whether a window is patched.
   const nativeToString = Function.prototype.toString;
   const disguised = new WeakMap();
 
@@ -81,12 +81,13 @@
 
   // --- the patch, applied to a window and to every same-origin child window ---------------------
   function apply(win) {
-    if (!win || win[MARK]) { return; }
+    if (!win || patched.has(win)) { return; }
     try {
-      Object.defineProperty(win, MARK, { value: true });
+      if (!win.Navigator || !win.Function) { return; }
     } catch (e) {
-      return; // Cross-origin or frozen window: its own document-start script handles it.
+      return; // Cross-origin window: its own document-start script handles it.
     }
+    patched.add(win);
 
     patchToString(win);
     const nav = win.Navigator && win.Navigator.prototype;
@@ -155,6 +156,8 @@
 
     // Battery and sensors are blocked (RF-ESC-14).
     remove(nav, 'getBattery');
+    remove(nav, 'connection'); // Network type and speed (NetworkInformation).
+    remove(win, 'NetworkInformation');
     ['BatteryManager', 'Accelerometer', 'Gyroscope', 'Magnetometer', 'AbsoluteOrientationSensor',
       'RelativeOrientationSensor', 'LinearAccelerationSensor', 'GravitySensor', 'AmbientLightSensor',
       'Sensor', 'DeviceMotionEvent', 'DeviceOrientationEvent', 'DeviceMotionEventAcceleration',
@@ -185,6 +188,9 @@
       return new RealDTF(locales, opts);
     }
     DateTimeFormat.prototype = RealDTF.prototype;
+    try {
+      Object.defineProperty(RealDTF.prototype, 'constructor', { value: DateTimeFormat, configurable: true, writable: true });
+    } catch (e) { /* keep going */ }
     DateTimeFormat.supportedLocalesOf = RealDTF.supportedLocalesOf;
     Object.defineProperty(win.Intl, 'DateTimeFormat', { value: disguise(DateTimeFormat, 'DateTimeFormat'), configurable: true, writable: true });
 
@@ -239,10 +245,13 @@
     if (!ctxProto || !canvasProto) { return; }
     const getImageData = ctxProto.getImageData;
 
-    replaceMethod(ctxProto, 'getImageData', (original) => function getImageData() {
-      const image = original.apply(this, arguments);
-      noisePixels(image.data, 0x9E3779B1);
-      return image;
+    const offscreenProto = win.OffscreenCanvasRenderingContext2D && win.OffscreenCanvasRenderingContext2D.prototype;
+    [ctxProto, offscreenProto].forEach((proto) => {
+      replaceMethod(proto, 'getImageData', (original) => function getImageData() {
+        const image = original.apply(this, arguments);
+        noisePixels(image.data, 0x9E3779B1);
+        return image;
+      });
     });
 
     function noisyCopy(canvas) {
@@ -321,9 +330,76 @@
     }
   }
 
+  // Patches every same-origin frame under a node as soon as it is inserted, so that
+  // window[0], frames[n] or a sandboxed about:blank frame never expose a clean window.
+  function patchInserted(win, node) {
+    try {
+      if (!node || !node.nodeType) { return; }
+      const list = [];
+      if (node.nodeName === 'IFRAME' || node.nodeName === 'FRAME') { list.push(node); }
+      if (node.querySelectorAll) {
+        const found = node.querySelectorAll('iframe,frame');
+        for (let i = 0; i < found.length; i++) { list.push(found[i]); }
+      }
+      for (let i = 0; i < list.length; i++) {
+        try { apply(rawContentWindow.call(list[i])); } catch (e) { /* cross-origin */ }
+      }
+    } catch (e) { /* never break the page */ }
+  }
+
+  let rawContentWindow = null;
+
   function patchFrames(win) {
     const iframeProto = win.HTMLIFrameElement && win.HTMLIFrameElement.prototype;
     if (!iframeProto) { return; }
+    if (!rawContentWindow) {
+      rawContentWindow = Object.getOwnPropertyDescriptor(iframeProto, 'contentWindow').get;
+    }
+
+    const afterInsert = (original, pick) => function () {
+      const result = original.apply(this, arguments);
+      const target = pick ? pick(this, arguments) : this;
+      patchInserted(win, target && target.nodeType ? target : this);
+      return result;
+    };
+    const nodeProto = win.Node.prototype;
+    const elementProto = win.Element.prototype;
+    ['appendChild', 'insertBefore', 'replaceChild'].forEach((m) => {
+      replaceMethod(nodeProto, m, (original) => afterInsert(original, (self) => self));
+    });
+    ['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'insertAdjacentElement', 'insertAdjacentHTML', 'setHTMLUnsafe'].forEach((m) => {
+      replaceMethod(elementProto, m, (original) => afterInsert(original, (self) => self.parentNode || self));
+    });
+    ['innerHTML', 'outerHTML'].forEach((prop) => {
+      const d = Object.getOwnPropertyDescriptor(elementProto, prop);
+      if (!d || !d.set) { return; }
+      const setter = d.set;
+      Object.defineProperty(elementProto, prop, {
+        get: d.get,
+        set: disguise(function (value) {
+          const parent = this.parentNode;
+          setter.call(this, value);
+          patchInserted(win, prop === 'outerHTML' ? parent : this);
+        }, 'set ' + prop),
+        enumerable: d.enumerable,
+        configurable: true,
+      });
+    });
+    // Frames written by the HTML parser: the observer runs before the next page script does.
+    try {
+      new win.MutationObserver((records) => {
+        for (let i = 0; i < records.length; i++) {
+          const added = records[i].addedNodes;
+          for (let j = 0; j < added.length; j++) { patchInserted(win, added[j]); }
+        }
+      }).observe(win.document, { childList: true, subtree: true });
+    } catch (e) { /* no document yet */ }
+
+    const docProto = win.Document && win.Document.prototype;
+    ['write', 'writeln'].forEach((m) => {
+      replaceMethod(docProto, m, (original) => afterInsert(original, (self) => self.documentElement));
+    });
+
     ['contentWindow', 'contentDocument'].forEach((prop) => {
       const descriptor = Object.getOwnPropertyDescriptor(iframeProto, prop);
       if (!descriptor || !descriptor.get) { return; }

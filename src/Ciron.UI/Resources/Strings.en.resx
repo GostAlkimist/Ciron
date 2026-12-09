@@ -17,4 +17,5 @@
   <data name="Nav_Loaded" xml:space="preserve"><value>Page loaded</value></data>
   <data name="Nav_Failed" xml:space="preserve"><value>The page could not load: {0}</value></data>
   <data name="Desktop_NoEngine" xml:space="preserve"><value>The desktop web engine arrives in Fase 2. This test build only browses on Android.</value></data>
+  <data name="Start_Failed" xml:space="preserve"><value>Ciron could not start the protected connection. Browsing is stopped.</value></data>
 </root>

@@ -27,11 +27,28 @@ internal sealed class FakeBrowserEngine : IBrowserEngine
         return Task.CompletedTask;
     }
 
-    public void AddDocumentStartScript(string script) => Scripts.Add(script);
+    public void AddDocumentStartScript(string script)
+    {
+        if (!SupportsDocumentStart)
+        {
+            throw new NotSupportedException();
+        }
+
+        Scripts.Add(script);
+    }
 
     public void SetUserAgent(string userAgent) => UserAgent = userAgent;
 
-    public Task ClearAllDataAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    /// <summary>Number of navigations that had happened when data was cleared, per call.</summary>
+    public List<int> ClearCalls { get; } = [];
+
+    public bool SupportsDocumentStart { get; set; } = true;
+
+    public Task ClearAllDataAsync(CancellationToken cancellationToken = default)
+    {
+        ClearCalls.Add(Navigations.Count);
+        return Task.CompletedTask;
+    }
 
     /// <summary>Simulates a request leaving the engine; returns true when it was blocked.</summary>
     public bool FireRequest(string url = "https://example.org/")

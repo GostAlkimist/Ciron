@@ -12,7 +12,7 @@ RI-COM-03,pendiente,,
 RI-COM-04,pendiente,,
 RF-NAV-01,en curso,AddressBarInterpreterTests; BrowserSessionTests.NavigateAsync_*,P1.1
 RF-NAV-02,en curso,BrowserSessionTests.BackForwardStopReload_GoToActiveTabOnly; manual en teléfono (gesto adelante pendiente),P1.1
-RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps,P1.1
+RF-NAV-03,en curso,AddressBarInterpreterTests.Interpret_Address_IsUrlOverHttps; BrowserSessionTests.Http*,P1.1
 RF-NAV-04,en curso,ErrorPageTests; BrowserSessionTests.FailedNavigation_ShowsCironErrorPage; manual: badssl en teléfono,P1.1
 RF-NAV-05,pendiente,,
 RF-NAV-06,pendiente,,

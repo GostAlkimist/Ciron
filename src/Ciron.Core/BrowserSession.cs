@@ -60,6 +60,7 @@ public sealed class BrowserSession
 
         var tab = Tabs.Open();
         tab.Engine.NavigationCompleted += (_, e) => OnNavigationCompleted(tab, e);
+        tab.Engine.RequestStarting += (_, e) => OnRequestStarting(tab, e);
         if (uri is not null)
         {
             await NavigateAsync(tab, uri, cancellationToken);
@@ -117,6 +118,26 @@ public sealed class BrowserSession
         await tab.Engine.InitializeAsync(cancellationToken);
         await tab.Engine.NavigateAsync(uri, cancellationToken);
         return true;
+    }
+
+    /// <summary>
+    /// HTTPS only (RF-NAV-03): no request leaves in clear text, whoever started it (a link, a
+    /// redirect or a resource of the page). A page asked over http is asked again over https; if the
+    /// site has no https, Ciron's error page is shown. May run on an engine thread.
+    /// </summary>
+    private void OnRequestStarting(BrowserTab tab, RequestStartingEventArgs e)
+    {
+        if (e.Uri.Scheme != Uri.UriSchemeHttp)
+        {
+            return;
+        }
+
+        var wasAlreadyBlocked = e.Block;
+        e.Block = true;
+        if (e.IsMainFrame && !wasAlreadyBlocked && Shield.Status == ShieldStatus.Active)
+        {
+            _ = tab.Engine.NavigateAsync(AddressBarInterpreter.UpgradeToHttps(e.Uri));
+        }
     }
 
     private void OnNavigationCompleted(BrowserTab tab, NavigationCompletedEventArgs e)

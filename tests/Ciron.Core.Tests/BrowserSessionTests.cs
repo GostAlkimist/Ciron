@@ -136,6 +136,38 @@ public class BrowserSessionTests
         Assert.Equal([new Uri("https://dos.example/")], _factory.Created[2].Navigations);
     }
 
+    [Fact]
+    public async Task HttpPageRequest_IsBlockedAndAskedAgainOverHttps()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        var blocked = engine.FireRequest("http://viejo.example/pagina?x=1");
+
+        Assert.True(blocked);
+        Assert.Equal(new Uri("https://viejo.example/pagina?x=1"), engine.Navigations[^1]);
+    }
+
+    [Fact]
+    public async Task HttpResourceRequest_IsBlockedWithoutNavigating()
+    {
+        await StartActiveAsync();
+        var engine = _factory.Created[0];
+
+        var blocked = engine.FireRequest("http://cdn.example/a.js", isMainFrame: false);
+
+        Assert.True(blocked);
+        Assert.Single(engine.Navigations);
+    }
+
+    [Fact]
+    public async Task HttpsRequest_IsNotBlocked()
+    {
+        await StartActiveAsync();
+
+        Assert.False(_factory.Created[0].FireRequest("https://seguro.example/"));
+    }
+
     [Theory]
     [InlineData(NavigationFailure.Network)]
     [InlineData(NavigationFailure.Certificate)]

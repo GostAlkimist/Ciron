@@ -32,6 +32,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
     private WebViewAssetLoader? _assetLoader;
     private string? _userAgent;
     private Uri? _localPageFor;
+    private bool _localPageStarting;
     private bool _disposed;
 
     public AndroidWebViewEngine(string profileName)
@@ -69,6 +70,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             _localPageFor = null;
+            _localPageStarting = false;
             _webView?.LoadUrl(uri.AbsoluteUri);
         });
     }
@@ -108,6 +110,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
     public Task ShowLocalPageAsync(string html, Uri failedUri) => OnUiAsync(w =>
     {
         _localPageFor = failedUri;
+        _localPageStarting = true;
         CurrentUri = failedUri;
 
         // historyUrl keeps the failed address in the session history; the data page itself
@@ -349,6 +352,17 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         {
             _mainFrameFailed = false;
             base.OnPageStarted(view, url, favicon);
+
+            // Leaving an error page (back, forward): the tab shows a real page again.
+            if (owner._localPageStarting)
+            {
+                owner._localPageStarting = false;
+            }
+            else
+            {
+                owner._localPageFor = null;
+            }
+
             owner.UpdateState(view, loading: true, url: url);
         }
 
@@ -382,6 +396,7 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         public override void OnPageFinished(AWebView? view, string? url)
         {
             base.OnPageFinished(view, url);
+            owner._localPageStarting = false;
             owner.UpdateState(view, loading: false, url: url);
             if (!_mainFrameFailed && owner._localPageFor is null)
             {

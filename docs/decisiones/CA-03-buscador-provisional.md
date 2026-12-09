@@ -23,7 +23,7 @@ RF-PER (P1.6); esta decisión solo fija el valor inicial.
 
 ## Notas de P1.1 relacionadas con el SRS
 
-- RF-NAV-03: toda dirección http escrita en la barra se abre como https. No hay vuelta automática
+- RF-NAV-03: toda dirección http (escrita, enlazada o por redirección) se pide por https y ningún recurso http sale en claro. No hay vuelta automática
   a http si el sitio no admite https: se muestra la página de error propia. Es la lectura estricta
   del nivel Máximo; un posible "permitir http en este sitio" corresponde a los niveles por sitio (P1.5).
 - RF-NAV-02: atrás funciona con botón y con el gesto del sistema; adelante, recargar y detener

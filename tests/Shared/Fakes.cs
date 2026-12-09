@@ -87,9 +87,9 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
     }
 
     /// <summary>Simulates a request leaving the engine; returns true when it was blocked.</summary>
-    public bool FireRequest(string url = "https://example.org/")
+    public bool FireRequest(string url = "https://example.org/", bool isMainFrame = true)
     {
-        var args = new RequestStartingEventArgs(new Uri(url), isMainFrame: true, method: "GET");
+        var args = new RequestStartingEventArgs(new Uri(url), isMainFrame, method: "GET");
         RequestStarting?.Invoke(this, args);
         return args.Block;
     }

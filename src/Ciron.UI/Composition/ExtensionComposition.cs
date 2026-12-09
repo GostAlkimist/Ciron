@@ -2,6 +2,7 @@ using Ciron.Core.Storage;
 using Ciron.Extensions.Management;
 using Ciron.Extensions.Network;
 using Ciron.Extensions.Packaging;
+using Ciron.Extensions.Runtime;
 using Ciron.UI.ViewModels;
 
 namespace Ciron.UI.Composition;
@@ -28,9 +29,12 @@ public static class ExtensionComposition
         IExtensionRepository repository = storage is null
             ? new InMemoryExtensionRepository()
             : new DatabaseExtensionRepository(storage.Database);
-        return new ExtensionServices(
-            new ExtensionManager(repository, CatalogKeys),
-            new ExtensionCatalog(Catalog, tunnelClient),
-            new ExtensionNetworkGate(tunnelClient));
+        IExtensionDataStore data = storage is null
+            ? new InMemoryExtensionDataStore()
+            : new DatabaseExtensionDataStore(storage.Database);
+        var manager = new ExtensionManager(repository, CatalogKeys);
+        var network = new ExtensionNetworkGate(tunnelClient);
+        var runtime = new ExtensionRuntime(manager, data, network);
+        return new ExtensionServices(manager, new ExtensionCatalog(Catalog, tunnelClient), network, runtime);
     }
 }

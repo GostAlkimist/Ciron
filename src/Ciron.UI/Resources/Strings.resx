@@ -235,4 +235,12 @@
   <data name="Ext_Version" xml:space="preserve"><value>Versión {0}</value></data>
   <data name="Ext_Details" xml:space="preserve"><value>Permisos</value></data>
   <data name="Ext_Activate" xml:space="preserve"><value>Activar en esta página</value></data>
+  <data name="Ext_ActivateHere" xml:space="preserve"><value>Activar «{0}» en esta página</value></data>
+  <data name="Ext_MenuItem" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Ext_OpenPopup" xml:space="preserve"><value>Abrir «{0}»</value></data>
+  <data name="Ext_Suspended_Time" xml:space="preserve"><value>Ciron detuvo la extensión «{0}» porque tardaba demasiado. Quedó desactivada.</value></data>
+  <data name="Ext_Suspended_Memory" xml:space="preserve"><value>Ciron detuvo la extensión «{0}» porque usaba demasiada memoria. Quedó desactivada.</value></data>
+  <data name="Ext_Suspended_Recursion" xml:space="preserve"><value>Ciron detuvo la extensión «{0}» porque su código se llamaba a sí mismo sin fin. Quedó desactivada.</value></data>
+  <data name="Ext_Actions" xml:space="preserve"><value>Extensiones en esta página</value></data>
+  <data name="Ext_Samples" xml:space="preserve"><value>Extensiones de ejemplo (sin firma, solo para probar)</value></data>
 </root>

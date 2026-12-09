@@ -9,6 +9,7 @@ using Ciron.Engine;
 using AWebView = Android.Webkit.WebView;
 using ConsoleMessageEventArgs = Ciron.Engine.ConsoleMessageEventArgs;
 using NavigationCompletedEventArgs = Ciron.Engine.NavigationCompletedEventArgs;
+using EngineWebMessage = Ciron.Engine.WebMessage;
 using RequestStartingEventArgs = Ciron.Engine.RequestStartingEventArgs;
 
 namespace Ciron.Android.Engine;
@@ -26,6 +27,11 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     private readonly string _profileName;
     private readonly List<string> _scripts = [];
+    private readonly List<IScriptHandler> _extensionHandlers = [];
+    private IReadOnlyList<string> _extensionScripts = [];
+    private string? _messageObject;
+    private Func<EngineWebMessage, Task<string?>>? _messageHandler;
+    private bool _messageListenerAdded;
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private AWebView? _webView;
     private IProfile? _profile;
@@ -162,6 +168,80 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         if (_webView is not null)
         {
             ApplyDocumentStartScript(_webView, script);
+            ApplyExtensionScripts(_webView); // Keeps extension scripts last.
+        }
+    }
+
+    public void SetExtensionScripts(IReadOnlyList<string> scripts)
+    {
+        ArgumentNullException.ThrowIfNull(scripts);
+        _extensionScripts = [.. scripts];
+        _ = OnUiAsync(ApplyExtensionScripts); // Before the view exists they are applied when it is created.
+    }
+
+    public void SetWebMessageHandler(string objectName, Func<EngineWebMessage, Task<string?>>? handler)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(objectName);
+        _messageObject = objectName;
+        _messageHandler = handler;
+        _ = OnUiAsync(ApplyMessageListener);
+    }
+
+    // RF-EXT-05: extension scripts are registered after the uniform profile script and therefore
+    // run after it. Replacing the set removes the previous handlers first.
+    private void ApplyExtensionScripts(AWebView webView)
+    {
+        foreach (var handler in _extensionHandlers)
+        {
+            handler.Remove();
+        }
+
+        _extensionHandlers.Clear();
+        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript))
+        {
+            return; // Without document-start scripts the engine refuses to load pages at all.
+        }
+
+        foreach (var script in _extensionScripts)
+        {
+            if (WebViewCompat.AddDocumentStartJavaScript(webView, script, new List<string> { "*" }) is { } handler)
+            {
+                _extensionHandlers.Add(handler);
+            }
+        }
+    }
+
+    private void ApplyMessageListener(AWebView webView)
+    {
+        if (_messageListenerAdded || _messageObject is not { } name || !WebViewFeature.IsFeatureSupported(WebViewFeature.WebMessageListener))
+        {
+            return;
+        }
+
+        // The object exists in every page (the same for everyone); the extension runtime script
+        // removes it from the page before any site script runs.
+        WebViewCompat.AddWebMessageListener(webView, name, new List<string> { "*" }, new MessageListener(this));
+        _messageListenerAdded = true;
+    }
+
+    private async void OnPageMessage(string? body, string? origin, bool isMainFrame, JavaScriptReplyProxy? reply)
+    {
+        try
+        {
+            if (_messageHandler is not { } handler)
+            {
+                return;
+            }
+
+            var answer = await handler(new EngineWebMessage(body, origin, isMainFrame));
+            if (answer is not null && reply is not null && !_disposed)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() => reply.PostMessage(answer));
+            }
+        }
+        catch (Exception e) when (e is InvalidOperationException or Java.Lang.Exception or OperationCanceledException)
+        {
+            // The page is gone or the handler failed: there is nobody to answer.
         }
     }
 
@@ -313,6 +393,9 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         {
             ApplyDocumentStartScript(webView, script);
         }
+
+        ApplyExtensionScripts(webView); // Always after the scripts above (RF-EXT-05).
+        ApplyMessageListener(webView);
 
         _webView = webView;
         _ready.TrySetResult();
@@ -603,6 +686,12 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
                 request.Deny();
             }
         }
+    }
+
+    private sealed class MessageListener(AndroidWebViewEngine engine) : Java.Lang.Object, WebViewCompat.IWebMessageListener
+    {
+        public void OnPostMessage(AWebView? view, WebMessageCompat? message, global::Android.Net.Uri? sourceOrigin, bool isMainFrame, JavaScriptReplyProxy? replyProxy)
+            => engine.OnPageMessage(message?.Data, sourceOrigin?.ToString(), isMainFrame, replyProxy);
     }
 
     private sealed class StringCallback(TaskCompletionSource<string?> done) : Java.Lang.Object, IValueCallback

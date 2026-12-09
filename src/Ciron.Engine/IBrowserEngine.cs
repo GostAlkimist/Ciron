@@ -26,7 +26,21 @@ public interface IBrowserEngine : IAsyncDisposable
     void AddDocumentStartScript(string script);
 
     /// <summary>Address of the current main-frame document, if any.</summary>
-    Uri? CurrentUri { get; }
+/// <summary>
+    /// Replaces the set of extension scripts that run at document start. They always run after
+    /// every script added with <see cref="AddDocumentStartScript"/> (the Shield's uniform profile
+    /// comes first: RF-EXT-05), in the order given.
+    /// </summary>
+    void SetExtensionScripts(IReadOnlyList<string> scripts);
+
+    /// <summary>
+    /// Exposes to pages an object named <paramref name="objectName"/> with <c>postMessage(text)</c>;
+    /// each message reaches <paramref name="handler"/> with the origin the engine itself observed,
+    /// and a non-null answer is posted back to that frame. One handler per engine; null removes it.
+    /// </summary>
+    void SetWebMessageHandler(string objectName, Func<WebMessage, Task<string?>>? handler);
+
+        Uri? CurrentUri { get; }
 
     /// <summary>Title of the current document, if any.</summary>
     string? Title { get; }

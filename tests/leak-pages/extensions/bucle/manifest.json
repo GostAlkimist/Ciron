@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Bucle (prueba)",
+  "version": "1.0.0",
+  "description": "Extensión de prueba cuyo fondo entra en un bucle sin fin. No se distribuye.",
+  "ciron": { "min_version": "0.1" },
+  "permissions": [],
+  "host_permissions": ["https://sitio.example/*"],
+  "background": { "service_worker": "fondo.js" },
+  "content_scripts": [
+    { "matches": ["https://sitio.example/bucle*"], "js": ["pedir.js"], "run_at": "document_end" }
+  ]
+}

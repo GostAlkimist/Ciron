@@ -142,6 +142,15 @@
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding HistoryName}" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
+                <!-- What extensions offer for this page: popups, menu entries, activation (RF-EXT-04, RF-EXT-07). -->
+                <ItemsControl ItemsSource="{Binding ExtensionActions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ExtensionActionViewModel">
+                            <Button Content="{Binding Text}" Command="{Binding RunCommand}" MinHeight="48" Margin="0,0,0,8"
+                                    HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <Button Content="{Binding ExtensionsName}" Command="{Binding ToggleExtensionsCommand}" IsVisible="{Binding HasExtensions}"
                         MinHeight="48" HorizontalAlignment="Stretch" />
                 <Button Content="{Binding ReaderName}" Command="{Binding ReaderCommand}" IsVisible="{Binding CanCheckLink}"
@@ -510,6 +519,13 @@
                             </StackPanel>
                         </Border>
 
+                        <ItemsControl ItemsSource="{Binding SuspendedItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <TextBlock Text="{Binding NoneText}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding Items}">
                             <ItemsControl.ItemTemplate>
@@ -566,6 +582,21 @@
 
                         <CheckBox IsChecked="{Binding DeveloperMode}" Content="{Binding DeveloperModeText}" MinHeight="48" />
                         <TextBlock Text="{Binding DeveloperHelp}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Text="{Binding SamplesTitle}" IsVisible="{Binding HasSamples}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding SampleItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CatalogItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="{Binding InstallText}" Command="{Binding InstallCommand}"
+                                                MinHeight="48" MinWidth="48" AutomationProperties.Name="{Binding InstallName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
                         <TextBlock Text="{Binding BlockedTitle}" IsVisible="{Binding HasBlocked}" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding BlockedItems}">

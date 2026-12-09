@@ -43,3 +43,9 @@ public sealed class ConsoleMessageEventArgs(string message) : EventArgs
 {
     public string Message { get; } = message;
 }
+
+/// <summary>A text message a page sent through the engine's message object.</summary>
+/// <param name="Body">The text.</param>
+/// <param name="SourceOrigin">Origin of the frame that sent it, as seen by the engine (not by the page).</param>
+/// <param name="IsMainFrame">Whether it came from the top frame.</param>
+public sealed record WebMessage(string? Body, string? SourceOrigin, bool IsMainFrame);

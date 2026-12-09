@@ -4,6 +4,7 @@ using Ciron.Extensions.Management;
 using Ciron.Extensions.Manifest;
 using Ciron.Extensions.Network;
 using Ciron.Extensions.Packaging;
+using Ciron.Extensions.Runtime;
 
 namespace Ciron.LeakTests;
 
@@ -126,6 +127,44 @@ public class PV14_16_ExtensionTests
         Assert.DoesNotContain(
             typeof(ExtensionManager).Assembly.GetReferencedAssemblies(),
             a => a.Name is "Ciron.Core" or "Ciron.Engine" or "Ciron.UI" or "Ciron.Personalization");
+    }
+
+    [Fact]
+    public async Task PV15_ABackgroundScriptFindsNoRealValuesAndNoWayToTheShield()
+    {
+        // The script looks for anything of the device or of Ciron's internals. The page side of
+        // PV-15 (content scripts) runs in tests/leak-pages/check-extensions.mjs.
+        const string Probe =
+            """
+            ciron.runtime.onMessage.addListener(function (m, s, respond) {
+              var globals = Object.getOwnPropertyNames(globalThis).filter(function (n) {
+                return /shield|escudo|socks|tunnel|^host|clr|system|process|require|import|navigator|screen|window|document/i.test(n);
+              });
+              respond({
+                globals: globals,
+                api: Object.keys(ciron).sort().join(','),
+                offset: new Date(2026, 6, 1).getTimezoneOffset(),
+                language: typeof navigator,
+                number: (1234.5).toLocaleString(),
+                evaluated: (function () { try { return eval('1'); } catch (e) { return 'blocked'; } })()
+              });
+            });
+            """;
+        var manager = new ExtensionManager(new InMemoryExtensionRepository(), new TrustedKeyStore([_catalog.Trusted]));
+        var installed = manager.Install(new CxtBuilder(Manifest("\"background\": { \"service_worker\": \"bg.js\" }")).File("bg.js", Probe).BuildSigned(_catalog));
+        Assert.NotNull(installed);
+        using var host = new BackgroundHost(installed, new ExtensionStorageArea(new InMemoryExtensionDataStore(), installed.Id), null);
+        Assert.True(host.Start());
+
+        var answer = await host.SendMessageAsync(new System.Text.Json.Nodes.JsonObject(), [], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(answer);
+        Assert.Empty(answer["globals"]!.AsArray());
+        Assert.Equal("contextMenus,declarativeNetRequest,runtime,storage", answer["api"]!.GetValue<string>());
+        Assert.Equal(0, answer["offset"]!.GetValue<int>()); // UTC, whatever the device's zone is.
+        Assert.Equal("undefined", answer["language"]!.GetValue<string>());
+        Assert.Equal("1,234.5", answer["number"]!.GetValue<string>()); // Neutral locale, whatever the device's language is.
+        Assert.Equal("blocked", answer["evaluated"]!.ToString());
     }
 
     [Fact]

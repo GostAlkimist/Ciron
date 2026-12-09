@@ -17,6 +17,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Avalonia's build package would send a usage record per build; Ciron builds send nothing (RES-03).
+  AVALONIA_TELEMETRY_OPTOUT: '1'
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
@@ -148,9 +150,9 @@ jobs:
 
   # Privacy battery that needs a real Chromium: PV-03 (WebRTC), PV-06 (uniform fingerprint) and frames.
   leak-pages:
-    name: Pruebas de fugas en Chromium (PV-03, PV-06)
+    name: Pruebas de fugas y extensiones en Chromium (PV-03, PV-06, PV-15)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -171,6 +173,18 @@ jobs:
           node tests/leak-pages/check-frames.mjs
           node tests/leak-pages/check-webrtc.mjs
           node tests/leak-pages/check-reader.mjs
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # RF-EXT-05..07, PV-15: the real extension runtime next to a real Chromium, with the five
+      # sample extensions and two hostile test extensions.
+      - name: Extensiones (aislamiento, API nivel 1, ejemplos)
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          dotnet build tools/Ciron.ExtensionHost -c Release
+          node tests/leak-pages/check-extensions.mjs
 
   windows:
     name: Escritorio Windows y pruebas

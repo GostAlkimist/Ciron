@@ -81,6 +81,7 @@ public partial class MainViewModel : ViewModelBase
             if (session is not null)
             {
                 session.Erasing += (_, _) => extensions.Manager.RemoveAll(); // RF-FAV-03
+                ConnectExtensionRuntime(extensions, session);
             }
         }
 
@@ -798,6 +799,10 @@ public partial class MainViewModel : ViewModelBase
         IsNetworkOpen = false;
         IsTabListOpen = false;
         IsMenuOpen = !IsMenuOpen;
+        if (IsMenuOpen)
+        {
+            _ = RefreshExtensionActionsAsync();
+        }
     }
 
     /// <summary>Shares the address of the page without tracking parameters (RF-NAV-06).</summary>

@@ -30,4 +30,8 @@
     <ProjectReference Include="..\Ciron.Extensions\Ciron.Extensions.csproj" />
     <ProjectReference Include="..\Ciron.Shield\Ciron.Shield.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Sample extensions (samples/extensions), offered in developer mode. See Composition/SampleExtensions.cs. -->
+    <EmbeddedResource Include="..\..\samples\extensions\**\*" LogicalName="ciron.samples/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
 </Project>

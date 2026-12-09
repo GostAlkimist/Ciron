@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Sin avisos de cookies",
+  "version": "1.0.0",
+  "description": "Bloquea los servicios de avisos de cookies más comunes y oculta los avisos que quedan.",
+  "ciron": { "min_version": "0.1", "all_urls_reason": "Los avisos de cookies aparecen en cualquier sitio." },
+  "permissions": ["declarativeNetRequest"],
+  "host_permissions": ["https://*/*"],
+  "declarative_net_request": {
+    "rule_resources": [ { "id": "avisos", "enabled": true, "path": "reglas.json" } ]
+  },
+  "content_scripts": [
+    { "matches": ["https://*/*"], "css": ["ocultar.css"], "js": ["ocultar.js"], "run_at": "document_end" }
+  ]
+}

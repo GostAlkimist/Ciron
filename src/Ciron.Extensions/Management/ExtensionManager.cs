@@ -93,6 +93,11 @@ public sealed class ExtensionManager
             return new InstallReview(package, false, package.Error, [], false, null, false);
         }
 
+        if (Runtime.ScriptValidator.Validate(package.Manifest, package.Files) is { } unloadable)
+        {
+            return new InstallReview(package, false, unloadable, [], false, null, false);
+        }
+
         var needsDeveloper = package.Status != PackageStatus.Trusted;
         var permissions = PermissionDescriptions.Describe(package.Manifest);
         var existing = Find(IdOf(package));

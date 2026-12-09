@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Developer tool: packs an extension folder into an unsigned .cxt and runs the extension
+       runtime over standard input/output so the page side can be tested in a desktop Chromium
+       (tests/leak-pages/check-extensions.mjs). Not shipped with Ciron. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ciron-ext</AssemblyName>
+    <RootNamespace>Ciron.ExtensionHost</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ciron.Extensions\Ciron.Extensions.csproj" />
+  </ItemGroup>
+</Project>

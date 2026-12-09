@@ -10,6 +10,7 @@ Dependencias nativas o externas cuya versión exacta se fija aquí (skill ciron-
 | Microsoft.Data.Sqlite.Core | 11.0.1 (NuGet) | https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core | MIT | Acceso a la base local. Sin llamadas de red |
 | SQLite3MC.PCLRaw.bundle | 2.7.1 (NuGet; SQLite 3.54.1) | https://utelle.github.io/SQLite3MultipleCiphers/ | MIT | Cifrado de la base local con el esquema SQLCipher (AES-256), RNF-SEG-01. Código nativo, sin llamadas de red; mantenido por el autor de SQLite3 Multiple Ciphers |
 | ZXing.Net | 0.16.11 (NuGet) | https://www.nuget.org/packages/ZXing.Net | Apache-2.0 | Lectura de códigos QR en el equipo (RF-QR-01). Código gestionado, sin llamadas de red; mantenido (publicación de 2025) |
+| Jint | 4.18.2 (NuGet) | https://www.nuget.org/packages/Jint | BSD-2-Clause | Intérprete de JavaScript para los scripts de fondo de las extensiones (RF-EXT-06). Código gestionado, sin llamadas de red; depende de Acornima 1.9.1 (BSD-3-Clause), el analizador de JavaScript; con publicaciones frecuentes |
 | Xamarin.AndroidX.WebKit | 1.15.0.2 | NuGet | Apache-2.0 | ProxyController, scripts al inicio del documento, WebViewAssetLoader |
 
 ## Arti: cómo se compila

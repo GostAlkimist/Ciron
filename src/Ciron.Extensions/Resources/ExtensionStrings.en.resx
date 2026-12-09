@@ -43,4 +43,6 @@
   <data name="Net_NotHttps" xml:space="preserve"><value>Extensions can only use secure connections (https).</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>The protected connection is not ready.</value></data>
   <data name="Net_Disabled" xml:space="preserve"><value>The extension is disabled.</value></data>
+  <data name="Pkg_BadScript" xml:space="preserve"><value>The file “{0}” of the extension has an error and cannot be loaded.</value></data>
+  <data name="Pkg_BadRules" xml:space="preserve"><value>The rules file “{0}” of the extension is not valid.</value></data>
 </root>

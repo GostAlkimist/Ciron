@@ -5,6 +5,7 @@ using Ciron.Core.Storage;
 using Ciron.Extensions.Management;
 using Ciron.Extensions.Network;
 using Ciron.Extensions.Packaging;
+using Ciron.Extensions.Runtime;
 using Ciron.Tests.Fakes;
 using Ciron.Shield;
 using Ciron.UI.Composition;
@@ -30,22 +31,27 @@ public class ExtensionsTests
         {
             Storage = new CironStorage(Path.Combine(_directory, "ciron.db"), new InMemoryKeyProvider());
             var network = new FakeShieldNetwork();
-            Session = new BrowserSession(new FakeEngineFactory(), new ShieldController(network), new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
+            Session = new BrowserSession(Factory, new ShieldController(network), new AddressBarInterpreter(SearchEngine.ProvisionalDefault));
             Storage.Attach(Session);
             Manager = new ExtensionManager(
                 new DatabaseExtensionRepository(Storage.Database),
                 trusted is null ? TrustedKeyStore.Empty : new TrustedKeyStore([trusted.Trusted]));
             Gate = new ExtensionNetworkGate(() => null);
-            var services = new ExtensionServices(Manager, new ExtensionCatalog(CatalogOptions.NotConfigured, () => null), Gate);
+            Runtime = new ExtensionRuntime(Manager, new DatabaseExtensionDataStore(Storage.Database), Gate, new BackgroundLimits { EventTime = TimeSpan.FromMilliseconds(300) });
+            var services = new ExtensionServices(Manager, new ExtensionCatalog(CatalogOptions.NotConfigured, () => null), Gate, Runtime);
             ViewModel = new MainViewModel(Session, surface: null, storage: Storage, extensions: services);
             network.CompleteStart();
-            Assert.True(Session.StartAsync(() => null).GetAwaiter().GetResult());
+            Assert.True(Session.StartAsync(() => HomePage.At(new Uri("https://www.example.org/articulo"))).GetAwaiter().GetResult());
             Window = new Window { Content = new MainView { DataContext = ViewModel }, Width = 400, Height = 800 };
             Window.Show();
             HeadlessUi.Pump();
         }
 
         public CironStorage Storage { get; }
+
+        public FakeEngineFactory Factory { get; } = new();
+
+        public ExtensionRuntime Runtime { get; }
 
         public BrowserSession Session { get; }
 
@@ -60,6 +66,7 @@ public class ExtensionsTests
         public void Dispose()
         {
             HeadlessUi.Pump(); // Refreshes posted by the manager must not outlive the store.
+            Runtime.Dispose();
             Window.Close();
             Storage.Dispose();
             try
@@ -211,5 +218,89 @@ public class ExtensionsTests
         vm.Refresh();
         Assert.True(vm.HasBlocked);
         Assert.Contains("otro.example.com", Assert.Single(vm.BlockedItems), StringComparison.Ordinal);
+    });
+    [Fact]
+    public void Samples_are_offered_only_in_developer_mode_and_install_through_the_same_review() => HeadlessUi.Run(() =>
+    {
+        using var world = new World();
+        var vm = world.ViewModel.Extensions!;
+        Assert.False(vm.HasSamples);
+
+        vm.DeveloperMode = true;
+        HeadlessUi.Pump();
+        Assert.Equal(5, vm.SampleItems.Count); // RF-EXT-07: the five level 1 samples.
+
+        vm.SampleItems.Single(s => s.Name == "Notas").InstallCommand.Execute(null);
+        Assert.True(vm.IsReviewing);
+        Assert.True(vm.CanConfirm);
+        Assert.NotEmpty(vm.ReviewPermissions);
+        Assert.Empty(world.Manager.Installed); // Nothing before the user accepts.
+
+        vm.ConfirmInstallCommand.Execute(null);
+        HeadlessUi.Pump();
+        Assert.Equal("Notas", Assert.Single(world.Manager.Installed).Manifest.Name);
+        Assert.Equal(4, vm.SampleItems.Count);
+        Assert.DoesNotContain(vm.SampleItems, s => s.Name == "Notas");
+    });
+
+    [Fact]
+    public void The_menu_offers_what_extensions_add_and_a_popup_opens_in_its_own_tab() => HeadlessUi.Run(() =>
+    {
+        using var world = new World();
+        var vm = world.ViewModel.Extensions!;
+        vm.DeveloperMode = true;
+        vm.SampleItems.Single(s => s.Name == "Notas").InstallCommand.Execute(null);
+        vm.ConfirmInstallCommand.Execute(null);
+        HeadlessUi.Pump();
+        var page = world.Factory.Created[0];
+        Assert.Equal(2, page.ExtensionScripts.Count); // Runtime and clean-up: Notas has no content scripts.
+        page.ScriptResult = "\"frase elegida\"";
+
+        world.ViewModel.ToggleMenuCommand.Execute(null);
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return world.ViewModel.ExtensionActions.Count == 3; }, TimeSpan.FromSeconds(5));
+        var texts = world.ViewModel.ExtensionActions.Select(a => a.Text).ToList();
+        Assert.Equal(3, texts.Count); // The popup and the two menu entries of Notas.
+        Assert.Contains(texts, t => t == string.Format(Strings.Ext_OpenPopup, "Notas"));
+
+        // A menu entry reaches the extension, which stores the note (encrypted database).
+        world.ViewModel.ExtensionActions.Single(a => a.Text.Contains("selección", StringComparison.Ordinal)).RunCommand.Execute(null);
+        var notas = Assert.Single(world.Manager.Installed);
+        var data = new DatabaseExtensionDataStore(world.Storage.Database);
+        SpinWait.SpinUntil(() => data.Load(notas.Id).ContainsKey("notas"), TimeSpan.FromSeconds(5));
+        Assert.Contains("frase elegida", data.Load(notas.Id)["notas"], StringComparison.Ordinal);
+        Assert.False(world.ViewModel.IsMenuOpen);
+
+        world.ViewModel.ToggleMenuCommand.Execute(null);
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return world.ViewModel.ExtensionActions.Count == 3; }, TimeSpan.FromSeconds(5));
+        world.ViewModel.ExtensionActions.First(a => a.Text == string.Format(Strings.Ext_OpenPopup, "Notas")).RunCommand.Execute(null);
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return world.Factory.Created.Count == 2 && world.Factory.Created[1].LocalPage is not null; }, TimeSpan.FromSeconds(5));
+
+        var popup = world.Factory.Created[1];
+        Assert.Contains("<h1>Notas</h1>", popup.LocalPage, StringComparison.Ordinal);
+        Assert.Contains("Content-Security-Policy", popup.LocalPage, StringComparison.Ordinal);
+        Assert.Empty(popup.Navigations);
+        Assert.Equal(3, popup.ExtensionScripts.Count); // Runtime, the popup's API, clean-up.
+        Assert.True(popup.FireRequest("https://www.example.org/x.js", isMainFrame: false)); // A popup loads nothing from the network.
+        Assert.False(page.FireRequest("https://www.example.org/x.js", isMainFrame: false));
+    });
+
+    [Fact]
+    public void A_suspended_extension_is_reported_and_listed() => HeadlessUi.Run(() =>
+    {
+        using var world = new World();
+        var vm = world.ViewModel.Extensions!;
+        vm.DeveloperMode = true;
+        const string Looping = """
+            {"manifest_version":3,"name":"Bucle","version":"1.0.0","ciron":{"min_version":"0.1"},"permissions":[],"background":{"service_worker":"bg.js"}}
+            """;
+        vm.Review(new CxtBuilder(Looping).File("bg.js", "for (;;) { }").BuildUnsigned());
+        vm.ConfirmInstallCommand.Execute(null);
+
+        SpinWait.SpinUntil(() => { HeadlessUi.Pump(); return vm.SuspendedItems.Count == 1; }, TimeSpan.FromSeconds(10));
+
+        Assert.Equal(string.Format(Strings.Ext_Suspended_Time, "Bucle"), Assert.Single(vm.SuspendedItems)); // RF-EXT-06
+        Assert.Equal(string.Format(Strings.Ext_Suspended_Time, "Bucle"), world.ViewModel.PageText);
+        Assert.False(Assert.Single(world.Manager.Installed).Enabled);
+        Assert.False(Assert.Single(vm.Items).Enabled);
     });
 }

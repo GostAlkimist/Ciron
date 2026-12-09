@@ -14,7 +14,8 @@
       "tests\\Ciron.Core.Tests\\Ciron.Core.Tests.csproj",
       "tests\\Ciron.Personalization.Tests\\Ciron.Personalization.Tests.csproj",
       "tests\\Ciron.UI.Tests\\Ciron.UI.Tests.csproj",
-      "tests\\Ciron.Extensions.Tests\\Ciron.Extensions.Tests.csproj"
+      "tests\\Ciron.Extensions.Tests\\Ciron.Extensions.Tests.csproj",
+      "tools\\Ciron.ExtensionHost\\Ciron.ExtensionHost.csproj"
     ]
   }
 }

@@ -63,11 +63,11 @@ RF-EXT-01,hecho (catálogo sin clave ni dirección: ver P1.11-informe),"CatalogT
 RF-EXT-02,hecho,"PV14_16_ExtensionTests.PV16_AnAlteredPackageIsRejected; PackageAndManagerTests.*",P1.11
 RF-EXT-03,hecho,"ExtensionsTests.A_signed_package_shows_its_permissions_first_and_installs_only_on_confirm; PackageAndManagerTests.*",P1.11
 RF-EXT-04,hecho,"ExtensionsTests.*; PackageAndManagerTests.*",P1.11
-RF-EXT-05,pendiente,,
-RF-EXT-06,pendiente,,
-RF-EXT-07,pendiente,,
+RF-EXT-05,hecho (aislamiento: ver docs/decisiones/P1.12-aislamiento-scripts.md),"tests/leak-pages/check-extensions.mjs (1. isolation); ExtensionRuntimeTests.Page_scripts_*; PageExtensionsSessionTests.*",P1.12
+RF-EXT-06,hecho,"BackgroundHostTests.An_endless_loop_in_a_listener_stops_and_suspends_the_extension; ExtensionRuntimeTests.A_looping_background_script_is_suspended_disabled_and_reported; check-extensions.mjs (8)",P1.12
+RF-EXT-07,hecho (falta la comprobación en el teléfono),"check-extensions.mjs (3 a 7: las cinco extensiones de ejemplo); ExtensionRuntimeTests.The_sample_extensions_install_and_start; ExtensionsTests.The_menu_offers_*",P1.12
 RF-EXT-08,hecho,"PV14_16_ExtensionTests.PV14_*",P1.11
-RF-EXT-09,parcial (cargador; el motor en P1.12),"PV14_16_ExtensionTests.PV15_*; ManifestTests.*",P1.11
+RF-EXT-09,hecho,"PV14_16_ExtensionTests.PV15_*; BackgroundHostTests.The_script_cannot_reach_the_host_or_real_values; check-extensions.mjs (1. isolation); ExtensionRuntimeTests.Rules_block_and_redirect_but_cannot_do_more_than_that",P1.11 y P1.12
 RF-EXT-10,hecho,"ExtensionsTests.Developer_mode_shows_a_permanent_warning_and_allows_unsigned_packages",P1.11
 RF-EXT-11,pendiente,,
 RF-EXT-12,pendiente,,

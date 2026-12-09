@@ -102,6 +102,25 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
         Scripts.Add(script);
     }
 
+    /// <summary>Extension scripts as last set; they run after <see cref="Scripts"/>.</summary>
+    public IReadOnlyList<string> ExtensionScripts { get; private set; } = [];
+
+    public void SetExtensionScripts(IReadOnlyList<string> scripts) => ExtensionScripts = [.. scripts];
+
+    public string? MessageObjectName { get; private set; }
+
+    public Func<WebMessage, Task<string?>>? MessageHandler { get; private set; }
+
+    public void SetWebMessageHandler(string objectName, Func<WebMessage, Task<string?>>? handler)
+    {
+        MessageObjectName = objectName;
+        MessageHandler = handler;
+    }
+
+    /// <summary>A page posts a message through the engine's object.</summary>
+    public Task<string?> PostFromPage(string body, string origin, bool isMainFrame = true)
+        => MessageHandler?.Invoke(new WebMessage(body, origin, isMainFrame)) ?? Task.FromResult<string?>(null);
+
     public void SetUserAgent(string userAgent) => UserAgent = userAgent;
 
     public ClientHints? ClientHints { get; private set; }

@@ -1,3 +1,4 @@
+using Ciron.Core.Extensions;
 using Ciron.Core.History;
 using Ciron.Core.Navigation;
 using Ciron.Core.Sites;
@@ -23,6 +24,8 @@ public sealed class BrowserSession
     private Func<HomePage?>? _homeProvider;
     private bool _pageDarkening;
     private int _dataSaverBlocked;
+    private IPageExtensions? _pageExtensions;
+    private readonly HashSet<Guid> _extensionTabs = [];
     private bool _oldDataDeleted;
 
     private readonly IShieldNetworkConfigurator? _network;
@@ -209,6 +212,111 @@ public sealed class BrowserSession
         _interpreter.SearchEngine = engine;
     }
 
+    /// <summary>
+    /// Connects the extension system (RF-EXT-05, RF-EXT-07). From here on every tab gets the
+    /// extension scripts after the uniform profile script, pages can message extensions, and
+    /// extension rules may block requests the Shield let through.
+    /// </summary>
+    public void AttachPageExtensions(IPageExtensions extensions)
+    {
+        ArgumentNullException.ThrowIfNull(extensions);
+        _pageExtensions = extensions;
+        extensions.Changed += (_, _) =>
+        {
+            foreach (var tab in Tabs.Snapshot())
+            {
+                ApplyExtensionScripts(tab);
+            }
+        };
+        Tabs.TabsChanged += (_, _) =>
+        {
+            var open = Tabs.Snapshot().Select(t => t.Id).ToHashSet();
+            List<Guid> closed;
+            lock (_extensionTabs)
+            {
+                closed = [.. _extensionTabs.Where(id => !open.Contains(id))];
+                _extensionTabs.ExceptWith(closed);
+            }
+
+            foreach (var id in closed)
+            {
+                extensions.OnTabClosed(id);
+            }
+        };
+        foreach (var tab in Tabs.Snapshot())
+        {
+            ConnectExtensions(tab);
+        }
+    }
+
+    /// <summary>
+    /// Opens a tab that shows a local page of Ciron (an extension popup). <paramref name="page"/>
+    /// receives the new tab and returns the HTML, or null to give up.
+    /// </summary>
+    public async Task<BrowserTab?> OpenLocalPageTabAsync(Func<BrowserTab, string?> page, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        var tab = await OpenTabAsync(null, cancellationToken);
+        if (tab is null)
+        {
+            return null;
+        }
+
+        if (page(tab) is not { } html)
+        {
+            await Tabs.CloseAsync(tab);
+            return null;
+        }
+
+        ApplyExtensionScripts(tab);
+        await tab.Engine.InitializeAsync(cancellationToken);
+        await tab.Engine.ShowLocalPageAsync(html, StartPage.Address);
+        return tab;
+    }
+
+    /// <summary>The text selected in the active page, or null (for extension menu entries).</summary>
+    public async Task<string?> GetSelectedTextAsync(CancellationToken cancellationToken = default)
+    {
+        if (Shield.Status != ShieldStatus.Active || Tabs.Active is not { } tab)
+        {
+            return null;
+        }
+
+        var json = await tab.Engine.EvaluateScriptAsync("String(window.getSelection ? window.getSelection() : '').slice(0, 20000)", cancellationToken);
+        try
+        {
+            return json is null ? null : System.Text.Json.JsonSerializer.Deserialize<string>(json) is { Length: > 0 } text ? text : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private void ConnectExtensions(BrowserTab tab)
+    {
+        if (_pageExtensions is not { } extensions)
+        {
+            return;
+        }
+
+        lock (_extensionTabs)
+        {
+            _extensionTabs.Add(tab.Id);
+        }
+
+        tab.Engine.SetWebMessageHandler(extensions.BridgeName, m => extensions.OnMessageAsync(tab.Id, m.Body, m.SourceOrigin, m.IsMainFrame));
+        ApplyExtensionScripts(tab);
+    }
+
+    private void ApplyExtensionScripts(BrowserTab tab)
+    {
+        if (_pageExtensions is { } extensions)
+        {
+            tab.Engine.SetExtensionScripts(extensions.DocumentStartScripts(tab.Id));
+        }
+    }
+
     /// <summary>Opens a new tab with the home page of the user's choice (RF-PER-03).</summary>
     public async Task<BrowserTab?> OpenHomeTabAsync(CancellationToken cancellationToken = default)
     {
@@ -350,6 +458,7 @@ public sealed class BrowserSession
         tab.Engine.NavigationCompleted += (_, e) => OnNavigationCompleted(tab, e);
         tab.Engine.RequestStarting += (_, e) => OnRequestStarting(tab, e);
         tab.Engine.PermissionRequested += (_, e) => e.Grant = Permissions.AreAllGranted(e.Origin, e.Permissions);
+        ConnectExtensions(tab);
         if (uri is not null)
         {
             await NavigateAsync(tab, uri, cancellationToken);
@@ -415,6 +524,7 @@ public sealed class BrowserSession
         }
 
         uri = TrackingParameterCleaner.Clean(uri); // RF-ESC-16
+        _pageExtensions?.OnUserNavigation(tab.Id);
         tab.PendingUri = uri;
         await tab.Engine.InitializeAsync(cancellationToken);
         await tab.Engine.NavigateAsync(uri, cancellationToken);
@@ -444,6 +554,22 @@ public sealed class BrowserSession
 
         if (e.Uri.Scheme != Uri.UriSchemeHttp)
         {
+            // Extension rules (RF-EXT-07) come after the Shield and can only add blocking.
+            if (!e.Block && _pageExtensions is { } extensions)
+            {
+                var verdict = extensions.CheckRequest(tab.Id, e.Uri, e.IsMainFrame, tab.Uri);
+                if (verdict.Block || verdict.RedirectTo is not null)
+                {
+                    e.Block = true;
+                    if (e.IsMainFrame && verdict.RedirectTo is { } target && target.Scheme == Uri.UriSchemeHttps)
+                    {
+                        _ = tab.Engine.NavigateAsync(TrackingParameterCleaner.Clean(target));
+                    }
+
+                    return;
+                }
+            }
+
             // RF-ESC-16: a link or redirect to a page with tracking parameters is loaded without them.
             if (e.IsMainFrame && !e.Block && e.Method == "GET" && TrackingParameterCleaner.NeedsCleaning(e.Uri))
             {

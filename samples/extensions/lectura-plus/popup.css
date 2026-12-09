@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; margin: 1rem; font-size: 1rem; }
+h1 { font-size: 1.25rem; }
+label { display: block; margin: 1rem 0; }
+input[type="range"], select { display: block; width: 100%; min-height: 48px; }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; vertical-align: middle; }

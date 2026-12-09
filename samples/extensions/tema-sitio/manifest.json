@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Tema de sitio",
+  "version": "1.0.0",
+  "description": "Cambia los colores de los sitios que elijas: sepia, oscuro o alto contraste.",
+  "ciron": { "min_version": "0.1", "all_urls_reason": "Aplica el tema en los sitios donde tú lo elijas." },
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*"],
+  "content_scripts": [
+    { "matches": ["https://*/*"], "js": ["tema.js"], "run_at": "document_start" }
+  ],
+  "action": { "default_title": "Tema de sitio", "default_popup": "popup.html" }
+}

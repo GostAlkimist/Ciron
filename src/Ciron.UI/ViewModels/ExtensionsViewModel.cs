@@ -3,6 +3,8 @@ using System.Globalization;
 using Ciron.Extensions.Management;
 using Ciron.Extensions.Network;
 using Ciron.Extensions.Permissions;
+using Ciron.Extensions.Runtime;
+using Ciron.UI.Composition;
 using Ciron.UI.Resources;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ciron.UI.ViewModels;
 
 /// <summary>The extension services the screen needs, bundled by the platform's composition.</summary>
-public sealed record ExtensionServices(ExtensionManager Manager, ExtensionCatalog Catalog, ExtensionNetworkGate Network);
+public sealed record ExtensionServices(ExtensionManager Manager, ExtensionCatalog Catalog, ExtensionNetworkGate Network, ExtensionRuntime? Runtime = null);
 
 /// <summary>One installed extension in the list, with its switches (RF-EXT-04).</summary>
 public sealed partial class ExtensionItemViewModel : ViewModelBase
@@ -129,6 +131,8 @@ public sealed class CatalogItemViewModel(CatalogEntry entry, Func<CatalogEntry, 
 public sealed partial class ExtensionsViewModel : ViewModelBase
 {
     private readonly ExtensionServices _services;
+    private static readonly Uri SampleUri = new("about:blank");
+    private readonly Lazy<IReadOnlyList<SampleExtension>> _samples = new(SampleExtensions.Load);
     private byte[]? _pendingPackage;
     private bool _loading;
 
@@ -169,6 +173,30 @@ public sealed partial class ExtensionsViewModel : ViewModelBase
 
     public ObservableCollection<string> BlockedItems { get; } = [];
 
+    /// <summary>Extensions Ciron stopped for exceeding a limit (RF-EXT-06).</summary>
+    public ObservableCollection<string> SuspendedItems { get; } = [];
+
+    public static string SuspensionText(ExtensionSuspension suspension)
+    {
+        ArgumentNullException.ThrowIfNull(suspension);
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            suspension.Reason switch
+            {
+                "memory" => Strings.Ext_Suspended_Memory,
+                "recursion" => Strings.Ext_Suspended_Recursion,
+                _ => Strings.Ext_Suspended_Time,
+            },
+            suspension.ExtensionName);
+    }
+
+    /// <summary>Samples shipped with Ciron; offered only while developer mode is on (they are unsigned).</summary>
+    public ObservableCollection<CatalogItemViewModel> SampleItems { get; } = [];
+
+    public string SamplesTitle => Strings.Ext_Samples;
+
+    public bool HasSamples => SampleItems.Count > 0;
+
     public bool IsEmpty => Items.Count == 0;
 
     public bool HasBlocked => BlockedItems.Count > 0;
@@ -207,6 +235,28 @@ public sealed partial class ExtensionsViewModel : ViewModelBase
         foreach (var extension in _services.Manager.Installed)
         {
             Items.Add(new ExtensionItemViewModel(_services.Manager, extension));
+        }
+
+        SuspendedItems.Clear();
+        foreach (var suspension in _services.Runtime?.Suspensions ?? [])
+        {
+            SuspendedItems.Add(SuspensionText(suspension));
+        }
+
+        SampleItems.Clear();
+        if (DeveloperMode)
+        {
+            var installed = _services.Manager.Installed.Select(e => e.Manifest.Name).ToHashSet(StringComparer.Ordinal);
+            foreach (var sample in _samples.Value.Where(s => !installed.Contains(s.Name)))
+            {
+                SampleItems.Add(new CatalogItemViewModel(
+                    new CatalogEntry(sample.Name, sample.Description, "1.0.0", SampleUri, string.Empty),
+                    _ =>
+                    {
+                        Review(sample.Package);
+                        return Task.CompletedTask;
+                    }));
+            }
         }
 
         BlockedItems.Clear();

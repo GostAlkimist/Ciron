@@ -121,6 +121,19 @@ public sealed class MatchPattern
             : other._subdomains && _host.EndsWith("." + other._host, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The same pattern as a regular expression source over a full address (for the page side,
+    /// where content scripts decide whether to run). Only literals, one kind of wildcard and anchors.
+    /// </summary>
+    public string ToRegexSource()
+    {
+        var host = _host is null
+            ? "[^/?#]+"
+            : (_subdomains ? "(?:[^/?#@:]+\\.)?" : string.Empty) + System.Text.RegularExpressions.Regex.Escape(_host);
+        var path = string.Join(".*", _path.Split('*').Select(System.Text.RegularExpressions.Regex.Escape));
+        return "^https://" + host + "(?::\\d+)?" + path + "(?:#.*)?$";
+    }
+
     public override string ToString() => Text;
 
     private static bool Glob(string pattern, string text)

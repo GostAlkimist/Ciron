@@ -13,12 +13,15 @@
             <StreamGeometry x:Key="IconStop">M6,6h12v12H6z</StreamGeometry>
             <StreamGeometry x:Key="IconMenu">M12,8a2,2 0 1 0 0,-4 2,2 0 0 0 0,4m0,2a2,2 0 1 0 0,4 2,2 0 0 0 0,-4m0,6a2,2 0 1 0 0,4 2,2 0 0 0 0,-4</StreamGeometry>
 
-            <!-- Shared shape tokens. Slightly sharper corners for the CIRON//OS neon look, while
-                 staying comfortable for touch. -->
-            <CornerRadius x:Key="CironControlRadius">6</CornerRadius>
-            <CornerRadius x:Key="CironBarRadius">10</CornerRadius>
-            <CornerRadius x:Key="CironPillRadius">13</CornerRadius>
+            <!-- Shared shape tokens. Sharp corners for the CIRON//OS HUD look, while staying
+                 comfortable for touch. -->
+            <CornerRadius x:Key="CironControlRadius">3</CornerRadius>
+            <CornerRadius x:Key="CironBarRadius">4</CornerRadius>
+            <CornerRadius x:Key="CironPillRadius">6</CornerRadius>
             <x:Double x:Key="CironTouch">48</x:Double>
+            <!-- Monospace UI type (CIRON//OS). On Android "monospace" maps to Roboto Mono; the
+                 named fonts are used where present (desktop). Legible for low vision. -->
+            <FontFamily x:Key="CironFont">JetBrains Mono, Consolas, Roboto Mono, monospace</FontFamily>
             <ResourceDictionary.ThemeDictionaries>
                 <!-- High contrast colours (RF-PER-04): 21:1 in both themes. -->
                 <ResourceDictionary x:Key="Light">
@@ -28,6 +31,8 @@
                     <SolidColorBrush x:Key="CironBarBackground" Color="#F6F4F6" />
                     <SolidColorBrush x:Key="CironBarBorder" Color="#E2DCE4" />
                     <SolidColorBrush x:Key="CironSurface" Color="#FBFAFB" />
+                    <SolidColorBrush x:Key="CironInputBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CironInputBorder" Color="#CBB8DA" />
                     <!-- Shield badge tints. Each state also has its own glyph and text (RI-UI-03),
                          so these colours only reinforce the state for sighted users. Contrast of
                          each foreground on its background is >= 4.5:1 (RNF-USA-03, WCAG AA). -->
@@ -41,11 +46,13 @@
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#FFFFFF" />
-                    <!-- CIRON//OS neon-on-void palette: panels over a near-black void, neon-purple
-                         borders. Matches the uploaded design and the start page. -->
-                    <SolidColorBrush x:Key="CironBarBackground" Color="#0C0617" />
-                    <SolidColorBrush x:Key="CironBarBorder" Color="#73B026FF" />
+                    <!-- CIRON//OS neon-on-void palette (from the uploaded Avalonia design): panels
+                         over a near-black void, dim-purple card borders, neon-purple input borders. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#130C22" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#2E1747" />
                     <SolidColorBrush x:Key="CironSurface" Color="#05040A" />
+                    <SolidColorBrush x:Key="CironInputBackground" Color="#080510" />
+                    <SolidColorBrush x:Key="CironInputBorder" Color="#B026FF" />
                     <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#10261B" />
                     <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#3FAE74" />
                     <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#8FE6B4" />
@@ -59,21 +66,30 @@
     <Application.Styles>
         <FluentTheme />
 
-        <!-- Ciron look: rounded, roomy controls with a clear touch size. Colours still come from the
-             user's theme and accent (RF-PER-01/04); this only refines shape, spacing and weight. -->
+        <!-- CIRON//OS look: sharp HUD controls, monospace type. Colours still come from the user's
+             theme and accent (RF-PER-01/04); this refines shape, spacing, weight and font. -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+        </Style>
         <Style Selector="Button">
             <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
             <Setter Property="Padding" Value="16,10" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+        <!-- Omnibox / inputs: dark input field with a neon-purple edge in the dark theme. -->
         <Style Selector="TextBox">
-            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
-            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="Padding" Value="14,0" />
             <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+            <Setter Property="Background" Value="{DynamicResource CironInputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
         </Style>
         <Style Selector="ComboBox">
             <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
         </Style>
         <Style Selector="CheckBox">
             <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
@@ -107,16 +123,22 @@
             <Setter Property="BoxShadow" Value="0 0 14 0 #3DB026FF, 0 2 10 0 #40000000" />
         </Style>
 
-        <!-- Round icon buttons for the toolbar (back, forward, reload, tabs, menu). Vivaldi-style
-             flat round controls; the glyph still carries the meaning and each keeps a 48 dp target. -->
+        <!-- HUD icon buttons for the toolbar (back, forward, reload, tabs, menu): a sharp chip with a
+             dim edge; the glyph/icon carries the meaning and each keeps a 48 dp target. -->
         <Style Selector="Button.icon">
-            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
             <Setter Property="MinWidth" Value="{DynamicResource CironTouch}" />
             <Setter Property="FontSize" Value="18" />
+            <Setter Property="Background" Value="{DynamicResource CironInputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
         </Style>
 
         <!-- Shield badge: Ciron's signature control. A prominent pill whose tint reinforces the

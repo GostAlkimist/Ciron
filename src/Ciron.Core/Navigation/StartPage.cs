@@ -48,7 +48,7 @@ public static class StartPage
     /// </summary>
     private static string Hero()
         => "<header><div class=\"logo\"></div><div class=\"brand\">"
-            + $"<h1>{Encode(CoreStrings.Start_Title)}</h1>"
+            + $"<h1>{Encode(CoreStrings.Start_Title)}<span class=\"os\">//OS</span></h1>"
             + $"<p class=\"tagline\">{Encode(CoreStrings.Start_Hint)}</p></div></header>"
             + $"<div class=\"shield-pill\"><span class=\"dot\"></span>{Encode(CoreStrings.Start_Privacy)}</div>";
 
@@ -65,11 +65,10 @@ public static class StartPage
             if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
             {
                 var host = uri.IdnHost;
-                var (from, to) = PickColour(host);
+                var (from, _) = PickColour(host);
                 var mark = Initial(title, host);
                 tiles.Append(CultureInfo.InvariantCulture,
-                    $"<a class=\"dial\" href=\"{Encode(uri.AbsoluteUri)}\" "
-                    + $"style=\"background:linear-gradient(145deg,{from},{to})\">"
+                    $"<a class=\"dial\" href=\"{Encode(uri.AbsoluteUri)}\" style=\"--c:{from}\">"
                     + $"<span class=\"mark\">{Encode(mark)}</span>"
                     + $"<span class=\"meta\"><span class=\"title\">{Encode(title)}</span>"
                     + $"<span class=\"host\">{Encode(host)}</span></span></a>");
@@ -120,64 +119,89 @@ public static class StartPage
             <meta name="referrer" content="no-referrer">
             <title>{{Encode(CoreStrings.Start_Title)}}</title>
             <style>
-              :root { color-scheme: dark; --accent: #FF1E50; }
+              /* CIRON//OS theme: neon-on-void, cut corners, monospace labels. No web fonts (the page
+                 loads nothing from the network), so a system monospace stands in for JetBrains Mono. */
+              :root {
+                color-scheme: dark;
+                --accent: #ff1e42; --accent2: #b026ff;
+                --void: #05040a; --panel: #0c0617; --text: #f7f0ff; --muted: #b69fd1;
+                --mono: ui-monospace, "JetBrains Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+                --cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+              }
               * { box-sizing: border-box; }
               body {
-                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                margin: 0; padding: 56px 20px 48px; min-height: 100vh;
-                background: radial-gradient(135% 95% at 50% -12%, #241630 0%, #140d1a 46%, #0E0A10 100%);
-                color: #f2f2f2; line-height: 1.5; -webkit-text-size-adjust: 100%;
+                font-family: var(--mono);
+                margin: 0; padding: 52px 18px 44px; min-height: 100vh;
+                color: var(--text); line-height: 1.5; letter-spacing: .01em; -webkit-text-size-adjust: 100%;
+                background-color: var(--void);
+                background-image:
+                  radial-gradient(120% 80% at 50% -10%, rgba(176,38,255,.14) 0%, transparent 55%),
+                  linear-gradient(rgba(176,38,255,.06) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,30,66,.05) 1px, transparent 1px);
+                background-size: 100% 100%, 44px 44px, 44px 44px;
               }
               main { max-width: 700px; margin: 0 auto; }
-              header { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
+              header { display: flex; align-items: center; gap: 15px; margin: 0 0 16px; }
               .logo {
-                width: 60px; height: 60px; border-radius: 50%; flex: 0 0 auto;
-                background: var(--accent); box-shadow: inset 18px -7px 0 0 #0E0A10, 0 8px 28px rgba(255,30,80,.32);
+                width: 58px; height: 58px; border-radius: 50%; flex: 0 0 auto;
+                background: var(--accent);
+                box-shadow: inset 17px -7px 0 0 var(--void), 0 0 18px rgba(255,30,66,.6), 0 0 36px rgba(176,38,255,.3);
               }
               .brand { min-width: 0; }
-              h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; margin: 0; }
-              .tagline { margin: 3px 0 0; color: #c7bccd; font-size: 1rem; }
+              h1 {
+                font-size: 2.1rem; font-weight: 700; letter-spacing: .04em; margin: 0;
+                text-transform: uppercase; color: var(--text); text-shadow: 0 0 16px rgba(255,30,66,.45);
+              }
+              h1 .os { color: var(--accent2); text-shadow: 0 0 16px rgba(176,38,255,.6); }
+              .tagline { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
               /* Privacy badge: a fact true by design, not a live Shield status. */
               .shield-pill {
-                display: inline-flex; align-items: center; gap: 9px; margin: 0 0 8px;
-                padding: 9px 16px; border-radius: 999px; font-size: .9rem; font-weight: 600;
-                color: #8FE6B4; background: rgba(27,127,75,.16); border: 1px solid rgba(63,174,116,.5);
+                display: inline-flex; align-items: center; gap: 9px; margin: 2px 0 8px;
+                padding: 9px 16px; font-size: .78rem; font-weight: 600; text-transform: uppercase;
+                letter-spacing: .08em; clip-path: var(--cut);
+                color: #8FE6B4; background: rgba(27,127,75,.14); border: 1px solid rgba(63,174,116,.55);
               }
               .shield-pill .dot {
-                width: 11px; height: 11px; border-radius: 50%; background: #3FAE74;
-                box-shadow: 0 0 0 4px rgba(63,174,116,.22);
+                width: 10px; height: 10px; border-radius: 50%; background: #3FAE74;
+                box-shadow: 0 0 8px #3FAE74, 0 0 0 4px rgba(63,174,116,.2);
               }
-              h2 { font-size: .8rem; font-weight: 600; text-transform: uppercase;
-                   letter-spacing: .09em; color: #b9aec0; margin: 34px 0 14px; }
-              p { margin: 0; color: #d7cfdd; }
+              h2 { font-size: .74rem; font-weight: 600; text-transform: uppercase;
+                   letter-spacing: .18em; color: var(--accent2); margin: 34px 0 14px; }
+              p { margin: 0; color: var(--muted); }
               .dim {
-                color: #b6abc0; margin-top: 26px; padding: 20px; border-radius: 18px;
-                background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); text-align: center;
+                color: var(--muted); margin-top: 26px; padding: 22px; clip-path: var(--cut);
+                background: rgba(176,38,255,.05); border: 1px solid rgba(176,38,255,.3); text-align: center;
+                text-transform: uppercase; letter-spacing: .05em; font-size: .82rem;
               }
               .dials {
                 display: grid; gap: 14px;
                 grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
               }
               .dial {
-                aspect-ratio: 1 / 1; border-radius: 20px; padding: 14px;
+                aspect-ratio: 1 / 1; padding: 14px; clip-path: var(--cut);
                 display: flex; flex-direction: column; justify-content: space-between;
-                text-decoration: none; color: #fff; overflow: hidden;
-                border: 1px solid rgba(255,255,255,.10);
-                box-shadow: 0 6px 18px rgba(0,0,0,.38);
-                transition: transform .12s ease, box-shadow .12s ease;
+                text-decoration: none; color: var(--text); overflow: hidden;
+                background: var(--panel); /* fallback for WebViews without color-mix */
+                background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, var(--panel)), var(--panel) 70%);
+                border: 1px solid var(--c);
+                box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 18px -6px var(--c);
+                transition: box-shadow .14s ease, transform .14s ease;
               }
-              .dial:hover, .dial:focus { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.5); outline: none; }
+              .dial:hover, .dial:focus { transform: translateY(-2px); box-shadow: 0 0 22px -2px var(--c); outline: none; }
               .dial:active { transform: translateY(0); }
               .mark {
-                width: 42px; height: 42px; border-radius: 13px; flex: 0 0 auto;
-                background: rgba(255,255,255,.22); display: flex; align-items: center;
-                justify-content: center; font-size: 1.35rem; font-weight: 700;
-                text-shadow: 0 1px 2px rgba(0,0,0,.25);
+                width: 40px; height: 40px; flex: 0 0 auto; clip-path: var(--cut);
+                background: rgba(255,255,255,.1); /* fallback */
+                background: color-mix(in srgb, var(--c) 30%, transparent);
+                border: 1px solid var(--c);
+                display: flex; align-items: center; justify-content: center;
+                font-size: 1.25rem; font-weight: 700; color: var(--text);
+                text-shadow: 0 0 10px var(--c);
               }
-              .meta { display: flex; flex-direction: column; gap: 1px; }
-              .title { font-size: .92rem; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.3);
+              .meta { display: flex; flex-direction: column; gap: 2px; }
+              .title { font-size: .86rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em;
                        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-              .host { font-size: .7rem; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+              .host { font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             </style>
             </head>
             <body>

@@ -13,10 +13,11 @@
             <StreamGeometry x:Key="IconStop">M6,6h12v12H6z</StreamGeometry>
             <StreamGeometry x:Key="IconMenu">M12,8a2,2 0 1 0 0,-4 2,2 0 0 0 0,4m0,2a2,2 0 1 0 0,4 2,2 0 0 0 0,-4m0,6a2,2 0 1 0 0,4 2,2 0 0 0 0,-4</StreamGeometry>
 
-            <!-- Shared shape tokens for an elegant, consistent feel across the app. -->
-            <CornerRadius x:Key="CironControlRadius">12</CornerRadius>
-            <CornerRadius x:Key="CironBarRadius">20</CornerRadius>
-            <CornerRadius x:Key="CironPillRadius">24</CornerRadius>
+            <!-- Shared shape tokens. Slightly sharper corners for the CIRON//OS neon look, while
+                 staying comfortable for touch. -->
+            <CornerRadius x:Key="CironControlRadius">6</CornerRadius>
+            <CornerRadius x:Key="CironBarRadius">10</CornerRadius>
+            <CornerRadius x:Key="CironPillRadius">13</CornerRadius>
             <x:Double x:Key="CironTouch">48</x:Double>
             <ResourceDictionary.ThemeDictionaries>
                 <!-- High contrast colours (RF-PER-04): 21:1 in both themes. -->
@@ -40,10 +41,11 @@
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#FFFFFF" />
-                    <!-- Matches the brand near-black (#0E0A10) of the start page, a touch lifted. -->
-                    <SolidColorBrush x:Key="CironBarBackground" Color="#1A141C" />
-                    <SolidColorBrush x:Key="CironBarBorder" Color="#2C2430" />
-                    <SolidColorBrush x:Key="CironSurface" Color="#120D14" />
+                    <!-- CIRON//OS neon-on-void palette: panels over a near-black void, neon-purple
+                         borders. Matches the uploaded design and the start page. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#0C0617" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#73B026FF" />
+                    <SolidColorBrush x:Key="CironSurface" Color="#05040A" />
                     <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#10261B" />
                     <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#3FAE74" />
                     <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#8FE6B4" />
@@ -81,7 +83,10 @@
         <Style Selector="Button.accent">
             <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
             <Setter Property="Foreground" Value="#FFFFFF" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <!-- Uppercase, tracked label: the CIRON//OS / Opera GX command look. -->
+            <Setter Property="LetterSpacing" Value="1.5" />
         </Style>
         <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SystemAccentColorDark1}" />
@@ -98,7 +103,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="{DynamicResource CironBarRadius}" />
-            <Setter Property="BoxShadow" Value="0 2 12 0 #22000000" />
+            <!-- Soft neon halo (CIRON//OS). Subtle so it stays light on an Android Go GPU. -->
+            <Setter Property="BoxShadow" Value="0 0 14 0 #3DB026FF, 0 2 10 0 #40000000" />
         </Style>
 
         <!-- Round icon buttons for the toolbar (back, forward, reload, tabs, menu). Vivaldi-style

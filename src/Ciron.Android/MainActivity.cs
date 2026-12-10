@@ -1,10 +1,13 @@
 using Android.App;
 using Android.Content.PM;
 using Android.OS;
+using Android.Runtime;
 using Android.Views;
+using Android.Widget;
 using Avalonia.Android;
 using Ciron.Core;
 using Microsoft.Extensions.DependencyInjection;
+using System.Threading.Tasks;
 
 namespace Ciron.Android;
 
@@ -29,6 +32,42 @@ public class MainActivity : AvaloniaMainActivity
         Window?.AddFlags(WindowManagerFlags.Secure);
 
         base.OnCreate(savedInstanceState);
+
+        // Beta safety net: a bug in a single button or command must not close the whole app.
+        // Catch an unhandled managed exception, keep Ciron alive, and show the error on screen so
+        // it can be reported and fixed at the source. This is diagnostics for the beta, not a
+        // replacement for the real fix.
+        AndroidEnvironment.UnhandledExceptionRaiser += OnUnhandledManagedException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+    }
+
+    private void OnUnhandledManagedException(object? sender, RaiseThrowableEventArgs e)
+    {
+        e.Handled = true; // Do not let it reach the default handler, which would crash the process.
+        ShowError(e.Exception);
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        e.SetObserved();
+        ShowError(e.Exception);
+    }
+
+    private void ShowError(Exception ex)
+    {
+        // Exception type + the throwing method is usually enough to locate the bug and avoids
+        // leaking page URLs that a message might carry (CLAUDE.md: no URLs in release output).
+        var where = new System.Diagnostics.StackTrace(ex, fNeedFileInfo: false).GetFrame(0)?.GetMethod();
+        var at = where is null ? string.Empty : $" @ {where.DeclaringType?.Name}.{where.Name}";
+        var text = $"Ciron: {ex.GetType().Name}{at}";
+        try
+        {
+            RunOnUiThread(() => Toast.MakeText(this, text, ToastLength.Long)?.Show());
+        }
+        catch
+        {
+            // Best effort; never throw from the handler.
+        }
     }
 
     protected override void OnDestroy()

@@ -138,7 +138,29 @@ jobs:
       - name: Pruebas
         run: dotnet test --solution Ciron.NoAndroid.slnf --no-build
 
-      # APK de prueba firmado con la clave de depuración (no es una versión publicable).
+      # Firma de depuración ESTABLE para el APK beta: se cachea ~/.android/debug.keystore para
+      # que todas las compilaciones usen la MISMA clave. Así el APK nuevo se instala ENCIMA del
+      # anterior sin "conflicto con un paquete" (error de firma distinta). No es la clave de
+      # publicación (esa usa los secretos ANDROID_KEYSTORE_*).
+      - name: Caché de la clave de depuración (firma estable)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ciron-android-debug-keystore-v1
+
+      - name: Crear la clave de depuración si no existe
+        run: |
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -f "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -v -keystore "$KS" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Ciron Debug,O=Arcasoft,C=CO"
+          fi
+          keytool -list -keystore "$KS" -storepass android -alias androiddebugkey | grep -i SHA256 || true
+
+      # APK de prueba firmado con la clave de depuración estable (no es una versión publicable).
       - name: Generar APK de prueba
         run: >
           dotnet publish src/Ciron.Android/Ciron.Android.csproj

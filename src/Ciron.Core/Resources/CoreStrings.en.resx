@@ -18,6 +18,7 @@
   <data name="Start_Hint" xml:space="preserve"><value>Type an address or a search in the bar.</value></data>
   <data name="Start_NoLinks" xml:space="preserve"><value>You have no quick links yet. You can add them in Settings.</value></data>
   <data name="Start_Links" xml:space="preserve"><value>Quick links</value></data>
+  <data name="Start_Privacy" xml:space="preserve"><value>Private browsing by default</value></data>
   <data name="Reader_Source" xml:space="preserve"><value>Reader mode</value></data>
   <data name="Reader_Original" xml:space="preserve"><value>See the original page</value></data>
   <data name="Download_OnlyHttps" xml:space="preserve">

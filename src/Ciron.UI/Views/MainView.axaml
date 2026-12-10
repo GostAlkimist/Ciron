@@ -38,10 +38,12 @@
         </Style>
     </UserControl.Styles>
 
-    <DockPanel>
-        <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04). -->
+    <DockPanel Background="{DynamicResource CironSurface}">
+        <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04).
+             MaxWidth + centred keeps the layout comfortable on a tablet or desktop while filling a phone
+             (RNF-USA-02: adapts to the device's screen). -->
         <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}">
-        <Border Classes="card" Margin="8" Padding="10">
+        <Border Classes="card" Margin="8" Padding="10" MaxWidth="720">
         <StackPanel Spacing="6">
             <!-- Shield indicator (RI-UI-03): icon + text + tint; opens the summary (CU-03).
                  The badge is Ciron's signature control, the one thing Vivaldi has no equivalent of. -->
@@ -72,12 +74,21 @@
                 </TextBox.KeyBindings>
             </TextBox>
             <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
-                <Button Grid.Column="0" Classes="icon" Content="←" Command="{Binding GoBackCommand}"
-                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}" />
-                <Button Grid.Column="1" Classes="icon" Content="→" Command="{Binding GoForwardCommand}"
-                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}" />
-                <Button Grid.Column="2" Classes="icon" Content="{Binding ReloadOrStopGlyph}" Command="{Binding ReloadOrStopCommand}"
-                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}" />
+                <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
+                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}">
+                    <PathIcon Data="{StaticResource IconBack}" Width="20" Height="20" />
+                </Button>
+                <Button Grid.Column="1" Classes="icon" Command="{Binding GoForwardCommand}"
+                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}">
+                    <PathIcon Data="{StaticResource IconForward}" Width="20" Height="20" />
+                </Button>
+                <Button Grid.Column="2" Classes="icon" Command="{Binding ReloadOrStopCommand}"
+                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}">
+                    <Panel>
+                        <PathIcon Data="{StaticResource IconReload}" Width="20" Height="20" IsVisible="{Binding !IsLoading}" />
+                        <PathIcon Data="{StaticResource IconStop}" Width="16" Height="16" IsVisible="{Binding IsLoading}" />
+                    </Panel>
+                </Button>
                 <Button Grid.Column="4" Content="{Binding GoText}" Command="{Binding NavigateCommand}"
                         Classes="accent"
                         AutomationProperties.Name="{Binding GoName}"
@@ -85,8 +96,10 @@
                 <Button Grid.Column="5" Classes="icon" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
                         AutomationProperties.Name="{Binding TabCountName}" ToolTip.Tip="{Binding TabCountName}"
                         BorderThickness="2" BorderBrush="{DynamicResource TextControlForeground}" />
-                <Button Grid.Column="6" Classes="icon" Content="⋮" Command="{Binding ToggleMenuCommand}"
-                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}" />
+                <Button Grid.Column="6" Classes="icon" Command="{Binding ToggleMenuCommand}"
+                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}">
+                    <PathIcon Data="{StaticResource IconMenu}" Width="20" Height="20" />
+                </Button>
             </Grid>
         </StackPanel>
         </Border>
@@ -113,7 +126,7 @@
             <!-- Every overlay sheet (menu, settings, Escudo, favoritas, etc.) shares one
                  Vivaldi-style card surface, shown whenever a sheet is open. Padding insets the
                  sheet content uniformly; only one sheet is visible at a time. -->
-            <Border Classes="card" Margin="8" Padding="14" IsVisible="{Binding !IsPageVisible}">
+            <Border Classes="card" Margin="8" Padding="14" MaxWidth="720" IsVisible="{Binding !IsPageVisible}">
             <Panel>
             <!-- Shield summary (CU-03, RF-ESC-18, RF-ESC-19). Shown instead of the page. -->
             <DockPanel IsVisible="{Binding IsShieldPanelOpen}">

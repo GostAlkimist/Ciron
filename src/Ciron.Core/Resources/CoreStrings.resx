@@ -18,6 +18,7 @@
   <data name="Start_Hint" xml:space="preserve"><value>Escribe una dirección o una búsqueda en la barra.</value></data>
   <data name="Start_NoLinks" xml:space="preserve"><value>Aún no tienes accesos rápidos. Puedes añadirlos en Ajustes.</value></data>
   <data name="Start_Links" xml:space="preserve"><value>Accesos rápidos</value></data>
+  <data name="Start_Privacy" xml:space="preserve"><value>Navegación privada por defecto</value></data>
   <data name="Reader_Source" xml:space="preserve"><value>Modo lectura</value></data>
   <data name="Reader_Original" xml:space="preserve"><value>Ver la página original</value></data>
   <data name="Download_OnlyHttps" xml:space="preserve">

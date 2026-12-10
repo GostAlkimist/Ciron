@@ -39,15 +39,24 @@ public static class StartPage
 
     public static bool IsStartPage(Uri? uri) => uri is not null && uri.Scheme == "about";
 
-    public static string BuildBlank() => Render(string.Empty);
+    public static string BuildBlank() => Render(Hero());
+
+    /// <summary>
+    /// The welcome header shown on every start page: the crescent mark, the Ciron wordmark, a hint,
+    /// and a privacy badge. The badge states a fact true by design (private by default); it is not a
+    /// live Shield status, so it never implies the Shield is Active when it is not (rule 3).
+    /// </summary>
+    private static string Hero()
+        => "<header><div class=\"logo\"></div><div class=\"brand\">"
+            + $"<h1>{Encode(CoreStrings.Start_Title)}</h1>"
+            + $"<p class=\"tagline\">{Encode(CoreStrings.Start_Hint)}</p></div></header>"
+            + $"<div class=\"shield-pill\"><span class=\"dot\"></span>{Encode(CoreStrings.Start_Privacy)}</div>";
 
     public static string BuildQuickLinks(IEnumerable<(string Title, string Address)> links)
     {
         ArgumentNullException.ThrowIfNull(links);
         var body = new StringBuilder();
-        body.Append(CultureInfo.InvariantCulture,
-            $"<header><div class=\"logo\"></div><div><h1>{Encode(CoreStrings.Start_Title)}</h1>"
-            + $"<p class=\"tagline\">{Encode(CoreStrings.Start_Hint)}</p></div></header>");
+        body.Append(Hero());
 
         var tiles = new StringBuilder();
         foreach (var (title, address) in links)
@@ -115,25 +124,39 @@ public static class StartPage
               * { box-sizing: border-box; }
               body {
                 font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                margin: 0; padding: 40px 20px 48px; min-height: 100vh;
-                background: radial-gradient(130% 90% at 50% -10%, #1d1222 0%, #0E0A10 58%);
+                margin: 0; padding: 56px 20px 48px; min-height: 100vh;
+                background: radial-gradient(135% 95% at 50% -12%, #241630 0%, #140d1a 46%, #0E0A10 100%);
                 color: #f2f2f2; line-height: 1.5; -webkit-text-size-adjust: 100%;
               }
-              main { max-width: 680px; margin: 0 auto; }
-              header { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; }
+              main { max-width: 700px; margin: 0 auto; }
+              header { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
               .logo {
-                width: 44px; height: 44px; border-radius: 50%; flex: 0 0 auto;
-                background: var(--accent); box-shadow: inset 13px -5px 0 0 #0E0A10;
+                width: 60px; height: 60px; border-radius: 50%; flex: 0 0 auto;
+                background: var(--accent); box-shadow: inset 18px -7px 0 0 #0E0A10, 0 8px 28px rgba(255,30,80,.32);
               }
-              h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); margin: 0; }
-              .tagline { margin: 2px 0 0; color: #c7bccd; font-size: .95rem; }
+              .brand { min-width: 0; }
+              h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; margin: 0; }
+              .tagline { margin: 3px 0 0; color: #c7bccd; font-size: 1rem; }
+              /* Privacy badge: a fact true by design, not a live Shield status. */
+              .shield-pill {
+                display: inline-flex; align-items: center; gap: 9px; margin: 0 0 8px;
+                padding: 9px 16px; border-radius: 999px; font-size: .9rem; font-weight: 600;
+                color: #8FE6B4; background: rgba(27,127,75,.16); border: 1px solid rgba(63,174,116,.5);
+              }
+              .shield-pill .dot {
+                width: 11px; height: 11px; border-radius: 50%; background: #3FAE74;
+                box-shadow: 0 0 0 4px rgba(63,174,116,.22);
+              }
               h2 { font-size: .8rem; font-weight: 600; text-transform: uppercase;
-                   letter-spacing: .09em; color: #b9aec0; margin: 30px 0 14px; }
+                   letter-spacing: .09em; color: #b9aec0; margin: 34px 0 14px; }
               p { margin: 0; color: #d7cfdd; }
-              .dim { color: #9f94a8; margin-top: 28px; }
+              .dim {
+                color: #b6abc0; margin-top: 26px; padding: 20px; border-radius: 18px;
+                background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); text-align: center;
+              }
               .dials {
                 display: grid; gap: 14px;
-                grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
               }
               .dial {
                 aspect-ratio: 1 / 1; border-radius: 20px; padding: 14px;

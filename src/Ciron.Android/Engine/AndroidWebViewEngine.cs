@@ -73,6 +73,8 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     public event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
 
+    public event EventHandler<int>? VerticalScrollChanged;
+
     public Task InitializeAsync(CancellationToken cancellationToken = default)
         => _ready.Task.WaitAsync(cancellationToken);
 
@@ -391,6 +393,10 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
         webView.SetWebViewClient(new EngineClient(this));
         webView.SetWebChromeClient(new EngineChromeClient(this));
 
+        // Report vertical scrolling so the UI can hide the toolbar while reading (RNF-USA-02).
+        // Only the scroll offset is carried, never page content or the URL.
+        webView.SetOnScrollChangeListener(new EngineScrollListener(this));
+
         // The page asked to save a file instead of showing it (RF-NAV-08). Ciron downloads it
         // itself through the tunnel; the WebView must not, so it would otherwise leave the tunnel.
         webView.SetDownloadListener(new EngineDownloadListener(this));
@@ -565,6 +571,14 @@ public sealed class AndroidWebViewEngine : IBrowserEngine
 
     private void OnConsole(string message)
         => ConsoleMessage?.Invoke(this, new ConsoleMessageEventArgs(message));
+
+    // Forwards the WebView's vertical scroll offset to the engine (RNF-USA-02). Carries only the
+    // offset in pixels; no page content or URL leaves here.
+    private sealed class EngineScrollListener(AndroidWebViewEngine owner) : Java.Lang.Object, global::Android.Views.View.IOnScrollChangeListener
+    {
+        public void OnScrollChange(global::Android.Views.View? v, int scrollX, int scrollY, int oldScrollX, int oldScrollY)
+            => owner.VerticalScrollChanged?.Invoke(owner, scrollY);
+    }
 
     private sealed class EngineDownloadListener(AndroidWebViewEngine owner) : Java.Lang.Object, global::Android.Webkit.IDownloadListener
     {

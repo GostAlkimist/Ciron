@@ -38,18 +38,26 @@
         </Style>
     </UserControl.Styles>
 
-    <DockPanel>
-        <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04). -->
-        <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}">
-        <StackPanel Margin="8" Spacing="4">
-            <!-- Shield indicator (RI-UI-03): icon + text; opens the summary (CU-03). -->
-            <Button Command="{Binding ToggleShieldPanelCommand}" HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left" MinHeight="48"
+    <DockPanel Background="{DynamicResource CironSurface}">
+        <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04).
+             MaxWidth + centred keeps the layout comfortable on a tablet or desktop while filling a phone
+             (RNF-USA-02: adapts to the device's screen). -->
+        <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}"
+                                IsVisible="{Binding !ToolbarCollapsed}">
+        <Border Classes="card" Margin="8" Padding="10" MaxWidth="720">
+        <StackPanel Spacing="6">
+            <!-- Shield indicator (RI-UI-03): icon + text + tint; opens the summary (CU-03).
+                 The badge is Ciron's signature control, the one thing Vivaldi has no equivalent of. -->
+            <Button Classes="shield"
+                    Classes.shieldActive="{Binding ShieldIsActive}"
+                    Classes.shieldBlocked="{Binding ShieldIsBlocked}"
+                    Command="{Binding ToggleShieldPanelCommand}" MinHeight="48"
                     AutomationProperties.Name="{Binding ShieldIndicatorName}"
                     AutomationProperties.LiveSetting="Polite">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                    <TextBlock Grid.Column="0" Text="{Binding ShieldGlyph}" FontSize="20" VerticalAlignment="Center" />
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Text="{Binding ShieldGlyph}" FontSize="22" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding ShieldText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="›" FontSize="20" Opacity="0.55" VerticalAlignment="Center" />
                 </Grid>
             </Button>
             <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
@@ -66,28 +74,36 @@
                     <KeyBinding Gesture="Enter" Command="{Binding NavigateCommand}" />
                 </TextBox.KeyBindings>
             </TextBox>
-            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
-                <Button Grid.Column="0" Content="←" Command="{Binding GoBackCommand}"
-                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}"
-                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
-                <Button Grid.Column="1" Content="→" Command="{Binding GoForwardCommand}"
-                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}"
-                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
-                <Button Grid.Column="2" Content="{Binding ReloadOrStopGlyph}" Command="{Binding ReloadOrStopCommand}"
-                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}"
-                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}"
+                        AutomationProperties.Name="{Binding BackName}" ToolTip.Tip="{Binding BackName}">
+                    <PathIcon Data="{StaticResource IconBack}" Width="20" Height="20" />
+                </Button>
+                <Button Grid.Column="1" Classes="icon" Command="{Binding GoForwardCommand}"
+                        AutomationProperties.Name="{Binding ForwardName}" ToolTip.Tip="{Binding ForwardName}">
+                    <PathIcon Data="{StaticResource IconForward}" Width="20" Height="20" />
+                </Button>
+                <Button Grid.Column="2" Classes="icon" Command="{Binding ReloadOrStopCommand}"
+                        AutomationProperties.Name="{Binding ReloadOrStopName}" ToolTip.Tip="{Binding ReloadOrStopName}">
+                    <Panel>
+                        <PathIcon Data="{StaticResource IconReload}" Width="20" Height="20" IsVisible="{Binding !IsLoading}" />
+                        <PathIcon Data="{StaticResource IconStop}" Width="16" Height="16" IsVisible="{Binding IsLoading}" />
+                    </Panel>
+                </Button>
                 <Button Grid.Column="4" Content="{Binding GoText}" Command="{Binding NavigateCommand}"
+                        Classes="accent"
                         AutomationProperties.Name="{Binding GoName}"
                         MinHeight="48" MinWidth="56" HorizontalContentAlignment="Center" />
-                <Button Grid.Column="5" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
+                <Button Grid.Column="5" Classes="icon" Content="{Binding TabCountText}" Command="{Binding ToggleTabListCommand}"
                         AutomationProperties.Name="{Binding TabCountName}" ToolTip.Tip="{Binding TabCountName}"
-                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center"
                         BorderThickness="2" BorderBrush="{DynamicResource TextControlForeground}" />
-                <Button Grid.Column="6" Content="⋮" Command="{Binding ToggleMenuCommand}"
-                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}"
-                        MinHeight="48" MinWidth="48" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="6" Classes="icon" Command="{Binding ToggleMenuCommand}"
+                        AutomationProperties.Name="{Binding MenuOpenName}" ToolTip.Tip="{Binding MenuOpenName}">
+                    <PathIcon Data="{StaticResource IconMenu}" Width="20" Height="20" />
+                </Button>
             </Grid>
         </StackPanel>
+        </Border>
         </LayoutTransformControl>
 
         <Panel>
@@ -108,8 +124,13 @@
 
             <LayoutTransformControl x:Name="OverlayScale">
             <Panel>
+            <!-- Every overlay sheet (menu, settings, Escudo, favoritas, etc.) shares one
+                 Vivaldi-style card surface, shown whenever a sheet is open. Padding insets the
+                 sheet content uniformly; only one sheet is visible at a time. -->
+            <Border Classes="card" Margin="8" Padding="14" MaxWidth="720" IsVisible="{Binding !IsPageVisible}">
+            <Panel>
             <!-- Shield summary (CU-03, RF-ESC-18, RF-ESC-19). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsShieldPanelOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsShieldPanelOpen}">
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
                     <Button Content="{Binding RetryShieldName}" Command="{Binding RetryShieldCommand}"
                             IsVisible="{Binding CanRetryShield}" MinHeight="48" HorizontalAlignment="Stretch" />
@@ -152,44 +173,104 @@
             </DockPanel>
 
             <!-- Menu (RI-UI-01). Shown instead of the page. -->
-            <StackPanel IsVisible="{Binding IsMenuOpen}" Margin="8" Spacing="8" VerticalAlignment="Bottom">
-                <Button Content="{Binding ShareName}" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding FavoritesName}" Command="{Binding ToggleFavoritesCommand}" IsVisible="{Binding HasLibrary}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding HistoryName}" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding DownloadsName}" Command="{Binding ToggleDownloadsCommand}" IsVisible="{Binding HasDownloads}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
+            <StackPanel IsVisible="{Binding IsMenuOpen}" Spacing="8" VerticalAlignment="Bottom">
+                <Button Classes="menu" Command="{Binding ShareCommand}" IsVisible="{Binding CanShare}"
+                        AutomationProperties.Name="{Binding ShareName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconShare}" />
+                        <TextBlock Text="{Binding ShareName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ToggleFavoritesCommand}" IsVisible="{Binding HasLibrary}"
+                        AutomationProperties.Name="{Binding FavoritesName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconFavorites}" />
+                        <TextBlock Text="{Binding FavoritesName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ToggleHistoryCommand}" IsVisible="{Binding HasLibrary}"
+                        AutomationProperties.Name="{Binding HistoryName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconHistory}" />
+                        <TextBlock Text="{Binding HistoryName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ToggleDownloadsCommand}" IsVisible="{Binding HasDownloads}"
+                        AutomationProperties.Name="{Binding DownloadsName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconDownloads}" />
+                        <TextBlock Text="{Binding DownloadsName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <!-- What extensions offer for this page: popups, menu entries, activation (RF-EXT-04, RF-EXT-07). -->
                 <ItemsControl ItemsSource="{Binding ExtensionActions}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ExtensionActionViewModel">
-                            <Button Content="{Binding Text}" Command="{Binding RunCommand}" MinHeight="48" Margin="0,0,0,8"
-                                    HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Text}" />
+                            <Button Classes="menu" Command="{Binding RunCommand}" Margin="0,0,0,8"
+                                    AutomationProperties.Name="{Binding Text}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <PathIcon Data="{StaticResource IconExtensions}" />
+                                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Content="{Binding ExtensionsName}" Command="{Binding ToggleExtensionsCommand}" IsVisible="{Binding HasExtensions}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding ReaderName}" Command="{Binding ReaderCommand}" IsVisible="{Binding CanCheckLink}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding SettingsName}" Command="{Binding ToggleSettingsCommand}" IsVisible="{Binding HasSettings}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding ScanQrName}" Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding CheckLinkName}" Command="{Binding CheckTypedLinkCommand}" IsVisible="{Binding CanCheckLink}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Classes="menu" Command="{Binding ToggleExtensionsCommand}" IsVisible="{Binding HasExtensions}"
+                        AutomationProperties.Name="{Binding ExtensionsName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconExtensions}" />
+                        <TextBlock Text="{Binding ExtensionsName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ReaderCommand}" IsVisible="{Binding CanCheckLink}"
+                        AutomationProperties.Name="{Binding ReaderName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconReader}" />
+                        <TextBlock Text="{Binding ReaderName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ToggleSettingsCommand}" IsVisible="{Binding HasSettings}"
+                        AutomationProperties.Name="{Binding SettingsName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconSettings}" />
+                        <TextBlock Text="{Binding SettingsName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}"
+                        AutomationProperties.Name="{Binding ScanQrName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconQr}" />
+                        <TextBlock Text="{Binding ScanQrName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding CheckTypedLinkCommand}" IsVisible="{Binding CanCheckLink}"
+                        AutomationProperties.Name="{Binding CheckLinkName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconLink}" />
+                        <TextBlock Text="{Binding CheckLinkName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <CheckBox IsChecked="{Binding ExternalLinksEnabled}" Content="{Binding ExternalLinksName}"
                           IsVisible="{Binding HasExternalLinks}" MinHeight="48" />
-                <Button Content="{Binding NetworkOpenName}" Command="{Binding ToggleNetworkCommand}"
-                        IsVisible="{Binding HasNetworkSettings}" MinHeight="48" HorizontalAlignment="Stretch" />
-                <Button Content="{Binding MenuCloseName}" Command="{Binding ToggleMenuCommand}"
-                        MinHeight="48" HorizontalAlignment="Stretch" />
+                <Button Classes="menu" Command="{Binding ToggleNetworkCommand}"
+                        IsVisible="{Binding HasNetworkSettings}" AutomationProperties.Name="{Binding NetworkOpenName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconNetwork}" />
+                        <TextBlock Text="{Binding NetworkOpenName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="menu" Command="{Binding ToggleMenuCommand}"
+                        AutomationProperties.Name="{Binding MenuCloseName}">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon Data="{StaticResource IconClose}" />
+                        <TextBlock Text="{Binding MenuCloseName}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
 
             <!-- Link and QR verdict (RF-QR-03): shown before anything is requested. -->
-            <DockPanel IsVisible="{Binding IsLinkCheckOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsLinkCheckOpen}">
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
                     <Button Content="{Binding LinkCheck.OpenText}" Command="{Binding OpenCheckedLinkCommand}"
                             IsVisible="{Binding LinkCheck.CanOpen}" MinHeight="48" HorizontalAlignment="Stretch" />
@@ -221,7 +302,7 @@
             </DockPanel>
 
             <!-- Network level and own proxy (CU-07, RF-ESC-04). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsNetworkOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsNetworkOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding NetworkCloseName}" Command="{Binding ToggleNetworkCommand}"
                         MinHeight="48" Margin="0,8,0,0" />
                 <ScrollViewer>
@@ -264,7 +345,7 @@
             </DockPanel>
 
             <!-- Tab list (RF-PES-01, RF-PES-04). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsTabListOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsTabListOpen}">
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
                     <Button Content="{Binding NewTabName}" Command="{Binding NewTabCommand}" MinHeight="48" />
                     <Button Content="{Binding ReopenTabName}" Command="{Binding ReopenTabCommand}" MinHeight="48" />
@@ -300,7 +381,7 @@
             </DockPanel>
 
             <!-- Settings (CU-05, RF-PER-01..07). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsSettingsOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsSettingsOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding Settings.CloseText}" Command="{Binding ToggleSettingsCommand}"
                         MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
                 <ScrollViewer>
@@ -420,7 +501,7 @@
             </DockPanel>
 
             <!-- Favorites with folders (RF-FAV-01). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsFavoritesOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsFavoritesOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding Favorites.CloseText}" Command="{Binding ToggleFavoritesCommand}"
                         MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
                 <ScrollViewer>
@@ -480,7 +561,7 @@
             </DockPanel>
 
             <!-- History (RF-FAV-02): off by default. Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsHistoryOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsHistoryOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding History.CloseText}" Command="{Binding ToggleHistoryCommand}"
                         MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
                 <ScrollViewer>
@@ -514,7 +595,7 @@
                 </ScrollViewer>
             </DockPanel>
             <!-- Downloads (RF-NAV-08): a warning precedes opening an installer. Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsDownloadsOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsDownloadsOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding Downloads.CloseText}" Command="{Binding ToggleDownloadsCommand}"
                         MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
                 <ScrollViewer>
@@ -542,7 +623,7 @@
                 </ScrollViewer>
             </DockPanel>
             <!-- Extensions (CU-04, RF-EXT-01..04, RF-EXT-10). Shown instead of the page. -->
-            <DockPanel IsVisible="{Binding IsExtensionsOpen}" Margin="8">
+            <DockPanel IsVisible="{Binding IsExtensionsOpen}">
                 <Button DockPanel.Dock="Bottom" Content="{Binding Extensions.CloseText}" Command="{Binding ToggleExtensionsCommand}"
                         MinHeight="48" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
                 <ScrollViewer>
@@ -682,6 +763,8 @@
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
+            </Panel>
+            </Border>
             </Panel>
             </LayoutTransformControl>
         </Panel>

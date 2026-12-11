@@ -70,6 +70,27 @@ async function audio(win) {
   return sum.toString();
 }
 
+// Web Worker fingerprint (PV-06, RF-ESC-09): a worker must report the same uniform profile as
+// the page. Without the worker patch it leaks the real UA, language and time zone.
+function workerFingerprint(win) {
+  return new Promise((resolve) => {
+    try {
+      const code = 'self.onmessage=function(){try{postMessage({'
+        + 'userAgent:navigator.userAgent,platform:navigator.platform,language:navigator.language,'
+        + 'languages:Array.from(navigator.languages||[]),hardwareConcurrency:navigator.hardwareConcurrency,'
+        + 'deviceMemory:navigator.deviceMemory,'
+        + 'timeZone:new Intl.DateTimeFormat().resolvedOptions().timeZone,'
+        + 'timezoneOffset:new Date(0).getTimezoneOffset()});}catch(e){postMessage({error:String(e)});}};';
+      const w = new win.Worker(win.URL.createObjectURL(new win.Blob([code], { type: 'text/javascript' })));
+      const done = (v) => { try { w.terminate(); } catch (e) { /* ignore */ } resolve(v); };
+      w.onmessage = (e) => done(e.data);
+      w.onerror = (e) => done({ error: String((e && e.message) || e) });
+      w.postMessage('go');
+      setTimeout(() => done({ error: 'worker timeout' }), 4000);
+    } catch (e) { resolve({ error: String(e) }); }
+  });
+}
+
 async function uaData(win) {
   const d = win.navigator.userAgentData;
   if (!d) { return null; }
@@ -99,6 +120,7 @@ async function collect(win) {
     userAgentData: await uaData(win),
     globalPrivacyControl: n.globalPrivacyControl,
     nativeLook: win.Function.prototype.toString.call(Object.getOwnPropertyDescriptor(win.Navigator.prototype, 'hardwareConcurrency').get),
+    worker: await workerFingerprint(win),
   };
   const gl = webgl(win);
   const noise = { canvas: await sha256(canvasData(win)), webglPixels: gl ? await sha256(gl.pixels) : null, audio: await audio(win) };

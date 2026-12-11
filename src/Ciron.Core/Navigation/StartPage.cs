@@ -14,44 +14,98 @@ public sealed record HomePage(Uri? Uri, string? LocalHtml)
 }
 
 /// <summary>
-/// Ciron's start page (RF-PER-03): blank, or the quick links the user chose. No sponsored content,
-/// no script, nothing loaded from the network.
+/// Ciron's start page (RF-PER-03): blank, or the quick links the user chose, shown as a
+/// Speed Dial (colourful tiles, inspired by Vivaldi, with Ciron's own crimson/crescent identity).
+/// No sponsored content, no script, nothing loaded from the network.
 /// </summary>
 public static class StartPage
 {
     /// <summary>Address shown by the engine while a start page is displayed.</summary>
     public static Uri Address { get; } = new("about:blank");
 
+    // White-on-gradient tile colours; each pair is (start, darker end). Chosen for legible white
+    // text. The first is Ciron's crimson, so it tends to lead the dial grid.
+    private static readonly (string From, string To)[] TilePalette =
+    [
+        ("#FF1E50", "#B3123A"), // crimson (Ciron)
+        ("#7C4DFF", "#4A2CB3"), // violet
+        ("#0097C4", "#006E94"), // cyan
+        ("#13A463", "#0A7A48"), // green
+        ("#E07400", "#A85400"), // amber
+        ("#E23A82", "#AD1F5C"), // pink
+        ("#2E6BE0", "#1A4BB0"), // blue
+        ("#0E9E9E", "#0A7474"), // teal
+    ];
+
     public static bool IsStartPage(Uri? uri) => uri is not null && uri.Scheme == "about";
 
-    public static string BuildBlank() => Render(string.Empty);
+    public static string BuildBlank() => Render(Hero());
+
+    /// <summary>
+    /// The welcome header shown on every start page: the crescent mark, the Ciron wordmark, a hint,
+    /// and a privacy badge. The badge states a fact true by design (private by default); it is not a
+    /// live Shield status, so it never implies the Shield is Active when it is not (rule 3).
+    /// </summary>
+    private static string Hero()
+        => "<header><div class=\"logo\"></div><div class=\"brand\">"
+            + $"<h1>{Encode(CoreStrings.Start_Title)}<span class=\"os\">//OS</span></h1>"
+            + $"<p class=\"tagline\">{Encode(CoreStrings.Start_Hint)}</p></div></header>"
+            + $"<div class=\"shield-pill\"><span class=\"dot\"></span>{Encode(CoreStrings.Start_Privacy)}</div>";
 
     public static string BuildQuickLinks(IEnumerable<(string Title, string Address)> links)
     {
         ArgumentNullException.ThrowIfNull(links);
         var body = new StringBuilder();
-        body.Append(CultureInfo.InvariantCulture, $"<h1>{Encode(CoreStrings.Start_Title)}</h1><p>{Encode(CoreStrings.Start_Hint)}</p>");
+        body.Append(Hero());
 
-        var items = new StringBuilder();
+        var tiles = new StringBuilder();
         foreach (var (title, address) in links)
         {
             // Only https addresses become links (RI-COM-02); anything else is left out.
             if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
             {
-                items.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{Encode(uri.AbsoluteUri)}\">{Encode(title)}</a><span>{Encode(uri.IdnHost)}</span></li>");
+                var host = uri.IdnHost;
+                var (from, _) = PickColour(host);
+                var mark = Initial(title, host);
+                tiles.Append(CultureInfo.InvariantCulture,
+                    $"<a class=\"dial\" href=\"{Encode(uri.AbsoluteUri)}\" style=\"--c:{from}\">"
+                    + $"<span class=\"mark\">{Encode(mark)}</span>"
+                    + $"<span class=\"meta\"><span class=\"title\">{Encode(title)}</span>"
+                    + $"<span class=\"host\">{Encode(host)}</span></span></a>");
             }
         }
 
-        if (items.Length == 0)
+        if (tiles.Length == 0)
         {
             body.Append(CultureInfo.InvariantCulture, $"<p class=\"dim\">{Encode(CoreStrings.Start_NoLinks)}</p>");
         }
         else
         {
-            body.Append(CultureInfo.InvariantCulture, $"<h2>{Encode(CoreStrings.Start_Links)}</h2><ul>{items}</ul>");
+            body.Append(CultureInfo.InvariantCulture,
+                $"<h2>{Encode(CoreStrings.Start_Links)}</h2><div class=\"dials\">{tiles}</div>");
         }
 
         return Render(body.ToString());
+    }
+
+    private static (string From, string To) PickColour(string host)
+    {
+        var sum = 0;
+        foreach (var c in host) { sum = (sum + c) & 0x7FFFFFFF; }
+        return TilePalette[sum % TilePalette.Length];
+    }
+
+    private static string Initial(string title, string host)
+    {
+        foreach (var c in title.Trim())
+        {
+            if (char.IsLetterOrDigit(c)) { return char.ToUpper(c, CultureInfo.CurrentUICulture).ToString(); }
+        }
+        foreach (var c in host)
+        {
+            if (char.IsLetterOrDigit(c)) { return char.ToUpper(c, CultureInfo.InvariantCulture).ToString(); }
+        }
+        return "•";
     }
 
     private static string Render(string body)
@@ -65,18 +119,95 @@ public static class StartPage
             <meta name="referrer" content="no-referrer">
             <title>{{Encode(CoreStrings.Start_Title)}}</title>
             <style>
-              body { font-family: sans-serif; margin: 0; padding: 32px 24px; background: #0E0A10; color: #f2f2f2; line-height: 1.5; }
-              h1 { font-size: 1.6rem; color: #FF1E50; margin: 0 0 4px; }
-              h2 { font-size: 1.1rem; margin-top: 28px; }
-              .dim { color: #c9c9c9; }
-              ul { list-style: none; padding: 0; margin: 0; }
-              li { margin: 8px 0; }
-              a { display: block; min-height: 48px; padding: 12px 16px 0; box-sizing: border-box; border: 1px solid #5a4a55; border-radius: 8px; color: #f2f2f2; text-decoration: none; font-size: 1.05rem; }
-              li span { display: block; color: #c9c9c9; font-size: .8rem; padding: 2px 16px 0; word-break: break-all; }
+              /* CIRON//OS theme: neon-on-void, cut corners, monospace labels. No web fonts (the page
+                 loads nothing from the network), so a system monospace stands in for JetBrains Mono. */
+              :root {
+                color-scheme: dark;
+                --accent: #ff1e42; --accent2: #b026ff;
+                --void: #05040a; --panel: #0c0617; --text: #f7f0ff; --muted: #b69fd1;
+                --mono: ui-monospace, "JetBrains Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+                --cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+              }
+              * { box-sizing: border-box; }
+              body {
+                font-family: var(--mono);
+                margin: 0; padding: 52px 18px 44px; min-height: 100vh;
+                color: var(--text); line-height: 1.5; letter-spacing: .01em; -webkit-text-size-adjust: 100%;
+                background-color: var(--void);
+                background-image:
+                  radial-gradient(120% 80% at 50% -10%, rgba(176,38,255,.14) 0%, transparent 55%),
+                  linear-gradient(rgba(176,38,255,.06) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,30,66,.05) 1px, transparent 1px);
+                background-size: 100% 100%, 44px 44px, 44px 44px;
+              }
+              main { max-width: 700px; margin: 0 auto; }
+              header { display: flex; align-items: center; gap: 15px; margin: 0 0 16px; }
+              .logo {
+                width: 58px; height: 58px; border-radius: 50%; flex: 0 0 auto;
+                background: var(--accent);
+                box-shadow: inset 17px -7px 0 0 var(--void), 0 0 18px rgba(255,30,66,.6), 0 0 36px rgba(176,38,255,.3);
+              }
+              .brand { min-width: 0; }
+              h1 {
+                font-size: 2.1rem; font-weight: 700; letter-spacing: .04em; margin: 0;
+                text-transform: uppercase; color: var(--text); text-shadow: 0 0 16px rgba(255,30,66,.45);
+              }
+              h1 .os { color: var(--accent2); text-shadow: 0 0 16px rgba(176,38,255,.6); }
+              .tagline { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+              /* Privacy badge: a fact true by design, not a live Shield status. */
+              .shield-pill {
+                display: inline-flex; align-items: center; gap: 9px; margin: 2px 0 8px;
+                padding: 9px 16px; font-size: .78rem; font-weight: 600; text-transform: uppercase;
+                letter-spacing: .08em; clip-path: var(--cut);
+                color: #8FE6B4; background: rgba(27,127,75,.14); border: 1px solid rgba(63,174,116,.55);
+              }
+              .shield-pill .dot {
+                width: 10px; height: 10px; border-radius: 50%; background: #3FAE74;
+                box-shadow: 0 0 8px #3FAE74, 0 0 0 4px rgba(63,174,116,.2);
+              }
+              h2 { font-size: .74rem; font-weight: 600; text-transform: uppercase;
+                   letter-spacing: .18em; color: var(--accent2); margin: 34px 0 14px; }
+              p { margin: 0; color: var(--muted); }
+              .dim {
+                color: var(--muted); margin-top: 26px; padding: 22px; clip-path: var(--cut);
+                background: rgba(176,38,255,.05); border: 1px solid rgba(176,38,255,.3); text-align: center;
+                text-transform: uppercase; letter-spacing: .05em; font-size: .82rem;
+              }
+              .dials {
+                display: grid; gap: 14px;
+                grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+              }
+              .dial {
+                aspect-ratio: 1 / 1; padding: 14px; clip-path: var(--cut);
+                display: flex; flex-direction: column; justify-content: space-between;
+                text-decoration: none; color: var(--text); overflow: hidden;
+                background: var(--panel); /* fallback for WebViews without color-mix */
+                background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, var(--panel)), var(--panel) 70%);
+                border: 1px solid var(--c);
+                box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 18px -6px var(--c);
+                transition: box-shadow .14s ease, transform .14s ease;
+              }
+              .dial:hover, .dial:focus { transform: translateY(-2px); box-shadow: 0 0 22px -2px var(--c); outline: none; }
+              .dial:active { transform: translateY(0); }
+              .mark {
+                width: 40px; height: 40px; flex: 0 0 auto; clip-path: var(--cut);
+                background: rgba(255,255,255,.1); /* fallback */
+                background: color-mix(in srgb, var(--c) 30%, transparent);
+                border: 1px solid var(--c);
+                display: flex; align-items: center; justify-content: center;
+                font-size: 1.25rem; font-weight: 700; color: var(--text);
+                text-shadow: 0 0 10px var(--c);
+              }
+              .meta { display: flex; flex-direction: column; gap: 2px; }
+              .title { font-size: .86rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em;
+                       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+              .host { font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             </style>
             </head>
             <body>
+            <main>
             {{body}}
+            </main>
             </body>
             </html>
             """;

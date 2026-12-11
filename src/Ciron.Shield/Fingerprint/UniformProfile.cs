@@ -17,6 +17,7 @@ public sealed class UniformProfile
 {
     private const string ProfilePlaceholder = "/*__CIRON_PROFILE__*/null";
     private const string SeedPlaceholder = "/*__CIRON_SEED__*/0";
+    private const string WorkerPlaceholder = "/*__CIRON_WORKER__*/\"\"";
 
     private readonly JsonObject _json;
 
@@ -101,14 +102,40 @@ public sealed class UniformProfile
         using var stream = OpenResource("uniform.js");
         using var reader = new StreamReader(stream);
         var template = reader.ReadToEnd();
-        if (!template.Contains(ProfilePlaceholder, StringComparison.Ordinal) || !template.Contains(SeedPlaceholder, StringComparison.Ordinal))
+        if (!template.Contains(ProfilePlaceholder, StringComparison.Ordinal)
+            || !template.Contains(SeedPlaceholder, StringComparison.Ordinal)
+            || !template.Contains(WorkerPlaceholder, StringComparison.Ordinal))
         {
             throw new InvalidDataException("uniform.js lost its placeholders.");
         }
 
+        var profileJson = _json.ToJsonString(new JsonSerializerOptions { WriteIndented = false });
+        var seed = sessionSeed.ToString(CultureInfo.InvariantCulture);
+
+        // The worker patch gets the same profile and seed; it is embedded as a JS string literal
+        // so the page-side script can inject it into every worker it spawns (RF-ESC-15).
+        var workerSource = BuildWorkerSource(profileJson, seed);
+        var workerLiteral = JsonSerializer.Serialize(workerSource);
+
         return template
-            .Replace(ProfilePlaceholder, _json.ToJsonString(new JsonSerializerOptions { WriteIndented = false }), StringComparison.Ordinal)
-            .Replace(SeedPlaceholder, sessionSeed.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            .Replace(ProfilePlaceholder, profileJson, StringComparison.Ordinal)
+            .Replace(SeedPlaceholder, seed, StringComparison.Ordinal)
+            .Replace(WorkerPlaceholder, workerLiteral, StringComparison.Ordinal);
+    }
+
+    private static string BuildWorkerSource(string profileJson, string seed)
+    {
+        using var stream = OpenResource("uniform-worker.js");
+        using var reader = new StreamReader(stream);
+        var template = reader.ReadToEnd();
+        if (!template.Contains(ProfilePlaceholder, StringComparison.Ordinal) || !template.Contains(SeedPlaceholder, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("uniform-worker.js lost its placeholders.");
+        }
+
+        return template
+            .Replace(ProfilePlaceholder, profileJson, StringComparison.Ordinal)
+            .Replace(SeedPlaceholder, seed, StringComparison.Ordinal);
     }
 
     private static Stream OpenResource(string relativePath)

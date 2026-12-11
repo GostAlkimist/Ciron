@@ -4,7 +4,10 @@ Primera versión de prueba para Android. No es una versión publicable.
 
 ## Novedades
 
-- **Navegación** con pestañas aisladas, historial efímero y páginas de error propias.
+- **Navegación** con pestañas aisladas, historial efímero y páginas de error propias. Ciron es
+  **siempre privado** (equivalente a incógnito permanente): no hay un modo "normal" aparte.
+- **Pantalla de privacidad**: al dejar Ciron en segundo plano, la vista en "Recientes" se oculta y
+  no se permiten capturas ni grabación de pantalla (Android FLAG_SECURE).
 - **Escudo Espejo**: red por Tor (nivel Máximo), Estándar y Reducido; huella uniforme; encabezados de
   privacidad; contenedores por pestaña; bloqueo de rastreadores. Falla cerrado: si el Escudo no está
   activo, no se navega.

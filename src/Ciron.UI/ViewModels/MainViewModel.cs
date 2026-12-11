@@ -133,7 +133,11 @@ public partial class MainViewModel : ViewModelBase
                 }
             });
             _session.NavigationCompleted += (_, e) => Dispatcher.UIThread.Post(() =>
-                PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host));
+            {
+                PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host);
+                ShowToolbar(); // A new page always starts with the toolbar in view.
+            });
+            _session.PageScrolled += (_, y) => Dispatcher.UIThread.Post(() => OnPageScrolled(y));
         }
 
         if (_session is not null)
@@ -310,6 +314,43 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial Avalonia.Controls.Dock ToolbarDock { get; set; } = Avalonia.Controls.Dock.Bottom;
 
+    /// <summary>
+    /// True while the toolbar is hidden to give the page more room (RNF-USA-02). Set as the page
+    /// is scrolled down and cleared on scroll up, at the top, or when any sheet is open.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ToolbarCollapsed { get; set; }
+
+    private int _lastScrollY;
+
+    // Hide the toolbar when scrolling down past a small threshold; show it on scroll up or near the
+    // top (RNF-USA-02). A sheet can only be opened from a visible toolbar and the hidden page never
+    // scrolls, so the bar is always in view while a sheet is open without a special case here.
+    private void OnPageScrolled(int y)
+    {
+        const int Threshold = 24; // Ignore tiny jitter so the bar does not flicker.
+        if (y <= Threshold)
+        {
+            ToolbarCollapsed = false;
+        }
+        else if (y > _lastScrollY + Threshold)
+        {
+            ToolbarCollapsed = true;
+        }
+        else if (y < _lastScrollY - Threshold)
+        {
+            ToolbarCollapsed = false;
+        }
+
+        _lastScrollY = y;
+    }
+
+    private void ShowToolbar()
+    {
+        _lastScrollY = 0;
+        ToolbarCollapsed = false;
+    }
+
     /// <summary>Scale of Ciron's own interface (RF-PER-04). Pages are not zoomed.</summary>
     [ObservableProperty]
     public partial double InterfaceScale { get; set; } = 1.0;
@@ -483,6 +524,18 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Spoken name of the indicator for screen readers.</summary>
     [ObservableProperty]
     public partial string ShieldIndicatorName { get; set; } = string.Empty;
+
+    /// <summary>Shield is Active (protected). Tints the badge; never the only signal (RI-UI-03).</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsActive { get; set; }
+
+    /// <summary>Shield is connecting or inactive. Shows the badge as "working".</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsBusy { get; set; } = true;
+
+    /// <summary>Shield is Blocked (no navigation). Shows the badge as an alert.</summary>
+    [ObservableProperty]
+    public partial bool ShieldIsBlocked { get; set; }
 
     public string PanelCloseName => Strings.Panel_Close;
 
@@ -1012,6 +1065,12 @@ public partial class MainViewModel : ViewModelBase
         var level = _session?.NetworkSettings?.Level ?? ShieldLevel.Maximum;
         var siteRelaxed = _session?.SiteShield.IsRelaxed(_session.Tabs.Active?.Uri?.IdnHost) == true;
         var reduced = shield?.Status == ShieldStatus.Active && (level == ShieldLevel.Reduced || siteRelaxed);
+
+        // State flags for the badge tint. The glyph and text still carry the state (RI-UI-03);
+        // the colour only reinforces it, never replaces it.
+        ShieldIsActive = shield?.Status == ShieldStatus.Active;
+        ShieldIsBlocked = shield?.Status == ShieldStatus.Blocked;
+        ShieldIsBusy = shield?.Status is ShieldStatus.Inactive or ShieldStatus.Connecting or null;
 
         // Three shapes plus "blocked": never colour alone (RI-UI-03).
         ShieldGlyph = shield?.Status switch

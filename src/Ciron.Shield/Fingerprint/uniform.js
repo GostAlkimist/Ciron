@@ -9,6 +9,7 @@
   'use strict';
   const PROFILE = /*__CIRON_PROFILE__*/null;
   const SEED = /*__CIRON_SEED__*/0;
+  const WORKER_SOURCE = /*__CIRON_WORKER__*/"";
   if (!PROFILE) { return; }
 
   const patched = new WeakSet(); // Private: pages cannot test whether a window is patched.
@@ -195,6 +196,43 @@
 
     // Same-origin child frames that skip document-start injection (about:blank, srcdoc).
     patchFrames(win);
+
+    // Web Workers: they do not inherit this script, so inject it into every worker (RF-ESC-09).
+    patchWorkers(win);
+  }
+
+  // Wraps Worker/SharedWorker so the uniform profile runs in the worker scope BEFORE the site's
+  // worker code. The worker script carries its own source so nested workers stay covered too.
+  function patchWorkers(win) {
+    if (!WORKER_SOURCE) { return; }
+    const wrap = (OriginalCtor) => {
+      if (typeof OriginalCtor !== 'function') { return OriginalCtor; }
+      const Wrapped = function (scriptURL, options) {
+        try {
+          const abs = new win.URL(scriptURL, win.location.href).href;
+          const isModule = options && options.type === 'module';
+          const loader = isModule ? ('import(' + JSON.stringify(abs) + ');')
+            : ('importScripts(' + JSON.stringify(abs) + ');');
+          const body = 'self.CIRON_WORKER_SRC=' + JSON.stringify(WORKER_SOURCE) + ';\n' + WORKER_SOURCE + '\n;' + loader;
+          const blobUrl = win.URL.createObjectURL(new win.Blob([body], { type: 'text/javascript' }));
+          return new OriginalCtor(blobUrl, options);
+        } catch (e) {
+          return new OriginalCtor(scriptURL, options); // Never break the page.
+        }
+      };
+      Wrapped.prototype = OriginalCtor.prototype;
+      return disguise(Wrapped, OriginalCtor.name || 'Worker');
+    };
+    try {
+      if (win.Worker) {
+        Object.defineProperty(win, 'Worker', { value: wrap(win.Worker), configurable: true, writable: true });
+      }
+    } catch (e) { /* read-only: leave it */ }
+    try {
+      if (win.SharedWorker) {
+        Object.defineProperty(win, 'SharedWorker', { value: wrap(win.SharedWorker), configurable: true, writable: true });
+      }
+    } catch (e) { /* read-only: leave it */ }
   }
 
   function patchTimeZone(win) {

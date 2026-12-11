@@ -85,6 +85,8 @@ jobs:
     needs: arti
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # Publicar el APK de prueba como descarga directa (release).
     env:
       # Whether the release-signing secrets are set (secrets cannot be used in an `if:` directly).
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
@@ -136,7 +138,29 @@ jobs:
       - name: Pruebas
         run: dotnet test --solution Ciron.NoAndroid.slnf --no-build
 
-      # APK de prueba firmado con la clave de depuración (no es una versión publicable).
+      # Firma de depuración ESTABLE para el APK beta: se cachea ~/.android/debug.keystore para
+      # que todas las compilaciones usen la MISMA clave. Así el APK nuevo se instala ENCIMA del
+      # anterior sin "conflicto con un paquete" (error de firma distinta). No es la clave de
+      # publicación (esa usa los secretos ANDROID_KEYSTORE_*).
+      - name: Caché de la clave de depuración (firma estable)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ciron-android-debug-keystore-v1
+
+      - name: Crear la clave de depuración si no existe
+        run: |
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -f "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -v -keystore "$KS" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Ciron Debug,O=Arcasoft,C=CO"
+          fi
+          keytool -list -keystore "$KS" -storepass android -alias androiddebugkey | grep -i SHA256 || true
+
+      # APK de prueba firmado con la clave de depuración estable (no es una versión publicable).
       - name: Generar APK de prueba
         run: >
           dotnet publish src/Ciron.Android/Ciron.Android.csproj
@@ -162,6 +186,26 @@ jobs:
           path: src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk
           if-no-files-found: error
           retention-days: 14
+
+      # Descarga directa del .apk (sin .zip) para instalar en el teléfono. Publica/actualiza una
+      # "release" de prueba (prerelease) con un nombre de archivo estable: ciron.apk. El enlace fijo
+      # es https://github.com/<owner>/<repo>/releases/download/android-beta/ciron.apk
+      - name: Publicar APK beta como descarga directa (.apk)
+        if: ${{ github.ref == 'refs/heads/main' || github.head_ref == 'claude/android-anr-fix-1796832968' || github.ref_name == 'claude/android-anr-fix-1796832968' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls src/Ciron.Android/bin/Release/net10.0-android/publish/*-Signed.apk)
+          cp "$APK" "$RUNNER_TEMP/ciron.apk"
+          # Recreate the rolling prerelease so the asset and tag always point at this build.
+          gh release delete android-beta --yes --cleanup-tag 2>/dev/null || true
+          gh release create android-beta "$RUNNER_TEMP/ciron.apk" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Ciron beta (Android) — descarga directa" \
+            --notes "APK de prueba (firma de depuración; no publicable). Compilación ${GITHUB_SHA}. Instálalo sobre la versión anterior."
+          echo "### APK de descarga directa" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/android-beta/ciron.apk" >> "$GITHUB_STEP_SUMMARY"
 
       # APK de versión firmado con la clave de Arcasoft, solo si los secretos están configurados
       # (la clave NO está en el repositorio; vive como secreto de GitHub). Sin ellos, este paso se

@@ -147,6 +147,19 @@ public sealed class ArtiNetwork : IShieldNetwork, ILocalSocksNetwork, IDisposabl
             throw new ShieldNetworkException("No se pudo iniciar Tor (Arti) en este equipo.", ex);
         }
 
+        // Tor's bootstrap is CPU-heavy. On a low-end (Android Go / single-core) phone it can starve
+        // the UI thread and trigger "Ciron no responde" (ANR) at start-up. Run Arti at background
+        // priority so the OS always lets the foreground UI thread run first; Tor still connects, just
+        // yielding the CPU when the interface needs it.
+        try
+        {
+            global::Android.OS.Process.SetThreadPriority(process.Id, global::Android.OS.ThreadPriority.Background);
+        }
+        catch (Java.Lang.Exception)
+        {
+            // Best effort: some devices refuse to renice; the shield still works, just at normal priority.
+        }
+
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         return process;

@@ -5,20 +5,196 @@
     <!-- "Default" follows the system light/dark variant. -->
     <Application.Resources>
         <ResourceDictionary>
+            <!-- Crisp line/fill icons (Opera GX-style), drawn as vector geometry so they stay sharp
+                 at any screen density. Used by the toolbar buttons through PathIcon. -->
+            <StreamGeometry x:Key="IconBack">M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20z</StreamGeometry>
+            <StreamGeometry x:Key="IconForward">M12,4l-1.41,1.41L16.17,11H4v2h12.17l-5.58,5.59L12,20l8,-8z</StreamGeometry>
+            <StreamGeometry x:Key="IconReload">M17.65,6.35A7.958,7.958 0 0 0 12,4a8,8 0 1 0 7.74,10h-2.08A6,6 0 1 1 12,6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4z</StreamGeometry>
+            <StreamGeometry x:Key="IconStop">M6,6h12v12H6z</StreamGeometry>
+            <StreamGeometry x:Key="IconMenu">M12,8a2,2 0 1 0 0,-4 2,2 0 0 0 0,4m0,2a2,2 0 1 0 0,4 2,2 0 0 0 0,-4m0,6a2,2 0 1 0 0,4 2,2 0 0 0 0,-4</StreamGeometry>
+            <!-- Menu entry icons (RI-UI-01): each option carries its own glyph plus its text so an
+                 option is identified at a glance and read aloud by TalkBack (RNF-USA-03). -->
+            <StreamGeometry x:Key="IconShare">M18,16.08c-0.76,0 -1.44,0.3 -1.96,0.77L8.91,12.7c0.05,-0.23 0.09,-0.46 0.09,-0.7s-0.04,-0.47 -0.09,-0.7l7.05,-4.11c0.54,0.5 1.25,0.81 2.04,0.81 1.66,0 3,-1.34 3,-3s-1.34,-3 -3,-3 -3,1.34 -3,3c0,0.24 0.04,0.47 0.09,0.7L8.04,9.81C7.5,9.31 6.79,9 6,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3c0.79,0 1.5,-0.31 2.04,-0.81l7.12,4.16c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.61 1.31,2.92 2.92,2.92s2.92,-1.31 2.92,-2.92 -1.31,-2.92 -2.92,-2.92z</StreamGeometry>
+            <StreamGeometry x:Key="IconFavorites">M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z</StreamGeometry>
+            <StreamGeometry x:Key="IconHistory">M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8z</StreamGeometry>
+            <StreamGeometry x:Key="IconDownloads">M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2z</StreamGeometry>
+            <StreamGeometry x:Key="IconExtensions">M20.5,11H19V7c0,-1.1 -0.9,-2 -2,-2h-4V3.5C13,2.12 11.88,1 10.5,1S8,2.12 8,3.5V5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8H3.5c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-1.5c0,-1.49 1.21,-2.7 2.7,-2.7 1.49,0 2.7,1.21 2.7,2.7V22H17c1.1,0 2,-0.9 2,-2v-4h1.5c1.38,0 2.5,-1.12 2.5,-2.5S21.88,11 20.5,11z</StreamGeometry>
+            <StreamGeometry x:Key="IconReader">M19,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zM14,17H7v-2h7zM17,13H7v-2h10zM17,9H7V7h10z</StreamGeometry>
+            <StreamGeometry x:Key="IconSettings">M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94l-0.36,-2.54c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41l-0.36,2.54c-0.59,0.24 -1.13,0.57 -1.62,0.94l-2.39,-0.96c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87c-0.12,0.21 -0.08,0.47 0.12,0.61l2.03,1.58c-0.05,0.3 -0.09,0.63 -0.09,0.94s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6 -1.62,3.6 -3.6,3.6z</StreamGeometry>
+            <StreamGeometry x:Key="IconQr">M3,5v4h2V5h4V3H5c-1.1,0 -2,0.9 -2,2zM5,15H3v4c0,1.1 0.9,2 2,2h4v-2H5zM19,19h-4v2h4c1.1,0 2,-0.9 2,-2v-4h-2zM19,3h-4v2h4v4h2V5c0,-1.1 -0.9,-2 -2,-2z</StreamGeometry>
+            <StreamGeometry x:Key="IconLink">M3.9,12c0,-1.71 1.39,-3.1 3.1,-3.1h4V7H7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5h4v-1.9H7c-1.71,0 -3.1,-1.39 -3.1,-3.1zM8,13h8v-2H8zM17,7h-4v1.9h4c1.71,0 3.1,1.39 3.1,3.1s-1.39,3.1 -3.1,3.1h-4V17h4c2.76,0 5,-2.24 5,-5s-2.24,-5 -5,-5z</StreamGeometry>
+            <StreamGeometry x:Key="IconNetwork">M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM11,19.93c-3.95,-0.49 -7,-3.85 -7,-7.93 0,-0.62 0.08,-1.21 0.21,-1.79L9,15v1c0,1.1 0.9,2 2,2zM17.9,17.39c-0.26,-0.81 -1,-1.39 -1.9,-1.39h-1v-3c0,-0.55 -0.45,-1 -1,-1H8v-2h2c0.55,0 1,-0.45 1,-1V7h2c1.1,0 2,-0.9 2,-2v-0.41c2.93,1.19 5,4.06 5,7.41 0,2.08 -0.8,3.97 -2.1,5.39z</StreamGeometry>
+            <StreamGeometry x:Key="IconClose">M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z</StreamGeometry>
+
+            <!-- Shared shape tokens. Sharp corners for the CIRON//OS HUD look, while staying
+                 comfortable for touch. -->
+            <CornerRadius x:Key="CironControlRadius">3</CornerRadius>
+            <CornerRadius x:Key="CironBarRadius">4</CornerRadius>
+            <CornerRadius x:Key="CironPillRadius">6</CornerRadius>
+            <x:Double x:Key="CironTouch">48</x:Double>
+            <!-- Monospace UI type (CIRON//OS). On Android "monospace" maps to Roboto Mono; the
+                 named fonts are used where present (desktop). Legible for low vision. -->
+            <FontFamily x:Key="CironFont">JetBrains Mono, Consolas, Roboto Mono, monospace</FontFamily>
             <ResourceDictionary.ThemeDictionaries>
                 <!-- High contrast colours (RF-PER-04): 21:1 in both themes. -->
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#000000" />
+                    <!-- Soft neutral surface for the floating toolbar and overlays. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#F6F4F6" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#E2DCE4" />
+                    <SolidColorBrush x:Key="CironSurface" Color="#FBFAFB" />
+                    <SolidColorBrush x:Key="CironInputBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CironInputBorder" Color="#CBB8DA" />
+                    <!-- Shield badge tints. Each state also has its own glyph and text (RI-UI-03),
+                         so these colours only reinforce the state for sighted users. Contrast of
+                         each foreground on its background is >= 4.5:1 (RNF-USA-03, WCAG AA). -->
+                    <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#E3F6EC" />
+                    <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#1B7F4B" />
+                    <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#0B5A33" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBackground" Color="#FCE8E8" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBorder" Color="#C62828" />
+                    <SolidColorBrush x:Key="CironShieldBlockedForeground" Color="#8E1B1B" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="CironContrastBackground" Color="#000000" />
                     <SolidColorBrush x:Key="CironContrastForeground" Color="#FFFFFF" />
+                    <!-- CIRON//OS neon-on-void palette (from the uploaded Avalonia design): panels
+                         over a near-black void, dim-purple card borders, neon-purple input borders. -->
+                    <SolidColorBrush x:Key="CironBarBackground" Color="#130C22" />
+                    <SolidColorBrush x:Key="CironBarBorder" Color="#2E1747" />
+                    <SolidColorBrush x:Key="CironSurface" Color="#05040A" />
+                    <SolidColorBrush x:Key="CironInputBackground" Color="#080510" />
+                    <SolidColorBrush x:Key="CironInputBorder" Color="#B026FF" />
+                    <SolidColorBrush x:Key="CironShieldActiveBackground" Color="#10261B" />
+                    <SolidColorBrush x:Key="CironShieldActiveBorder" Color="#3FAE74" />
+                    <SolidColorBrush x:Key="CironShieldActiveForeground" Color="#8FE6B4" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBackground" Color="#2A1414" />
+                    <SolidColorBrush x:Key="CironShieldBlockedBorder" Color="#E57373" />
+                    <SolidColorBrush x:Key="CironShieldBlockedForeground" Color="#F3B4B4" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />
+
+        <!-- CIRON//OS look: sharp HUD controls, monospace type. Colours still come from the user's
+             theme and accent (RF-PER-01/04); this refines shape, spacing, weight and font. -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- Omnibox / inputs: dark input field with a neon-purple edge in the dark theme. -->
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+            <Setter Property="Background" Value="{DynamicResource CironInputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="FontFamily" Value="{DynamicResource CironFont}" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
+        </Style>
+        <!-- Accent (filled) button: the primary action, tinted with the user's accent (RF-PER-04).
+             Inspired by Vivaldi's coloured action buttons; the colour still follows the theme. -->
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <!-- Uppercase, tracked label: the CIRON//OS / Opera GX command look. -->
+            <Setter Property="LetterSpacing" Value="1.5" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorDark1}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColorDark2}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+
+        <!-- Border with the "card" class: the look of the floating bar and the overlay sheets. -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CironBarBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CironBarRadius}" />
+            <!-- No BoxShadow: a blurred halo forces a large offscreen GPU buffer. On the small
+                 toolbar it was fine, but when every full-screen overlay sheet shares this card
+                 (RNF-USA-01) the big blurred surface exhausts video memory on an Android Go GPU
+                 and the OS kills the app when a sheet opens. A crisp neon outline keeps the
+                 CIRON//OS identity without the blur (RF-PER-03, RF-PER-04, RNF-USA-02). -->
+        </Style>
+
+        <!-- HUD icon buttons for the toolbar (back, forward, reload, tabs, menu): a sharp chip with a
+             dim edge; the glyph/icon carries the meaning and each keeps a 48 dp target. -->
+        <Style Selector="Button.icon">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironControlRadius}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
+            <Setter Property="MinWidth" Value="{DynamicResource CironTouch}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Background" Value="{DynamicResource CironInputBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
+        </Style>
+
+        <!-- Menu/list entry: a full-width row with its icon on the left and its label beside it, so
+             each option is identified at a glance (RNF-USA-01, RNF-USA-03). The icon is decorative;
+             the button keeps an AutomationProperties.Name with the same text for TalkBack. -->
+        <Style Selector="Button.menu">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="MinHeight" Value="{DynamicResource CironTouch}" />
+            <Setter Property="Padding" Value="14,8" />
+        </Style>
+        <Style Selector="Button.menu PathIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource CironInputBorder}" />
+        </Style>
+
+        <!-- Shield badge: Ciron's signature control. A prominent pill whose tint reinforces the
+             state. The glyph and text always state the status too, so colour is never the only
+             signal (RI-UI-03, RNF-USA-03). -->
+        <Style Selector="Button.shield">
+            <Setter Property="CornerRadius" Value="{DynamicResource CironPillRadius}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+        </Style>
+        <!-- Active (protected): calm green, distinct from the crimson brand accent. -->
+        <Style Selector="Button.shield.shieldActive /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CironShieldActiveBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironShieldActiveBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource CironShieldActiveForeground}" />
+        </Style>
+        <!-- Blocked: no navigation, shown as a clear alert in red. -->
+        <Style Selector="Button.shield.shieldBlocked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CironShieldBlockedBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironShieldBlockedBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource CironShieldBlockedForeground}" />
+        </Style>
     </Application.Styles>
 </Application>

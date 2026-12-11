@@ -122,4 +122,12 @@ public interface IBrowserEngine : IAsyncDisposable
     /// so a handler marks the event handled; engines that cannot report downloads never raise it.
     /// </summary>
     event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
+
+    /// <summary>
+    /// Raised when the main frame scrolls vertically, with the new vertical scroll offset in
+    /// pixels (0 at the top). Lets the UI hide the toolbar while reading and show it again on
+    /// scroll up (RNF-USA-02). No page content or URL is carried. Engines that cannot report
+    /// scrolling never raise it, so the toolbar simply stays visible.
+    /// </summary>
+    event EventHandler<int>? VerticalScrollChanged;
 }

@@ -46,6 +46,11 @@ internal sealed class FakeBrowserEngine(string containerId = "test") : IBrowserE
 
     public event EventHandler<DownloadRequestedEventArgs>? DownloadRequested;
 
+    public event EventHandler<int>? VerticalScrollChanged;
+
+    /// <summary>Simulates the page scrolling to the given vertical offset.</summary>
+    public void Scroll(int y) => VerticalScrollChanged?.Invoke(this, y);
+
     /// <summary>Simulates a page asking to download a file; returns whether Ciron took it.</summary>
     public bool AskDownload(string uri, string? name = null, string? mime = null, long length = 0)
     {

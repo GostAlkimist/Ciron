@@ -374,7 +374,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
         _preferences.Update(change);
         Message = string.Empty;
-        Load();
+        // Rebuild after the current input event finishes. Rebuilding the list in the middle of the
+        // tap that triggered it (the "Usar"/remove button lives inside the very list being cleared)
+        // can upset input handling on Android; posting lets the tap complete first.
+        Avalonia.Threading.Dispatcher.UIThread.Post(Load);
     }
 
     private void Report(PreferenceError error, bool reload = true)
@@ -390,7 +393,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         };
         if (reload && error == PreferenceError.None)
         {
-            Load();
+            Avalonia.Threading.Dispatcher.UIThread.Post(Load);
         }
     }
 }

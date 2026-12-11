@@ -116,11 +116,14 @@
         <!-- Border with the "card" class: the look of the floating bar and the overlay sheets. -->
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource CironBarBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CironBarBorder}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CironInputBorder}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="{DynamicResource CironBarRadius}" />
-            <!-- Soft neon halo (CIRON//OS). Subtle so it stays light on an Android Go GPU. -->
-            <Setter Property="BoxShadow" Value="0 0 14 0 #3DB026FF, 0 2 10 0 #40000000" />
+            <!-- No BoxShadow: a blurred halo forces a large offscreen GPU buffer. On the small
+                 toolbar it was fine, but when every full-screen overlay sheet shares this card
+                 (RNF-USA-01) the big blurred surface exhausts video memory on an Android Go GPU
+                 and the OS kills the app when a sheet opens. A crisp neon outline keeps the
+                 CIRON//OS identity without the blur (RF-PER-03, RF-PER-04, RNF-USA-02). -->
         </Style>
 
         <!-- HUD icon buttons for the toolbar (back, forward, reload, tabs, menu): a sharp chip with a

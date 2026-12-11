@@ -13,6 +13,10 @@ namespace Ciron.Android;
     Theme = "@style/CironTheme.NoActionBar",
     Icon = "@mipmap/ic_launcher",
     MainLauncher = true,
+    // AdjustResize: when the soft keyboard opens, the window shrinks so the bottom address bar
+    // (RF-PER-01) stays above the keyboard instead of being covered while the user types
+    // (RNF-USA-02). Without it Android may pan or leave the bar hidden behind the keyboard.
+    WindowSoftInputMode = SoftInput.AdjustResize,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public class MainActivity : AvaloniaMainActivity
 {

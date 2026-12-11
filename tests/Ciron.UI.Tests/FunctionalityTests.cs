@@ -157,4 +157,30 @@ public class FunctionalityTests
         HeadlessUi.Pump();
         Assert.False(vm.ToolbarCollapsed);
     });
+
+    [Fact]
+    public void Changing_the_default_search_engine_sends_later_searches_there() => HeadlessUi.Run(() =>
+    {
+        using var world = new World();
+        var vm = world.ViewModel;
+
+        // A plain word first goes to the default engine (DuckDuckGo).
+        vm.AddressText = "gatos";
+        vm.NavigateCommand.Execute(null);
+        HeadlessUi.Pump();
+        Assert.Contains("duckduckgo", world.Factory.Created[^1].Navigations[^1].Host);
+
+        // The person opens settings and makes another engine the default, as a tap would.
+        var settings = vm.Settings!;
+        var startpage = settings.SearchEngines.First(e => e.Title == "Startpage");
+        Assert.True(startpage.CanUse);
+        startpage.UseCommand.Execute(null);
+        HeadlessUi.Pump(); // lets Change/Load and the posted ApplyPreferences run
+
+        // Now the same kind of search goes to the newly chosen engine.
+        vm.AddressText = "gatos";
+        vm.NavigateCommand.Execute(null);
+        HeadlessUi.Pump();
+        Assert.Contains("startpage", world.Factory.Created[^1].Navigations[^1].Host);
+    });
 }

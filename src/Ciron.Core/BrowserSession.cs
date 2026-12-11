@@ -154,6 +154,12 @@ public sealed class BrowserSession
     /// <summary>Raised after the network level or proxy changed and the Shield is Active with it.</summary>
     public event EventHandler? NetworkChanged;
 
+    /// <summary>
+    /// Raised when the active tab scrolls vertically, with the new offset in pixels (0 at the top).
+    /// The UI uses it to hide the toolbar while reading and show it on scroll up (RNF-USA-02).
+    /// </summary>
+    public event EventHandler<int>? PageScrolled;
+
     /// <summary>Raised by <see cref="EraseEverythingAsync"/> so every store goes back to a fresh install.</summary>
     public event EventHandler? Erasing;
 
@@ -497,6 +503,13 @@ public sealed class BrowserSession
         tab.Engine.RequestStarting += (_, e) => OnRequestStarting(tab, e);
         tab.Engine.PermissionRequested += (_, e) => e.Grant = Permissions.AreAllGranted(e.Origin, e.Permissions);
         tab.Engine.DownloadRequested += (_, e) => OnDownloadRequested(e);
+        tab.Engine.VerticalScrollChanged += (_, y) =>
+        {
+            if (Tabs.Active == tab)
+            {
+                PageScrolled?.Invoke(this, y);
+            }
+        };
         ConnectExtensions(tab);
         if (uri is not null)
         {

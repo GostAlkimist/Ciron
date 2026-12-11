@@ -133,7 +133,11 @@ public partial class MainViewModel : ViewModelBase
                 }
             });
             _session.NavigationCompleted += (_, e) => Dispatcher.UIThread.Post(() =>
-                PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host));
+            {
+                PageText = e.IsSuccess ? string.Empty : string.Format(CultureInfo.CurrentCulture, Strings.Nav_Failed, e.Uri?.Host);
+                ShowToolbar(); // A new page always starts with the toolbar in view.
+            });
+            _session.PageScrolled += (_, y) => Dispatcher.UIThread.Post(() => OnPageScrolled(y));
         }
 
         if (_session is not null)
@@ -309,6 +313,43 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Where the address bar sits (RF-PER-01; bottom by default on Android).</summary>
     [ObservableProperty]
     public partial Avalonia.Controls.Dock ToolbarDock { get; set; } = Avalonia.Controls.Dock.Bottom;
+
+    /// <summary>
+    /// True while the toolbar is hidden to give the page more room (RNF-USA-02). Set as the page
+    /// is scrolled down and cleared on scroll up, at the top, or when any sheet is open.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ToolbarCollapsed { get; set; }
+
+    private int _lastScrollY;
+
+    // Hide the toolbar when scrolling down past a small threshold; show it on scroll up or near the
+    // top (RNF-USA-02). A sheet can only be opened from a visible toolbar and the hidden page never
+    // scrolls, so the bar is always in view while a sheet is open without a special case here.
+    private void OnPageScrolled(int y)
+    {
+        const int Threshold = 24; // Ignore tiny jitter so the bar does not flicker.
+        if (y <= Threshold)
+        {
+            ToolbarCollapsed = false;
+        }
+        else if (y > _lastScrollY + Threshold)
+        {
+            ToolbarCollapsed = true;
+        }
+        else if (y < _lastScrollY - Threshold)
+        {
+            ToolbarCollapsed = false;
+        }
+
+        _lastScrollY = y;
+    }
+
+    private void ShowToolbar()
+    {
+        _lastScrollY = 0;
+        ToolbarCollapsed = false;
+    }
 
     /// <summary>Scale of Ciron's own interface (RF-PER-04). Pages are not zoomed.</summary>
     [ObservableProperty]

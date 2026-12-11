@@ -126,4 +126,35 @@ public class FunctionalityTests
         Assert.True(vm.HandleBack());
         Assert.False(vm.IsLinkCheckOpen);
     });
+
+    [Fact]
+    public void The_toolbar_hides_when_scrolling_down_and_returns_on_scroll_up() => HeadlessUi.Run(() =>
+    {
+        using var world = new World();
+        var vm = world.ViewModel;
+
+        // A page is open, so there is an active engine that can report scrolling.
+        vm.AddressText = "https://ejemplo.example/pagina";
+        vm.NavigateCommand.Execute(null);
+        HeadlessUi.Pump();
+        var engine = (FakeBrowserEngine)world.Session.Tabs.Active!.Engine;
+
+        Assert.False(vm.ToolbarCollapsed); // starts in view
+
+        engine.Scroll(400); // reading down
+        HeadlessUi.Pump();
+        Assert.True(vm.ToolbarCollapsed); // out of the way
+
+        engine.Scroll(200); // scrolling back up
+        HeadlessUi.Pump();
+        Assert.False(vm.ToolbarCollapsed); // back in view
+
+        engine.Scroll(500); // down again
+        HeadlessUi.Pump();
+        Assert.True(vm.ToolbarCollapsed);
+
+        engine.Scroll(0); // at the very top it always shows
+        HeadlessUi.Pump();
+        Assert.False(vm.ToolbarCollapsed);
+    });
 }

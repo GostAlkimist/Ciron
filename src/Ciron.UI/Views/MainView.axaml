@@ -42,7 +42,8 @@
         <!-- The bar's position is the user's choice (RF-PER-01); its scale is Ciron's text size (RF-PER-04).
              MaxWidth + centred keeps the layout comfortable on a tablet or desktop while filling a phone
              (RNF-USA-02: adapts to the device's screen). -->
-        <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}">
+        <LayoutTransformControl x:Name="ToolbarScale" DockPanel.Dock="{Binding ToolbarDock}"
+                                IsVisible="{Binding !ToolbarCollapsed}">
         <Border Classes="card" Margin="8" Padding="10" MaxWidth="720">
         <StackPanel Spacing="6">
             <!-- Shield indicator (RI-UI-03): icon + text + tint; opens the summary (CU-03).
